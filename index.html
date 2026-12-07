@@ -3113,10 +3113,18 @@
       sessionStorage.setItem("hikone_my_id", voter);
     }
 
-    options.forEach(function (o) {
-      o.votes = (o.votes || []).filter(function (v) { return v !== voter; });
-    });
-    if (!(poll.multiple && wasChosen)) target.votes.push(voter);
+    if (poll.multiple) {
+      // 복수 선택: 다른 선택지는 그대로 두고, 누른 선택지만 켜고 끈다
+      const kept = (target.votes || []).filter(function (v) { return v !== voter; });
+      if (!wasChosen) kept.push(voter);
+      target.votes = kept;
+    } else {
+      // 1인 1표: 이미 넣은 표를 모두 빼고 이 선택지로 옮긴다
+      options.forEach(function (o) {
+        o.votes = (o.votes || []).filter(function (v) { return v !== voter; });
+      });
+      target.votes.push(voter);
+    }
 
     try {
       await putItem("poll", poll);
