@@ -3,7 +3,8 @@
 테일즈위버 하이아칸 서버 **히코네가족** 클럽 홈페이지입니다.
 피클(Pickle)이 없어도 인터넷 주소만 열면 누구나 파티 신청과 글쓰기를 할 수 있습니다.
 
-- 사이트 주소: **https://meiris9512-rgb.github.io/hikone-club/**
+- 사이트 주소: **https://hikone-club.github.io/hikone-club/**
+- 저장소: https://github.com/hikone-club/hikone-club
 - 올린 파일: `index.html` (홈페이지 한 장), `supabase-setup.sql` (무료 DB 설정용), `README.md`
 
 ## 지금 되는 것
