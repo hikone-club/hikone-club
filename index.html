@@ -2981,6 +2981,7 @@
   }
 
   async function checkRafflePassword(record, title) {
+    if (isAdmin()) return true;
     if (!record.password) return true;
     const entered = await askPassword({
       title: title,
@@ -3166,6 +3167,7 @@
   }
 
   async function checkPollPassword(poll, title) {
+    if (isAdmin()) return true;
     if (!poll.password) return true;
     const entered = await askPassword({
       title: title,
