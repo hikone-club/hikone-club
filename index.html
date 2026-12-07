@@ -204,10 +204,12 @@
     position: static;
     flex: 0 0 auto;
     align-self: flex-end;
-    width: 42px;
-    height: 42px;
+    width: 48px;
+    height: 48px;
     margin: 0 -6px -9px 0;
+    object-fit: contain;
     transform: rotate(6deg);
+    filter: drop-shadow(0 2px 2px rgba(110, 90, 70, .16));
   }
 
   .sticker-star {
@@ -1530,7 +1532,7 @@
 
     .server-badge { font-size: 14.5px; }
 
-    .sticker-dog { width: 36px; height: 36px; margin: 0 -4px -7px 0; }
+    .sticker-dog { width: 40px; height: 40px; margin: 0 -4px -7px 0; }
     .sticker-star { width: 23px; height: 23px; right: -9px; top: -11px; }
 
     .my-id-box {
@@ -1611,46 +1613,7 @@
           <span class="server-badge">하이아칸</span>
           <span class="plate-dot" aria-hidden="true">·</span>
           <h1 class="club-name">히코네가족</h1>
-          <span class="sticker sticker-dog" aria-hidden="true">
-            <svg viewBox="0 0 64 64" role="presentation">
-              <!-- 축 처진 크림색 귀 -->
-              <ellipse cx="13.6" cy="35.6" rx="7" ry="13.2" transform="rotate(16 13.6 35.6)"
-                       fill="#eeddc8" stroke="#d6b899" stroke-width="1.5"/>
-              <ellipse cx="50.4" cy="35.6" rx="7" ry="13.2" transform="rotate(-16 50.4 35.6)"
-                       fill="#eeddc8" stroke="#d6b899" stroke-width="1.5"/>
-              <!-- 볼 옆 보송 털 -->
-              <path d="M18.9 45c-1.7.9-3 2.4-3.6 4.2.4-3 2-5.5 4.4-6.9z"
-                    fill="#fffdf7" stroke="#dfc9ad" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M45.1 45c1.7.9 3 2.4 3.6 4.2-.4-3-2-5.5-4.4-6.9z"
-                    fill="#fffdf7" stroke="#dfc9ad" stroke-width="1.3" stroke-linejoin="round"/>
-              <!-- 정수리 삐죽 털 -->
-              <path d="M29.3 19.9c-1.6-2.5-1.3-5 .7-6.9.5 2.4.2 4.8-.7 6.9z"
-                    fill="#fffdf7" stroke="#dfc9ad" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M32.3 19.1c-.7-2.8.4-5.2 2.5-6.7-.2 2.7-1.1 5-2.5 6.7z"
-                    fill="#fffdf7" stroke="#dfc9ad" stroke-width="1.3" stroke-linejoin="round"/>
-              <path d="M35.5 19.8c1.1-2.1 3-3.3 5.2-3.2-1.2 2-3 3.2-5.2 3.2z"
-                    fill="#fffdf7" stroke="#dfc9ad" stroke-width="1.3" stroke-linejoin="round"/>
-              <!-- 복슬복슬 구름 같은 얼굴 -->
-              <path d="M28.01 19.92Q32.00 17.60 35.99 19.92Q40.60 19.90 42.89 23.91Q46.90 26.20 46.88 30.81Q49.20 34.80 46.88 38.79Q46.90 43.40 42.89 45.69Q40.60 49.70 35.99 49.68Q32.00 52.00 28.01 49.68Q23.40 49.70 21.11 45.69Q17.10 43.40 17.12 38.79Q14.80 34.80 17.12 30.81Q17.10 26.20 21.11 23.91Q23.40 19.90 28.01 19.92Z"
-                    fill="#fffdf7" stroke="#dfc9ad" stroke-width="1.6" stroke-linejoin="round"/>
-              <!-- 반짝이는 눈 -->
-              <ellipse cx="25.3" cy="32.9" rx="3.7" ry="3.7" fill="#3b2e27"/>
-              <ellipse cx="38.7" cy="32.9" rx="3.7" ry="3.7" fill="#3b2e27"/>
-              <circle cx="24.25" cy="31.55" r="1.05" fill="#ffffff"/>
-              <circle cx="37.65" cy="31.55" r="1.05" fill="#ffffff"/>
-              <circle cx="26.3" cy="34.1" r=".5" fill="#ffffff" opacity=".9"/>
-              <circle cx="39.7" cy="34.1" r=".5" fill="#ffffff" opacity=".9"/>
-              <!-- 동그란 코 -->
-              <ellipse cx="32" cy="37.4" rx="2.2" ry="1.7" fill="#4d3b32"/>
-              <ellipse cx="31.2" cy="36.85" rx=".72" ry=".4" fill="#ffffff" opacity=".8"/>
-              <!-- ω 입 -->
-              <path d="M29.6 42.6q1.2 1.85 1.2 0q1.2 1.85 1.2 0"
-                    stroke="#6a5346" stroke-width="1.3" stroke-linecap="round" fill="none"/>
-              <!-- 볼터치 -->
-              <ellipse cx="20.9" cy="40.8" rx="3.5" ry="2.2" fill="#f9b6c6" opacity=".5"/>
-              <ellipse cx="43.1" cy="40.8" rx="3.5" ry="2.2" fill="#f9b6c6" opacity=".5"/>
-            </svg>
-          </span>
+          <img class="sticker-dog" src="dog-sticker.png" alt="히코네가족 강아지">
           <span class="sticker sticker-star" aria-hidden="true">
             <svg viewBox="0 0 40 40" role="presentation">
               <path d="M20 3.5l4.6 10.2 11.1 1.3-8.3 7.6 2.3 11-9.7-5.5-9.7 5.5 2.3-11L4.3 15l11.1-1.3z"
