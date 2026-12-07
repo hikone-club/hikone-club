@@ -2756,19 +2756,24 @@
     const head = el("div", "event-panel-head");
     const headText = el("div", "event-panel-text");
     headText.appendChild(el("h2", "event-panel-title", "🎁 이벤트 추첨기"));
-    headText.appendChild(el("p", "event-panel-sub", "클럽원은 아이디로 응모하고, 운영진이 비밀번호를 넣어 추첨해요"));
+    headText.appendChild(el("p", "event-panel-sub", isAdmin()
+      ? "운영진 모드 · 이벤트 열기·추첨·삭제를 바로 할 수 있어요"
+      : "클럽원은 아이디로 응모하고, 이벤트를 열고 추첨하는 건 운영진만 해요"));
     head.appendChild(headText);
 
-    const addBtn = el("button", "btn btn-primary", "+ 새 추첨 이벤트 열기");
-    addBtn.type = "button";
-    addBtn.addEventListener("click", openRaffleModal);
-    head.appendChild(addBtn);
+    if (isAdmin()) {
+      const addBtn = el("button", "btn btn-primary", "+ 새 추첨 이벤트 열기");
+      addBtn.type = "button";
+      addBtn.addEventListener("click", openRaffleModal);
+      head.appendChild(addBtn);
+    }
     panel.appendChild(head);
 
     const events = listOf("raffle");
     if (events.length === 0) {
-      panel.appendChild(el("div", "empty-state",
-        "아직 추첨 이벤트가 없어요. '+ 새 추첨 이벤트 열기'로 첫 이벤트를 열어 보세요!"));
+      panel.appendChild(el("div", "empty-state", isAdmin()
+        ? "아직 추첨 이벤트가 없어요. '+ 새 추첨 이벤트 열기'로 첫 이벤트를 열어 보세요!"
+        : "아직 열린 추첨 이벤트가 없어요. 운영진이 이벤트를 열면 여기서 응모할 수 있어요!"));
       return panel;
     }
 
@@ -2795,26 +2800,28 @@
     head.appendChild(badges);
 
     const isConfirming = confirmDeleteId === record.id;
-    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
-    delBtn.type = "button";
-    delBtn.addEventListener("click", async function () {
-      if (confirmDeleteId !== record.id) {
-        confirmDeleteId = record.id;
+    if (isAdmin()) {
+      const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", async function () {
+        if (confirmDeleteId !== record.id) {
+          confirmDeleteId = record.id;
+          render();
+          return;
+        }
+        confirmDeleteId = null;
+        const ok = await checkRafflePassword(record, "추첨 이벤트 삭제");
+        if (!ok) { render(); return; }
+        try {
+          await removeItem("raffle", record.id);
+          showToast("추첨 이벤트를 삭제했어요.");
+        } catch (err) {
+          showToast("삭제하지 못했어요: " + err.message);
+        }
         render();
-        return;
-      }
-      confirmDeleteId = null;
-      const ok = await checkRafflePassword(record, "추첨 이벤트 삭제");
-      if (!ok) { render(); return; }
-      try {
-        await removeItem("raffle", record.id);
-        showToast("추첨 이벤트를 삭제했어요.");
-      } catch (err) {
-        showToast("삭제하지 못했어요: " + err.message);
-      }
-      render();
-    });
-    head.appendChild(delBtn);
+      });
+      head.appendChild(delBtn);
+    }
     card.appendChild(head);
 
     card.appendChild(el("h3", "card-title", record.title || "이벤트"));
@@ -2871,7 +2878,8 @@
         }
         slot.appendChild(el("span", "slot-num", String(i + 1)));
         slot.appendChild(el("span", "slot-name", entry.id));
-        if (!drawn) {
+        const canWithdraw = isAdmin() || (Boolean(myId) && entry.id === myId);
+        if (!drawn && canWithdraw) {
           const rm = el("button", "member-remove", "×");
           rm.type = "button";
           rm.title = entry.id + " 응모 빼기";
@@ -2919,16 +2927,19 @@
     if (drawn) {
       card.appendChild(el("div", "raffle-done-note",
         "추첨 완료 · " + formatDate(record.drawnAt || record.updatedAt || record.createdAt)));
-    } else {
+    } else if (isAdmin()) {
       const actions = el("div", "card-actions");
-      actions.appendChild(el("span", "draw-hint",
-        isAdmin() ? "운영진 모드 · 비밀번호 없이 추첨" : "운영진 비밀번호 확인 후 추첨"));
+      actions.appendChild(el("span", "draw-hint", "운영진 모드 · 비밀번호 없이 추첨"));
       const drawBtn = el("button", "btn btn-primary btn-sm",
         drawingId === record.id ? "추첨 중…" : "🎁 추첨 돌리기");
       drawBtn.type = "button";
       drawBtn.disabled = drawingId === record.id;
       drawBtn.addEventListener("click", function () { startRaffleDraw(record); });
       actions.appendChild(drawBtn);
+      card.appendChild(actions);
+    } else {
+      const actions = el("div", "card-actions");
+      actions.appendChild(el("span", "draw-hint", "운영진이 추첨하면 당첨자가 여기에 보여요"));
       card.appendChild(actions);
     }
 
@@ -3003,7 +3014,11 @@
 
   async function startRaffleDraw(record) {
     if (drawingId) return;
-
+    if (!isAdmin()) {
+      showToast("추첨은 운영진만 돌릴 수 있어요.");
+      render();
+      return;
+    }
     const entries = raffleEntries(record);
     if (entries.length === 0) {
       showToast("응모자가 없어요. 먼저 응모를 받아 주세요!");
@@ -3066,6 +3081,11 @@
   }
 
   function openRaffleModal() {
+    if (!isAdmin()) {
+      showToast("추첨 이벤트는 운영진만 열 수 있어요.");
+      render();
+      return;
+    }
     modalTitle.textContent = "새 추첨 이벤트 열기";
     modalForm.innerHTML = "";
 
