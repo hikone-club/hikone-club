@@ -293,11 +293,6 @@
     border-color: var(--border);
   }
 
-  .btn-gold {
-    background: var(--gold);
-    color: #fff;
-  }
-
   .btn-danger {
     background: var(--red-soft);
     color: var(--red);
@@ -485,12 +480,12 @@
   }
   .member-remove:hover { color: var(--red); }
 
-  .waitlist-box {
-    font-size: 12px;
+  .join-full {
+    font-size: 13px;
     color: var(--text-muted);
-    margin-bottom: 10px;
-    padding-top: 6px;
-    border-top: 1px dashed var(--border);
+    text-align: center;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
   }
 
   /* Quick join form inside party card */
@@ -881,7 +876,6 @@
         creator: "히코네",
         password: "",
         members: [{ id: "히코네", role: "딜러", joinedAt: "2026-12-08T04:00:00Z" }],
-        waitlist: [],
         createdAt: "2026-12-08T04:00:00Z"
       }
     },
@@ -1263,14 +1257,13 @@
     const badges = el("div", "badges");
 
     const members = party.members || [];
-    const waitlist = party.waitlist || [];
     const isFull = members.length >= party.maxMembers;
 
     badges.appendChild(el("span", "badge badge-content", party.contentType));
     if (party.closed) {
       badges.appendChild(el("span", "badge badge-closed", "모집 마감"));
     } else if (isFull) {
-      badges.appendChild(el("span", "badge badge-full", "정원 마감 · 대기 가능"));
+      badges.appendChild(el("span", "badge badge-full", "정원 마감"));
     } else {
       badges.appendChild(el("span", "badge badge-open", "모집중"));
     }
@@ -1321,50 +1314,39 @@
     }
     card.appendChild(list);
 
-    if (waitlist.length > 0) {
-      const wBox = el("div", "waitlist-box");
-      wBox.appendChild(el("span", null, "대기열: "));
-      waitlist.forEach(function (w, i) {
-        const span = el("span", null, (i > 0 ? ", " : "") + w.id);
-        wBox.appendChild(span);
-        const rmW = el("button", "member-remove", "×");
-        rmW.type = "button";
-        rmW.addEventListener("click", function () { removeWaitlist(party, w.id); });
-        wBox.appendChild(rmW);
-      });
-      card.appendChild(wBox);
-    }
-
     if (!party.closed) {
-      const joinRow = el("form", "join-row");
-      const idInput = el("input", "input-inline");
-      idInput.type = "text";
-      idInput.placeholder = "캐릭터 아이디";
-      idInput.maxLength = 20;
-      idInput.value = myId;
+      if (isFull) {
+        card.appendChild(el("div", "join-full", "정원이 모두 찼어요"));
+      } else {
+        const joinRow = el("form", "join-row");
+        const idInput = el("input", "input-inline");
+        idInput.type = "text";
+        idInput.placeholder = "캐릭터 아이디";
+        idInput.maxLength = 20;
+        idInput.value = myId;
 
-      const joinBtn = el("button", "btn btn-sm " + (isFull ? "btn-gold" : "btn-primary"),
-        isFull ? "대기 신청" : "참여 신청");
-      joinBtn.type = "submit";
+        const joinBtn = el("button", "btn btn-sm btn-primary", "참여 신청");
+        joinBtn.type = "submit";
 
-      joinRow.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const charId = (idInput.value || "").trim();
-        if (!charId) {
-          showToast("캐릭터 아이디를 입력해 주세요!");
-          idInput.focus();
-          return;
-        }
-        if (!getMyId()) {
-          myIdInput.value = charId;
-          sessionStorage.setItem("hikone_my_id", charId);
-        }
-        joinParty(party, charId);
-      });
+        joinRow.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const charId = (idInput.value || "").trim();
+          if (!charId) {
+            showToast("캐릭터 아이디를 입력해 주세요!");
+            idInput.focus();
+            return;
+          }
+          if (!getMyId()) {
+            myIdInput.value = charId;
+            sessionStorage.setItem("hikone_my_id", charId);
+          }
+          joinParty(party, charId);
+        });
 
-      joinRow.appendChild(idInput);
-      joinRow.appendChild(joinBtn);
-      card.appendChild(joinRow);
+        joinRow.appendChild(idInput);
+        joinRow.appendChild(joinBtn);
+        card.appendChild(joinRow);
+      }
     }
 
     const actions = el("div", "card-actions");
@@ -1413,30 +1395,21 @@
 
   async function joinParty(party, charId) {
     const members = party.members || [];
-    const waitlist = party.waitlist || [];
     if (members.some(function (m) { return m.id === charId; })) {
       showToast(charId + "님은 이미 명단에 있어요!");
       return;
     }
-    if (waitlist.some(function (w) { return w.id === charId; })) {
-      showToast(charId + "님은 이미 대기열에 있어요!");
+    if (members.length >= party.maxMembers) {
+      showToast("정원이 모두 찼어요.");
+      render();
       return;
     }
 
-    const entry = { id: charId, joinedAt: new Date().toISOString() };
-    let msg;
-    if (members.length < party.maxMembers) {
-      members.push(entry);
-      party.members = members;
-      msg = charId + "님, 파티 명단에 바로 들어갔어요!";
-    } else {
-      waitlist.push(entry);
-      party.waitlist = waitlist;
-      msg = "정원이 차서 " + charId + "님을 대기열에 올렸어요.";
-    }
+    members.push({ id: charId, joinedAt: new Date().toISOString() });
+    party.members = members;
     try {
       await putItem("party", party);
-      showToast(msg);
+      showToast(charId + "님, 파티 명단에 들어갔어요!");
     } catch (err) {
       showToast("신청하지 못했어요: " + err.message);
     }
@@ -1445,26 +1418,9 @@
 
   async function removeMember(party, charId) {
     party.members = (party.members || []).filter(function (m) { return m.id !== charId; });
-    let msg = charId + "님이 명단에서 빠졌어요.";
-    if (party.waitlist && party.waitlist.length > 0 && party.members.length < party.maxMembers) {
-      const next = party.waitlist.shift();
-      party.members.push(next);
-      msg = charId + "님 나감 · 대기하던 " + next.id + "님이 자동 합류했어요!";
-    }
     try {
       await putItem("party", party);
-      showToast(msg);
-    } catch (err) {
-      showToast("저장하지 못했어요: " + err.message);
-    }
-    render();
-  }
-
-  async function removeWaitlist(party, charId) {
-    party.waitlist = (party.waitlist || []).filter(function (w) { return w.id !== charId; });
-    try {
-      await putItem("party", party);
-      showToast(charId + "님 대기를 취소했어요.");
+      showToast(charId + "님이 명단에서 빠졌어요.");
     } catch (err) {
       showToast("저장하지 못했어요: " + err.message);
     }
@@ -1689,7 +1645,6 @@
         creator: creator,
         password: fPw.input.value.trim(),
         members: creator !== "클럽원" ? [{ id: creator, joinedAt: new Date().toISOString() }] : [],
-        waitlist: [],
         createdAt: new Date().toISOString()
       };
       try {
