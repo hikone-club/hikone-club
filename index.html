@@ -1051,6 +1051,7 @@
     max-width: 500px;
     max-height: 88vh;
     overflow-y: auto;
+    overflow-x: hidden;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: var(--r-card);
@@ -1300,6 +1301,13 @@
 
   html[data-theme="night"] .card {
     box-shadow: var(--shadow), inset 0 0 0 1px rgba(240, 207, 138, 0.08);
+  }
+
+  html[data-theme="night"] .modal-sheet {
+    box-shadow:
+      var(--shadow),
+      inset 0 0 0 1px rgba(240, 207, 138, 0.24),
+      inset 0 0 0 6px rgba(240, 207, 138, 0.05);
   }
 
   html[data-theme="night"] .card-note {
