@@ -2344,6 +2344,7 @@
         const isMe = myId && m.id === myId;
         const pill = el("span", "member-pill" + (isMe ? " me" : ""));
         if (idx === 0) {
+          pill.classList.add("leader");
           const crown = el("span", "crown-mark", "👑");
           crown.setAttribute("aria-hidden", "true");
           crown.title = "파티장";
