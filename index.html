@@ -927,6 +927,21 @@
     overflow-wrap: anywhere;
   }
 
+  /* 운영진 모드에서만 보이는 댓글 삭제 버튼 */
+  .comment-remove {
+    flex: 0 0 auto;
+    padding: 0 1px;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1;
+    color: #c6b8a4;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .comment-remove:hover { color: #b1697a; }
+
   .comment-author {
     flex: 0 0 auto;
     font-family: var(--font-hand);
@@ -1224,6 +1239,51 @@
   .foot-note p { margin: 2px 0; }
 
   .foot-note-sub { color: #bcaf9b; }
+
+  /* 푸터 안의 조그만 운영진 버튼 */
+  .foot-admin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 9px 0 0 !important;
+  }
+
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0;
+    color: #b5a893;
+    background: transparent;
+    border: 1px dashed #e2d5bf;
+    border-radius: 999px;
+    cursor: pointer;
+    appearance: none;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+  }
+
+  .admin-btn:hover {
+    color: #8a7c68;
+    background: #fbf5e9;
+    border-color: #d7c7ac;
+  }
+
+  .admin-btn.on {
+    color: #8a6b2b;
+    background: var(--butter-soft);
+    border: 1px solid #e8d6ae;
+  }
+
+  .admin-btn.on:hover {
+    color: #7a5d20;
+    background: #fbf0d8;
+  }
 
   /* =========================================================
      🎁 이벤트 탭 — 모집형 추첨 이벤트 · 간단 투표
@@ -1670,6 +1730,9 @@
       <footer class="foot-note">
         <p>하이아칸 서버 · 히코네가족</p>
         <p class="foot-note-sub">오늘도 즐테하세요☆</p>
+        <p class="foot-admin">
+          <button class="admin-btn" id="admin-btn" type="button" aria-pressed="false">🔑 운영진</button>
+        </p>
       </footer>
     </div>
   </div>
@@ -1688,6 +1751,27 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="admin-modal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h2 class="modal-title" id="admin-title">🔑 운영진 모드</h2>
+        <button class="btn btn-secondary btn-sm" id="admin-cancel" type="button">취소</button>
+      </div>
+      <form id="admin-form">
+        <div class="field">
+          <label for="admin-input">운영진 코드</label>
+          <input id="admin-input" type="password" inputmode="text" autocomplete="off" maxlength="20" placeholder="운영진 코드 입력">
+          <div class="pw-hint" id="admin-hint">코드를 넣으면 이 브라우저에서 운영진 모드가 켜져요. 비밀번호가 걸린 파티·투표·추첨도 바로 정리할 수 있어요.</div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-primary" type="submit">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="pw-modal">
   <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="pw-title">
@@ -1730,6 +1814,13 @@
 
   const LS_PREFIX = "hikone:v1:";
   const LS_SEEDED = "hikone:v1:__seeded";
+
+  /* 운영진 모드 — 푸터의 🔑 버튼으로 켜고 끈다(탭을 닫으면 꺼짐).
+     개별 비밀번호 창에 이 코드를 써도 마스터 키로 통과된다. */
+  const ADMIN_CODE = "hikone77";
+  const ADMIN_KEY = "hikone_admin";
+  const ADMIN_OFF_LABEL = "🔑 운영진";
+  const ADMIN_ON_LABEL = "🔑 운영진 ON · 끄기";
 
   const CONTENT_PRESETS = [
     { key: "아페티리아 일반", short: "아일", defaultMax: 8 },
@@ -2030,7 +2121,92 @@
     if (e.target === pwModal) closePassword(null);
   });
 
+  /* ---------- 🔑 운영진 모드 ---------- */
+  const adminBtn = document.getElementById("admin-btn");
+  const adminModal = document.getElementById("admin-modal");
+  const adminForm = document.getElementById("admin-form");
+  const adminInput = document.getElementById("admin-input");
+
+  function isAdmin() {
+    try { return sessionStorage.getItem(ADMIN_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function isAdminCode(value) {
+    return String(value === undefined || value === null ? "" : value).trim() === ADMIN_CODE;
+  }
+
+  function syncAdminUI() {
+    const on = isAdmin();
+    adminBtn.textContent = on ? ADMIN_ON_LABEL : ADMIN_OFF_LABEL;
+    adminBtn.classList.toggle("on", on);
+    adminBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    adminBtn.title = on ? "눌러서 운영진 모드를 끕니다" : "운영진 코드를 넣어 운영진 모드를 켭니다";
+  }
+
+  function setAdmin(on) {
+    try {
+      if (on) sessionStorage.setItem(ADMIN_KEY, "1");
+      else sessionStorage.removeItem(ADMIN_KEY);
+    } catch (e) { /* 저장이 막힌 환경이면 이번 화면에서만 동작 */ }
+    syncAdminUI();
+  }
+
+  /* 비밀번호 창에 운영진 코드를 썼을 때 — 마스터 키로 통과시키고 모드도 켜 둔다 */
+  function passWithAdminCode() {
+    setAdmin(true);
+    confirmDeleteId = null;
+    render();
+    showToast("운영진 모드가 켜졌어요.");
+    return true;
+  }
+
+  function openAdminModal() {
+    adminInput.value = "";
+    adminModal.classList.add("open");
+    setTimeout(function () { try { adminInput.focus(); } catch (e) {} }, 60);
+  }
+
+  function closeAdminModal() {
+    adminModal.classList.remove("open");
+    adminInput.value = "";
+  }
+
+  adminBtn.addEventListener("click", function () {
+    if (isAdmin()) {
+      setAdmin(false);
+      confirmDeleteId = null;
+      render();
+      showToast("운영진 모드를 껐어요.");
+      return;
+    }
+    openAdminModal();
+  });
+
+  adminForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!isAdminCode(adminInput.value)) {
+      adminInput.value = "";
+      try { adminInput.focus(); } catch (e2) { /* ignore */ }
+      showToast("운영진 코드가 맞지 않아요.");
+      return;
+    }
+    setAdmin(true);
+    closeAdminModal();
+    confirmDeleteId = null;
+    render();
+    showToast("운영진 모드가 켜졌어요.");
+  });
+
+  document.getElementById("admin-cancel").addEventListener("click", closeAdminModal);
+  adminModal.addEventListener("click", function (e) {
+    if (e.target === adminModal) closeAdminModal();
+  });
+  adminModal.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeAdminModal();
+  });
+
   async function checkPartyPassword(party, title) {
+    if (isAdmin()) return true;
     if (!party.password) return true;
     const entered = await askPassword({
       title: title,
@@ -2039,6 +2215,7 @@
       hint: "파티를 만들 때 설정한 파티장 비밀번호를 입력해 주세요."
     });
     if (entered === null) return false;
+    if (isAdminCode(entered)) return passWithAdminCode();
     if (entered !== String(party.password)) {
       showToast("비밀번호가 맞지 않아요.");
       return false;
@@ -2423,6 +2600,21 @@
     root.appendChild(grid);
   }
 
+  /* 운영진 모드에서만 보이는 댓글 × 버튼 → 바로 정리 */
+  async function removeComment(kind, post, index) {
+    const comments = (post.comments || []).slice();
+    if (!(index >= 0 && index < comments.length)) return;
+    comments.splice(index, 1);
+    post.comments = comments;
+    try {
+      await putItem(kind, post);
+      showToast("댓글을 삭제했어요.");
+    } catch (err) {
+      showToast("댓글을 지우지 못했어요: " + err.message);
+    }
+    render();
+  }
+
   function buildBoardCard(kind, post, categoryLabel) {
     const card = el("article", "card");
     const head = el("div", "card-head");
@@ -2488,10 +2680,18 @@
 
     const cBox = el("div", "comments-box");
     const comments = post.comments || [];
-    comments.forEach(function (c) {
+    comments.forEach(function (c, index) {
       const row = el("div", "comment-item");
       row.appendChild(el("span", "comment-author", c.author));
       row.appendChild(el("span", null, c.text));
+      if (isAdmin()) {
+        const rm = el("button", "comment-remove", "×");
+        rm.type = "button";
+        rm.title = "댓글 삭제 (운영진)";
+        rm.setAttribute("aria-label", (c.author || "댓글") + " 댓글 삭제");
+        rm.addEventListener("click", function () { removeComment(kind, post, index); });
+        row.appendChild(rm);
+      }
       cBox.appendChild(row);
     });
 
@@ -2721,7 +2921,8 @@
         "추첨 완료 · " + formatDate(record.drawnAt || record.updatedAt || record.createdAt)));
     } else {
       const actions = el("div", "card-actions");
-      actions.appendChild(el("span", "draw-hint", "운영진 비밀번호 확인 후 추첨"));
+      actions.appendChild(el("span", "draw-hint",
+        isAdmin() ? "운영진 모드 · 비밀번호 없이 추첨" : "운영진 비밀번호 확인 후 추첨"));
       const drawBtn = el("button", "btn btn-primary btn-sm",
         drawingId === record.id ? "추첨 중…" : "🎁 추첨 돌리기");
       drawBtn.type = "button";
@@ -2777,6 +2978,7 @@
       hint: "운영진만 추첨을 돌리고 이벤트를 지울 수 있어요."
     });
     if (entered === null) return false;
+    if (isAdminCode(entered)) return passWithAdminCode();
     if (entered !== String(record.password)) {
       showToast("비밀번호가 맞지 않아요.");
       return false;
@@ -2952,6 +3154,7 @@
       hint: "투표를 만들 때 설정한 관리자 비밀번호를 입력해 주세요."
     });
     if (entered === null) return false;
+    if (isAdminCode(entered)) return passWithAdminCode();
     if (entered !== String(poll.password)) {
       showToast("비밀번호가 맞지 않아요.");
       return false;
@@ -3590,6 +3793,7 @@
   });
 
   (function init() {
+    syncAdminUI();
     if (DB_ON) {
       syncBar.classList.remove("is-hidden");
       setSyncState("off", "DB 연결됨 · 불러오는 중…");
