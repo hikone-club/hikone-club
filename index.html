@@ -810,6 +810,20 @@
     border: 1px solid var(--border);
   }
 
+  /* pastel: 카드 상단 파스텔 띠 */
+  html[data-theme="pastel"] .card::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 0;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    pointer-events: none;
+    opacity: 0.9;
+    background: linear-gradient(90deg, #f8bcdb, #c9b6f7 52%, #ffdca8);
+  }
+
   .card-title {
     margin: 4px 0 5px;
     font-size: 16.5px;
@@ -1525,6 +1539,15 @@
   html[data-theme="pixel"] .member-pill.leader {
     border-color: var(--gold);
     background: var(--gold-soft);
+  }
+
+  html[data-theme="pixel"] .crown-mark { display: none; }
+
+  html[data-theme="pixel"] .member-pill.leader::before {
+    content: "★";
+    color: var(--gold);
+    font-size: 10px;
+    line-height: 1;
   }
 
   html[data-theme="pixel"] .modal-sheet {
