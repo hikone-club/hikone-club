@@ -1080,6 +1080,105 @@
   .field input::placeholder,
   .field textarea::placeholder { color: #b7aa96; }
 
+  /* ---------- 사진 첨부 ---------- */
+  .field input[type="file"] {
+    padding: 7px 9px;
+    font-size: 12.5px;
+    color: #8a7c68;
+    background: #fffdf6;
+    border: 1px dashed #dccdb2;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .field input[type="file"]::file-selector-button {
+    margin-right: 9px;
+    padding: 4px 10px;
+    font: inherit;
+    font-family: var(--font-hand);
+    font-size: 12.5px;
+    color: #6b6154;
+    background: #f7efe0;
+    border: 1px solid #e2d3ba;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .photo-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  .photo-pick.is-hidden { display: none; }
+
+  .photo-preview-wrap {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    padding: 6px 6px 19px;
+    background: #fffdf8;
+    border: 1px solid #e8dcc6;
+    border-radius: 3px;
+    box-shadow: var(--shadow-card);
+    transform: rotate(-.8deg);
+  }
+
+  .photo-preview-wrap img {
+    display: block;
+    width: 100%;
+    max-width: 210px;
+    height: auto;
+    border-radius: 2px;
+  }
+
+  .photo-size {
+    position: absolute;
+    left: 9px;
+    bottom: 3px;
+    font-size: 10.5px;
+    color: #b3a692;
+    letter-spacing: .02em;
+  }
+
+  /* 게시글에 붙는 폴라로이드 사진 */
+  .post-photo {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    margin: 2px 0 14px;
+    padding: 8px 8px 24px;
+    background: #fffdf8;
+    border: 1px solid #e8dcc6;
+    border-radius: 3px;
+    box-shadow: 0 14px 24px -22px rgba(96, 76, 52, .95), 0 1px 0 rgba(255, 255, 255, .9) inset;
+    transform: rotate(-.7deg);
+  }
+
+  .post-photo:nth-of-type(even) { transform: rotate(.6deg); }
+
+  .post-photo::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 66px;
+    height: 17px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: repeating-linear-gradient(105deg, rgba(160, 196, 172, .55) 0 7px, rgba(255, 255, 255, .5) 7px 13px);
+    border-radius: 2px;
+  }
+
+  .post-photo img {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border-radius: 2px;
+  }
+
   .pw-hint {
     min-height: 1.2em;
     font-size: 12px;
@@ -1379,13 +1478,12 @@
     { key: "아페티리아 어려움", short: "아어", defaultMax: 8 },
     { key: "어비스 지옥", short: "어헬", defaultMax: 6 },
     { key: "신조의 둥지 어려움", short: "신어", defaultMax: 4 },
-    { key: "목요일 청소", short: "청소", defaultMax: 8 },
     { key: "오를리 방어전 지옥", short: "오방헬", defaultMax: 4 },
     { key: "베스티지", short: "베스티지", defaultMax: 4 },
     { key: "기타", short: "기타", defaultMax: 8 }
   ];
 
-  const GUIDE_CATS = ["보스/기믹", "육성/스펙", "생활/재화", "뉴비/복귀"];
+  const GUIDE_CATS = ["뉴비/복귀", "육성/스펙"];
   const FREE_TAGS = ["수다", "스샷/자랑", "질문", "거래/나눔"];
 
   /* 미리보기 모드에서만 쓰는 예시 데이터입니다.
@@ -1411,7 +1509,7 @@
       kind: "guide",
       data: {
         id: "seed-guide-1",
-        category: "보스/기믹",
+        category: "뉴비/복귀",
         title: "아페티리아 일반 입장 조건 & 준비물 정리",
         author: "히코네",
         body: "Lv.310 이상, 상실의 섬 '가짜 피넛 교수' 퀘스트 완료 시 입장 가능(1~8인).\n고체연/고방마 챙기고 클럽원끼리 편하게 돌아요!",
@@ -1565,8 +1663,7 @@
     return parts.join("|");
   }
 
-  /* ---------- 공통 유틸 ---------- */
-  function el(tag, className, text) {
+  /* ---------- 공통 유틸 ---------- */  function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = text;
@@ -2078,6 +2175,16 @@
 
     card.appendChild(el("div", "post-body", post.body));
 
+    if (typeof post.image === "string" && post.image.startsWith("data:image/")) {
+      const figure = el("figure", "post-photo");
+      const photo = document.createElement("img");
+      photo.src = post.image;
+      photo.alt = "게시글에 붙인 사진";
+      photo.loading = "lazy";
+      figure.appendChild(photo);
+      card.appendChild(figure);
+    }
+
     if (kind === "free") {
       const likeRow = el("div", "badges");
       const likeBtn = el("button", "btn btn-secondary btn-sm", "♥ 추천 " + (post.likes || 0));
@@ -2209,13 +2316,14 @@
     const fTitle = createInputField("제목", "title", "text", "", "공략 제목을 입력해 주세요");
     const fAuthor = createInputField("작성자 아이디", "author", "text", getMyId(), "캐릭터 아이디");
     const fBody = createTextareaField("내용", "body", "기믹, 추천 스펙, 팁 등을 적어 주세요.");
+    const fImg = createImageField();
 
     const foot = el("div", "modal-foot");
     const submit = el("button", "btn btn-primary", "올리기");
     submit.type = "submit";
     foot.appendChild(submit);
 
-    modalForm.append(fCat.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, foot);
+    modalForm.append(fCat.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, fImg.wrap, foot);
     modalForm.onsubmit = async function (e) {
       e.preventDefault();
       if (!fTitle.input.value.trim() || !fBody.textarea.value.trim()) {
@@ -2231,6 +2339,7 @@
         createdAt: new Date().toISOString(),
         comments: []
       };
+      if (fImg.getValue()) post.image = fImg.getValue();
       try {
         await putItem("guide", post);
         modal.classList.remove("open");
@@ -2250,13 +2359,14 @@
     const fTitle = createInputField("제목", "title", "text", "", "제목을 입력해 주세요");
     const fAuthor = createInputField("작성자 아이디", "author", "text", getMyId(), "캐릭터 아이디");
     const fBody = createTextareaField("내용", "body", "클럽원들과 나누고 싶은 이야기를 적어 주세요.");
+    const fImg = createImageField();
 
     const foot = el("div", "modal-foot");
     const submit = el("button", "btn btn-primary", "올리기");
     submit.type = "submit";
     foot.appendChild(submit);
 
-    modalForm.append(fTag.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, foot);
+    modalForm.append(fTag.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, fImg.wrap, foot);
     modalForm.onsubmit = async function (e) {
       e.preventDefault();
       if (!fTitle.input.value.trim() || !fBody.textarea.value.trim()) {
@@ -2273,6 +2383,7 @@
         likes: 0,
         comments: []
       };
+      if (fImg.getValue()) post.image = fImg.getValue();
       try {
         await putItem("free", post);
         modal.classList.remove("open");
@@ -2311,8 +2422,110 @@
     return { wrap: wrap, select: select };
   }
 
-  function createTextareaField(label, name, placeholder) {
+  /* ---------- 사진 첨부 (캔버스로 압축해 붙이기) ---------- */
+  const PHOTO_MAX_SIDE = 1000;
+  const PHOTO_QUALITY = 0.78;
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onerror = function () { reject(new Error("사진을 읽지 못했어요.")); };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () { reject(new Error("사진 형식을 알아보지 못했어요.")); };
+        img.onload = function () {
+          try {
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            if (!srcW || !srcH) { reject(new Error("사진 크기를 읽지 못했어요.")); return; }
+            const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(srcW, srcH));
+            const outW = Math.max(1, Math.round(srcW * scale));
+            const outH = Math.max(1, Math.round(srcH * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) { reject(new Error("사진을 줄이지 못했어요.")); return; }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.drawImage(img, 0, 0, outW, outH);
+            resolve(canvas.toDataURL("image/jpeg", PHOTO_QUALITY));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createImageField() {
     const wrap = el("div", "field");
+    wrap.appendChild(el("label", null, "사진 붙이기 (선택)"));
+
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+    input.className = "photo-input";
+    wrap.appendChild(input);
+
+    const pick = el("div", "photo-pick is-hidden");
+    const frame = el("div", "photo-preview-wrap");
+    const preview = document.createElement("img");
+    preview.alt = "붙이기 전 사진 미리보기";
+    frame.appendChild(preview);
+    const sizeLabel = el("span", "photo-size");
+    frame.appendChild(sizeLabel);
+
+    const clearBtn = el("button", "btn btn-secondary btn-sm", "사진 빼기");
+    clearBtn.type = "button";
+
+    pick.appendChild(frame);
+    pick.appendChild(clearBtn);
+    wrap.appendChild(pick);
+
+    let dataUrl = "";
+
+    function reset() {
+      dataUrl = "";
+      preview.removeAttribute("src");
+      sizeLabel.textContent = "";
+      pick.classList.add("is-hidden");
+      input.value = "";
+    }
+
+    input.addEventListener("change", function () {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (String(file.type || "").indexOf("image/") !== 0) {
+        showToast("사진 파일만 붙일 수 있어요.");
+        reset();
+        return;
+      }
+      showToast("사진을 줄이는 중…");
+      compressImage(file).then(function (result) {
+        dataUrl = result;
+        preview.src = result;
+        sizeLabel.textContent = Math.round(result.length / 1024) + "KB";
+        pick.classList.remove("is-hidden");
+        showToast("사진을 붙일 준비가 됐어요.");
+      }).catch(function (err) {
+        showToast("사진을 붙이지 못했어요: " + err.message);
+        reset();
+      });
+    });
+
+    clearBtn.addEventListener("click", reset);
+
+    return {
+      wrap: wrap,
+      getValue: function () { return dataUrl; },
+      reset: reset
+    };
+  }
+
+  function createTextareaField(label, name, placeholder) {    const wrap = el("div", "field");
     const lbl = el("label", null, label);
     const textarea = document.createElement("textarea");
     textarea.name = name;
