@@ -689,6 +689,11 @@
   }
 
   /* ---------- 외부 공개용: 모드 안내 · 동기화 상태 ---------- */
+  .is-hidden { display: none !important; }
+
+  .toast { visibility: hidden; }
+  .toast.show { visibility: visible; }
+
   .mode-banner {
     margin-top: 10px;
     padding: 6px 10px;
@@ -781,8 +786,8 @@
     </div>
   </header>
 
-  <div class="mode-banner" id="mode-banner" hidden></div>
-  <div class="sync-bar" id="sync-bar" hidden>
+  <div class="mode-banner is-hidden" id="mode-banner"></div>
+  <div class="sync-bar is-hidden" id="sync-bar">
     <span class="sync-status">
       <span class="dot" id="sync-dot"></span>
       <span id="sync-status-text">DB 연결됨</span>
@@ -1867,7 +1872,7 @@
 
   (function init() {
     if (DB_ON) {
-      syncBar.hidden = false;
+      syncBar.classList.remove("is-hidden");
       setSyncState("off", "DB 연결됨 · 불러오는 중…");
       const syncBtn = document.getElementById("sync-btn");
       syncBtn.addEventListener("click", function () { refresh(false); });
@@ -1876,7 +1881,7 @@
       });
     } else {
       seedPreviewOnce();
-      modeBanner.hidden = false;
+      modeBanner.classList.remove("is-hidden");
       modeBanner.textContent = "미리보기 모드 (DB 연결 전이라 현재 기기에서만 저장됨)";
       refresh(true);
     }
