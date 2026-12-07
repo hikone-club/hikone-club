@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>하이아칸 · 히코네가족 클럽</title>
+<meta name="description" content="테일즈위버 하이아칸 서버 히코네가족 클럽 홈페이지 - 파티모집, 공략, 자유게시판">
+<meta property="og:type" content="website">
+<meta property="og:title" content="하이아칸 · 히코네가족 클럽">
+<meta property="og:description" content="파티모집 · 공략 · 자유게시판 — 아이디 입력하고 바로 파티 신청하세요!">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --bg-elevated: #fffdf8;
+    --bg-subtle: #ede7da;
+    --border: #dfd6c3;
+    --border-strong: #c8bba2;
+    --text: #241f19;
+    --text-muted: #6c6153;
+    --text-soft: #968978;
+    --accent: #3f4e8c;
+    --accent-soft: #e8ecf9;
+    --accent-text: #ffffff;
+    --gold: #b67d22;
+    --gold-soft: #fbf2de;
+    --green: #2c7a56;
+    --green-soft: #e5f5ec;
+    --red: #b9413a;
+    --red-soft: #fceae8;
+    --shadow: 0 2px 10px rgba(36, 31, 25, 0.06);
+    --radius: 14px;
+    --font-display: "Jua", "Pretendard", system-ui, -apple-system, sans-serif;
+    --font-body: "Pretendard", system-ui, -apple-system, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151419;
+      --bg-elevated: #1e1d25;
+      --bg-subtle: #282632;
+      --border: #343140;
+      --border-strong: #4a465c;
+      --text: #f1ede6;
+      --text-muted: #b3abc0;
+      --text-soft: #7f788f;
+      --accent: #7a8ee6;
+      --accent-soft: rgba(122, 142, 230, 0.16);
+      --accent-text: #111320;
+      --gold: #e3ad4b;
+      --gold-soft: rgba(227, 173, 75, 0.15);
+      --green: #58c28c;
+      --green-soft: rgba(88, 194, 140, 0.15);
+      --red: #ef7770;
+      --red-soft: rgba(239, 119, 112, 0.15);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .club-header {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .club-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .club-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .crest {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    display: grid;
+    place-items: center;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(63, 78, 140, 0.28);
+  }
+
+  .club-titles {
+    min-width: 0;
+  }
+
+  .server-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    background: var(--gold-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 3px;
+  }
+
+  .club-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .my-id-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-subtle);
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .my-id-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .my-id-input {
+    flex: 1;
+    min-width: 110px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  .my-id-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+
+  .my-id-hint {
+    font-size: 11px;
+    color: var(--text-soft);
+  }
+
+  /* Main Tabs */
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+
+  .nav-tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .nav-tab:active { transform: scale(0.98); }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .tab-count {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.18);
+  }
+
+  .nav-tab.active .tab-count {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  /* Toolbar & Chips */
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    min-width: 0;
+  }
+
+  .chips-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    min-width: 0;
+    flex: 1;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+
+  .chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .chip.active {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .btn-secondary {
+    background: var(--bg-subtle);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #fff;
+  }
+
+  .btn-danger {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: transparent;
+  }
+
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* Grid for wide screens */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 720px) {
+    .card-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .club-top {
+      flex-wrap: nowrap;
+    }
+    .my-id-box {
+      min-width: 280px;
+    }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+  }
+
+  .badge-content {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .badge-open {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .badge-full {
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+
+  .badge-closed {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .card-title {
+    margin: 2px 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
+
+  .card-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .card-note {
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-subtle);
+    padding: 8px 10px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Party progress & roster */
+  .roster-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .progress-track {
+    height: 7px;
+    background: var(--bg-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .progress-fill.full {
+    background: var(--gold);
+  }
+
+  .roster-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .member-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .member-pill.me {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .member-num {
+    font-size: 11px;
+    color: var(--text-soft);
+    font-weight: 700;
+  }
+
+  .member-role {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .member-remove {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-soft);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .member-remove:hover { color: var(--red); }
+
+  .waitlist-box {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Quick join form inside party card */
+  .join-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .input-inline {
+    flex: 1;
+    min-width: 100px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  .select-inline {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  .card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* Board body & comments */
+  .post-body {
+    font-size: 14px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 8px 0 10px;
+  }
+
+  .comments-box {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: 8px;
+  }
+
+  .comment-item {
+    font-size: 13px;
+    padding: 4px 0;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  .comment-author {
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .comment-form {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  /* Modal / Composer */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 14, 20, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 12px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  @media (min-width: 640px) {
+    .modal-backdrop {
+      align-items: center;
+    }
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19px;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: inherit;
+  }
+
+  .field textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 14px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 80;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---------- 외부 공개용: 모드 안내 · 동기화 상태 ---------- */
+  .mode-banner {
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--gold-soft);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .sync-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 0 2px;
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+
+  .sync-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sync-status span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+  .dot.off { background: var(--text-soft); }
+  .dot.err { background: var(--red); }
+
+  .badge-lock {
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .pw-hint {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    line-height: 1.4;
+  }
+
+  .foot-note {
+    margin: 18px 0 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="club-header">
+    <div class="club-top">
+      <div class="club-brand">
+        <div class="crest" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/>
+            <path d="M9.5 11.5L11 13l3.5-3.5"/>
+          </svg>
+        </div>
+        <div class="club-titles">
+          <span class="server-badge">하이아칸 서버</span>
+          <h1 class="club-name">히코네가족 클럽</h1>
+        </div>
+      </div>
+
+      <div class="my-id-box">
+        <label class="my-id-label" for="myCharId">내 캐릭터</label>
+        <input id="myCharId" class="my-id-input" type="text" placeholder="인게임 아이디 입력" maxlength="20">
+        <span class="my-id-hint">입력해 두면 원터치 신청</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="mode-banner" id="mode-banner" hidden></div>
+  <div class="sync-bar" id="sync-bar" hidden>
+    <span class="sync-status">
+      <span class="dot" id="sync-dot"></span>
+      <span id="sync-status-text">DB 연결됨</span>
+    </span>
+    <button class="btn btn-secondary btn-sm" id="sync-btn" type="button">새로고침</button>
+  </div>
+
+  <nav class="nav-tabs" role="tablist">
+    <button class="nav-tab active" data-tab="party" role="tab" aria-selected="true">
+      <span>⚔️ 파티모집</span>
+      <span class="tab-count" id="count-party">0</span>
+    </button>
+    <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false">
+      <span>📖 공략</span>
+      <span class="tab-count" id="count-guide">0</span>
+    </button>
+    <button class="nav-tab" data-tab="free" role="tab" aria-selected="false">
+      <span>💬 자유</span>
+      <span class="tab-count" id="count-free">0</span>
+    </button>
+  </nav>
+
+  <main id="main-content"></main>
+
+  <p class="foot-note">하이아칸 서버 · 히코네가족 클럽</p>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal-sheet" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 class="modal-title" id="modal-title">새 글</h2>
+      <button class="btn btn-secondary btn-sm" id="modal-close" type="button">닫기</button>
+    </div>
+    <form id="modal-form"></form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="pw-modal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+    <div class="modal-head">
+      <h2 class="modal-title" id="pw-title">비밀번호 확인</h2>
+      <button class="btn btn-secondary btn-sm" id="pw-cancel" type="button">취소</button>
+    </div>
+    <form id="pw-form">
+      <div class="field">
+        <label for="pw-input">파티 비밀번호</label>
+        <input id="pw-input" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="파티 만들 때 설정한 비밀번호">
+        <div class="pw-hint" id="pw-hint"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="submit">확인</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================
+     설정 · Supabase 연결
+     ---------------------------------------------------------
+     아래 두 값을 채우면 클럽원 모두가 같은 데이터를 보고(무료 DB),
+     비워 두면 이 브라우저에만 저장되는 '미리보기 모드'로 동작합니다.
+     자세한 방법은 같은 폴더의 README.md / supabase-setup.sql 참고.
+     ========================================================= */
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
+
+  const TABLE = "club_items";
+  const SYNC_INTERVAL_MS = 15000;
+  const DB_ON = Boolean(String(SUPABASE_URL).trim() && String(SUPABASE_ANON_KEY).trim());
+
+  const LS_PREFIX = "hikone:v1:";
+  const LS_SEEDED = "hikone:v1:__seeded";
+
+  const CONTENT_PRESETS = [
+    { key: "아페티리아 일반", short: "아일", defaultMax: 8 },
+    { key: "아페티리아 어려움", short: "아어", defaultMax: 8 },
+    { key: "어비스 지옥", short: "어헬", defaultMax: 6 },
+    { key: "신조의 둥지 어려움", short: "신어", defaultMax: 4 },
+    { key: "목요일 청소", short: "청소", defaultMax: 8 },
+    { key: "오를리 방어전 지옥", short: "오방헬", defaultMax: 4 },
+    { key: "베스티지", short: "베스티지", defaultMax: 4 },
+    { key: "기타", short: "기타", defaultMax: 8 }
+  ];
+
+  const GUIDE_CATS = ["보스/기믹", "육성/스펙", "생활/재화", "뉴비/복귀"];
+  const FREE_TAGS = ["수다", "스샷/자랑", "질문", "거래/나눔"];
+
+  /* 미리보기 모드에서만 쓰는 예시 데이터입니다.
+     Supabase를 연결하면 빈 게시판에서 시작합니다. */
+  const SEED_ITEMS = [
+    {
+      kind: "party",
+      data: {
+        id: "seed-afetiria-1",
+        contentType: "아페티리아 일반",
+        title: "아일 주간 팟 모집해요",
+        timeLabel: "오늘 밤 9시 30분 출발",
+        note: "상실의 섬 선행 퀘스트 완료자! 1~8인 자유롭게 아이디 넣고 들어오세요.",
+        maxMembers: 8,
+        closed: false,
+        creator: "히코네",
+        password: "",
+        members: [{ id: "히코네", role: "딜러", joinedAt: "2026-12-08T04:00:00Z" }],
+        waitlist: [],
+        createdAt: "2026-12-08T04:00:00Z"
+      }
+    },
+    {
+      kind: "guide",
+      data: {
+        id: "seed-guide-1",
+        category: "보스/기믹",
+        title: "아페티리아 일반 입장 조건 & 준비물 정리",
+        author: "히코네",
+        body: "Lv.310 이상, 상실의 섬 '가짜 피넛 교수' 퀘스트 완료 시 입장 가능(1~8인).\n고체연/고방마 챙기고 클럽원끼리 편하게 돌아요!",
+        createdAt: "2026-12-08T03:00:00Z",
+        comments: []
+      }
+    },
+    {
+      kind: "free",
+      data: {
+        id: "seed-free-1",
+        tag: "수다",
+        title: "히코네가족 클럽 홈페이지 열었어요!",
+        author: "히코네",
+        body: "파티모집 탭에서 캐릭터 아이디 적고 신청 누르면 바로 명단에 들어갑니다. 공략이랑 수다도 편하게 남겨 주세요!",
+        createdAt: "2026-12-08T03:00:00Z",
+        likes: 1,
+        comments: []
+      }
+    }
+  ];
+
+  /* ---------- 상태 ---------- */
+  const cache = { party: new Map(), guide: new Map(), free: new Map() };
+
+  let activeTab = sessionStorage.getItem("hikone_tab") || "party";
+  let partyFilter = sessionStorage.getItem("hikone_party_filter") || "전체";
+  let guideFilter = sessionStorage.getItem("hikone_guide_filter") || "전체";
+  let freeFilter = sessionStorage.getItem("hikone_free_filter") || "전체";
+  let confirmDeleteId = null;
+  let lastSignature = "";
+  let pendingRender = false;
+  let renderedOnce = false;
+
+  /* ---------- Supabase REST ---------- */
+  function apiUrl(path) {
+    return String(SUPABASE_URL).replace(/\/+$/, "") + path;
+  }
+
+  async function api(path, options) {
+    const opts = options || {};
+    const headers = Object.assign(
+      {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + SUPABASE_ANON_KEY
+      },
+      opts.headers || {}
+    );
+    const res = await fetch(apiUrl(path), Object.assign({}, opts, { headers: headers }));
+    if (!res.ok) {
+      let detail = "";
+      try { detail = await res.text(); } catch (e) { /* ignore */ }
+      throw new Error("DB " + res.status + (detail ? " · " + detail.slice(0, 160) : ""));
+    }
+    const text = await res.text();
+    if (!text) return null;
+    try { return JSON.parse(text); } catch (e) { return null; }
+  }
+
+  function clearCache() {
+    Object.keys(cache).forEach(function (kind) { cache[kind].clear(); });
+  }
+
+  function loadLocal() {
+    clearCache();
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || key.indexOf(LS_PREFIX) !== 0 || key === LS_SEEDED) continue;
+      const rest = key.slice(LS_PREFIX.length);
+      const sep = rest.indexOf(":");
+      if (sep < 0) continue;
+      const kind = rest.slice(0, sep);
+      if (!cache[kind]) continue;
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        if (data && data.id) cache[kind].set(data.id, data);
+      } catch (e) { /* ignore broken rows */ }
+    }
+  }
+
+  async function loadRemote() {
+    const rows = await api("/rest/v1/" + TABLE + "?select=id,kind,data&order=updated_at.asc");
+    clearCache();
+    (rows || []).forEach(function (row) {
+      if (!row || !row.kind || !cache[row.kind]) return;
+      let data = row.data;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch (e) { data = null; }
+      }
+      if (!data || typeof data !== "object") return;
+      if (!data.id) data.id = row.id;
+      cache[row.kind].set(data.id, data);
+    });
+  }
+
+  async function loadAll() {
+    if (DB_ON) return loadRemote();
+    return loadLocal();
+  }
+
+  function seedPreviewOnce() {
+    if (localStorage.getItem(LS_SEEDED)) return;
+    SEED_ITEMS.forEach(function (entry) {
+      const key = LS_PREFIX + entry.kind + ":" + entry.data.id;
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, JSON.stringify(entry.data));
+      }
+    });
+    localStorage.setItem(LS_SEEDED, "1");
+  }
+
+  async function putItem(kind, data) {
+    data.updatedAt = new Date().toISOString();
+    cache[kind].set(data.id, data);
+    if (DB_ON) {
+      await api("/rest/v1/" + TABLE + "?on_conflict=id", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify([{ id: data.id, kind: kind, data: data, updated_at: data.updatedAt }])
+      });
+    } else {
+      localStorage.setItem(LS_PREFIX + kind + ":" + data.id, JSON.stringify(data));
+    }
+  }
+
+  async function removeItem(kind, id) {
+    cache[kind].delete(id);
+    if (DB_ON) {
+      await api(
+        "/rest/v1/" + TABLE +
+        "?id=eq." + encodeURIComponent(id) +
+        "&kind=eq." + encodeURIComponent(kind),
+        { method: "DELETE" }
+      );
+    } else {
+      localStorage.removeItem(LS_PREFIX + kind + ":" + id);
+    }
+  }
+
+  function signature() {
+    const parts = [];
+    Object.keys(cache).forEach(function (kind) {
+      cache[kind].forEach(function (item) {
+        parts.push(kind + ":" + item.id + ":" + (item.updatedAt || item.createdAt || ""));
+      });
+    });
+    parts.sort();
+    return parts.join("|");
+  }
+
+  /* ---------- 공통 유틸 ---------- */
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function newId(prefix) {
+    let rand;
+    try {
+      rand = (window.crypto && window.crypto.randomUUID)
+        ? window.crypto.randomUUID().replace(/-+/g, "").slice(0, 6)
+        : String(Math.random()).slice(2, 8);
+    } catch (e) {
+      rand = String(Math.random()).slice(2, 8);
+    }
+    return prefix + "-" + Date.now() + "-" + rand;
+  }
+
+  function listOf(kind) {
+    return Array.from(cache[kind].values()).sort(function (a, b) {
+      return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    });
+  }
+
+  function showToast(msg) {
+    const node = document.getElementById("toast");
+    node.textContent = msg;
+    node.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { node.classList.remove("show"); }, 2400);
+  }
+
+  function formatDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " +
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function clock() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" +
+      String(d.getMinutes()).padStart(2, "0") + ":" +
+      String(d.getSeconds()).padStart(2, "0");
+  }
+
+  /* ---------- 내 캐릭터 아이디 (sessionStorage) ---------- */
+  const myIdInput = document.getElementById("myCharId");
+  myIdInput.value = sessionStorage.getItem("hikone_my_id") || "";
+  myIdInput.addEventListener("input", function () {
+    sessionStorage.setItem("hikone_my_id", myIdInput.value.trim());
+  });
+
+  function getMyId() {
+    return (myIdInput.value || "").trim();
+  }
+
+  /* ---------- 비밀번호 확인 창 ---------- */
+  const pwModal = document.getElementById("pw-modal");
+  const pwForm = document.getElementById("pw-form");
+  const pwInput = document.getElementById("pw-input");
+  const pwTitle = document.getElementById("pw-title");
+  const pwHint = document.getElementById("pw-hint");
+  let pwResolve = null;
+
+  function askPassword(opts) {
+    pwTitle.textContent = opts.title || "비밀번호 확인";
+    pwHint.textContent = opts.hint || "";
+    pwInput.value = "";
+    pwModal.classList.add("open");
+    setTimeout(function () { try { pwInput.focus(); } catch (e) {} }, 60);
+    return new Promise(function (resolve) { pwResolve = resolve; });
+  }
+
+  function closePassword(value) {
+    pwModal.classList.remove("open");
+    const resolve = pwResolve;
+    pwResolve = null;
+    if (resolve) resolve(value);
+  }
+
+  pwForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    closePassword(pwInput.value.trim());
+  });
+  document.getElementById("pw-cancel").addEventListener("click", function () { closePassword(null); });
+  pwModal.addEventListener("click", function (e) {
+    if (e.target === pwModal) closePassword(null);
+  });
+
+  async function checkPartyPassword(party, title) {
+    if (!party.password) return true;
+    const entered = await askPassword({
+      title: title,
+      hint: "파티를 만들 때 설정한 파티장 비밀번호를 입력해 주세요."
+    });
+    if (entered === null) return false;
+    if (entered !== String(party.password)) {
+      showToast("비밀번호가 맞지 않아요.");
+      return false;
+    }
+    return true;
+  }
+
+  /* ---------- 동기화 ---------- */
+  const modeBanner = document.getElementById("mode-banner");
+  const syncBar = document.getElementById("sync-bar");
+  const syncDot = document.getElementById("sync-dot");
+  const syncText = document.getElementById("sync-status-text");
+
+  function setSyncState(state, text) {
+    if (!DB_ON) return;
+    syncDot.className = "dot" + (state === "err" ? " err" : state === "ok" ? "" : " off");
+    syncText.textContent = text;
+  }
+
+  function isEditing() {
+    const node = document.activeElement;
+    if (!node) return false;
+    const tag = String(node.tagName || "").toLowerCase();
+    if (tag !== "input" && tag !== "textarea" && tag !== "select") return false;
+    const main = document.getElementById("main-content");
+    return Boolean(main && main.contains(node));
+  }
+
+  async function refresh(silent) {
+    if (DB_ON && !silent) setSyncState("off", "불러오는 중…");
+    try {
+      await loadAll();
+      const sig = signature();
+      const changed = sig !== lastSignature;
+      lastSignature = sig;
+      if (changed || !renderedOnce) {
+        if (renderedOnce && isEditing()) {
+          pendingRender = true;
+        } else {
+          renderedOnce = true;
+          render();
+        }
+      }
+      if (DB_ON) setSyncState("ok", "DB 연결됨 · " + clock() + " 동기화");
+    } catch (e) {
+      if (DB_ON) setSyncState("err", "동기화 실패 · " + e.message);
+      if (!renderedOnce) {
+        renderedOnce = true;
+        render();
+      }
+    }
+  }
+
+  /* ---------- 렌더 ---------- */
+  function updateCounts() {
+    document.getElementById("count-party").textContent =
+      String(listOf("party").filter(function (p) { return !p.closed; }).length);
+    document.getElementById("count-guide").textContent = String(listOf("guide").length);
+    document.getElementById("count-free").textContent = String(listOf("free").length);
+  }
+
+  function render() {
+    updateCounts();
+    document.querySelectorAll(".nav-tab").forEach(function (btn) {
+      const isAct = btn.dataset.tab === activeTab;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+
+    const main = document.getElementById("main-content");
+    main.innerHTML = "";
+    if (activeTab === "party") renderPartyTab(main);
+    else if (activeTab === "guide") renderGuideTab(main);
+    else renderFreeTab(main);
+  }
+
+  function renderPartyTab(root) {
+    const bar = el("div", "section-bar");
+    const scroll = el("div", "chips-scroll");
+    const filterNames = ["전체"].concat(CONTENT_PRESETS.map(function (c) { return c.key; }));
+    filterNames.forEach(function (name) {
+      const chip = el("button", "chip" + (partyFilter === name ? " active" : ""), name);
+      chip.type = "button";
+      chip.addEventListener("click", function () {
+        partyFilter = name;
+        sessionStorage.setItem("hikone_party_filter", name);
+        render();
+      });
+      scroll.appendChild(chip);
+    });
+
+    const addBtn = el("button", "btn btn-primary", "+ 파티 만들기");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", openPartyModal);
+
+    bar.appendChild(scroll);
+    bar.appendChild(addBtn);
+    root.appendChild(bar);
+
+    const parties = listOf("party").filter(function (p) {
+      return partyFilter === "전체" || p.contentType === partyFilter;
+    });
+
+    if (parties.length === 0) {
+      root.appendChild(el("div", "empty-state",
+        "아직 이 컨텐츠에 열린 파티가 없어요. '+ 파티 만들기'로 첫 파티를 열어 보세요!"));
+      return;
+    }
+
+    const grid = el("div", "card-grid two-col");
+    parties.forEach(function (party) { grid.appendChild(buildPartyCard(party)); });
+    root.appendChild(grid);
+  }
+
+  function buildPartyCard(party) {
+    const card = el("article", "card");
+    const head = el("div", "card-head");
+    const badges = el("div", "badges");
+
+    const members = party.members || [];
+    const waitlist = party.waitlist || [];
+    const isFull = members.length >= party.maxMembers;
+
+    badges.appendChild(el("span", "badge badge-content", party.contentType));
+    if (party.closed) {
+      badges.appendChild(el("span", "badge badge-closed", "모집 마감"));
+    } else if (isFull) {
+      badges.appendChild(el("span", "badge badge-full", "정원 마감 · 대기 가능"));
+    } else {
+      badges.appendChild(el("span", "badge badge-open", "모집중"));
+    }
+    if (party.password) {
+      badges.appendChild(el("span", "badge badge-lock", "🔒 파티장 비밀번호"));
+    }
+
+    head.appendChild(badges);
+    card.appendChild(head);
+
+    card.appendChild(el("h3", "card-title", party.title));
+
+    const meta = el("div", "card-meta");
+    if (party.timeLabel) meta.appendChild(el("span", null, "🕒 " + party.timeLabel));
+    if (party.creator) meta.appendChild(el("span", null, "파티장: " + party.creator));
+    card.appendChild(meta);
+
+    if (party.note) card.appendChild(el("div", "card-note", party.note));
+
+    const rosterHead = el("div", "roster-head");
+    rosterHead.appendChild(el("span", null, "참여 명단"));
+    rosterHead.appendChild(el("span", null, members.length + " / " + party.maxMembers + "명"));
+    card.appendChild(rosterHead);
+
+    const track = el("div", "progress-track");
+    const fill = el("div", "progress-fill" + (isFull ? " full" : ""));
+    fill.style.width = Math.min(100, Math.round((members.length / party.maxMembers) * 100)) + "%";
+    track.appendChild(fill);
+    card.appendChild(track);
+
+    const list = el("div", "roster-list");
+    const myId = getMyId();
+    if (members.length === 0) {
+      list.appendChild(el("span", "my-id-hint", "아직 신청자가 없어요. 첫 번째로 들어가 보세요!"));
+    } else {
+      members.forEach(function (m, idx) {
+        const isMe = myId && m.id === myId;
+        const pill = el("span", "member-pill" + (isMe ? " me" : ""));
+        pill.appendChild(el("span", "member-num", String(idx + 1)));
+        pill.appendChild(el("span", null, m.id));
+        if (m.role && m.role !== "자유") {
+          pill.appendChild(el("span", "member-role", "(" + m.role + ")"));
+        }
+        const rm = el("button", "member-remove", "×");
+        rm.type = "button";
+        rm.title = m.id + " 나가기";
+        rm.addEventListener("click", function () { removeMember(party, m.id); });
+        pill.appendChild(rm);
+        list.appendChild(pill);
+      });
+    }
+    card.appendChild(list);
+
+    if (waitlist.length > 0) {
+      const wBox = el("div", "waitlist-box");
+      wBox.appendChild(el("span", null, "대기열: "));
+      waitlist.forEach(function (w, i) {
+        const span = el("span", null,
+          (i > 0 ? ", " : "") + w.id + (w.role && w.role !== "자유" ? "(" + w.role + ")" : ""));
+        wBox.appendChild(span);
+        const rmW = el("button", "member-remove", "×");
+        rmW.type = "button";
+        rmW.addEventListener("click", function () { removeWaitlist(party, w.id); });
+        wBox.appendChild(rmW);
+      });
+      card.appendChild(wBox);
+    }
+
+    if (!party.closed) {
+      const joinRow = el("form", "join-row");
+      const idInput = el("input", "input-inline");
+      idInput.type = "text";
+      idInput.placeholder = "캐릭터 아이디";
+      idInput.maxLength = 20;
+      idInput.value = myId;
+
+      const roleSel = el("select", "select-inline");
+      ["자유", "딜러", "버퍼/보조"].forEach(function (r) {
+        const opt = el("option", null, r);
+        opt.value = r;
+        roleSel.appendChild(opt);
+      });
+
+      const joinBtn = el("button", "btn btn-sm " + (isFull ? "btn-gold" : "btn-primary"),
+        isFull ? "대기 신청" : "참여 신청");
+      joinBtn.type = "submit";
+
+      joinRow.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const charId = (idInput.value || "").trim();
+        if (!charId) {
+          showToast("캐릭터 아이디를 입력해 주세요!");
+          idInput.focus();
+          return;
+        }
+        if (!getMyId()) {
+          myIdInput.value = charId;
+          sessionStorage.setItem("hikone_my_id", charId);
+        }
+        joinParty(party, charId, roleSel.value);
+      });
+
+      joinRow.appendChild(idInput);
+      joinRow.appendChild(roleSel);
+      joinRow.appendChild(joinBtn);
+      card.appendChild(joinRow);
+    }
+
+    const actions = el("div", "card-actions");
+
+    const toggleBtn = el("button", "btn btn-secondary btn-sm", party.closed ? "다시 열기" : "마감하기");
+    toggleBtn.type = "button";
+    toggleBtn.addEventListener("click", async function () {
+      const ok = await checkPartyPassword(party, party.closed ? "파티 다시 열기" : "파티 마감하기");
+      if (!ok) { render(); return; }
+      party.closed = !party.closed;
+      try {
+        await putItem("party", party);
+        showToast(party.closed ? "파티 모집을 마감했어요." : "파티 모집을 다시 열었어요.");
+      } catch (err) {
+        showToast("저장하지 못했어요: " + err.message);
+      }
+      render();
+    });
+
+    const isConfirming = confirmDeleteId === party.id;
+    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+    delBtn.type = "button";
+    delBtn.addEventListener("click", async function () {
+      if (confirmDeleteId !== party.id) {
+        confirmDeleteId = party.id;
+        render();
+        return;
+      }
+      confirmDeleteId = null;
+      const ok = await checkPartyPassword(party, "파티 삭제");
+      if (!ok) { render(); return; }
+      try {
+        await removeItem("party", party.id);
+        showToast("파티를 삭제했어요.");
+      } catch (err) {
+        showToast("삭제하지 못했어요: " + err.message);
+      }
+      render();
+    });
+
+    actions.appendChild(toggleBtn);
+    actions.appendChild(delBtn);
+    card.appendChild(actions);
+    return card;
+  }
+
+  async function joinParty(party, charId, role) {
+    const members = party.members || [];
+    const waitlist = party.waitlist || [];
+    if (members.some(function (m) { return m.id === charId; })) {
+      showToast(charId + "님은 이미 명단에 있어요!");
+      return;
+    }
+    if (waitlist.some(function (w) { return w.id === charId; })) {
+      showToast(charId + "님은 이미 대기열에 있어요!");
+      return;
+    }
+
+    const entry = { id: charId, role: role, joinedAt: new Date().toISOString() };
+    let msg;
+    if (members.length < party.maxMembers) {
+      members.push(entry);
+      party.members = members;
+      msg = charId + "님, 파티 명단에 바로 들어갔어요!";
+    } else {
+      waitlist.push(entry);
+      party.waitlist = waitlist;
+      msg = "정원이 차서 " + charId + "님을 대기열에 올렸어요.";
+    }
+    try {
+      await putItem("party", party);
+      showToast(msg);
+    } catch (err) {
+      showToast("신청하지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  async function removeMember(party, charId) {
+    party.members = (party.members || []).filter(function (m) { return m.id !== charId; });
+    let msg = charId + "님이 명단에서 빠졌어요.";
+    if (party.waitlist && party.waitlist.length > 0 && party.members.length < party.maxMembers) {
+      const next = party.waitlist.shift();
+      party.members.push(next);
+      msg = charId + "님 나감 · 대기하던 " + next.id + "님이 자동 합류했어요!";
+    }
+    try {
+      await putItem("party", party);
+      showToast(msg);
+    } catch (err) {
+      showToast("저장하지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  async function removeWaitlist(party, charId) {
+    party.waitlist = (party.waitlist || []).filter(function (w) { return w.id !== charId; });
+    try {
+      await putItem("party", party);
+      showToast(charId + "님 대기를 취소했어요.");
+    } catch (err) {
+      showToast("저장하지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  function renderGuideTab(root) {
+    const bar = el("div", "section-bar");
+    const scroll = el("div", "chips-scroll");
+    ["전체"].concat(GUIDE_CATS).forEach(function (cat) {
+      const chip = el("button", "chip" + (guideFilter === cat ? " active" : ""), cat);
+      chip.type = "button";
+      chip.addEventListener("click", function () {
+        guideFilter = cat;
+        sessionStorage.setItem("hikone_guide_filter", cat);
+        render();
+      });
+      scroll.appendChild(chip);
+    });
+
+    const addBtn = el("button", "btn btn-primary", "+ 공략 쓰기");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", openGuideModal);
+
+    bar.appendChild(scroll);
+    bar.appendChild(addBtn);
+    root.appendChild(bar);
+
+    const posts = listOf("guide").filter(function (g) {
+      return guideFilter === "전체" || g.category === guideFilter;
+    });
+
+    if (posts.length === 0) {
+      root.appendChild(el("div", "empty-state", "등록된 공략이 아직 없어요. 첫 공략을 남겨 보세요!"));
+      return;
+    }
+
+    const grid = el("div", "card-grid");
+    posts.forEach(function (post) { grid.appendChild(buildBoardCard("guide", post, post.category)); });
+    root.appendChild(grid);
+  }
+
+  function renderFreeTab(root) {
+    const bar = el("div", "section-bar");
+    const scroll = el("div", "chips-scroll");
+    ["전체"].concat(FREE_TAGS).forEach(function (tag) {
+      const chip = el("button", "chip" + (freeFilter === tag ? " active" : ""), tag);
+      chip.type = "button";
+      chip.addEventListener("click", function () {
+        freeFilter = tag;
+        sessionStorage.setItem("hikone_free_filter", tag);
+        render();
+      });
+      scroll.appendChild(chip);
+    });
+
+    const addBtn = el("button", "btn btn-primary", "+ 글 쓰기");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", openFreeModal);
+
+    bar.appendChild(scroll);
+    bar.appendChild(addBtn);
+    root.appendChild(bar);
+
+    const posts = listOf("free").filter(function (f) {
+      return freeFilter === "전체" || f.tag === freeFilter;
+    });
+
+    if (posts.length === 0) {
+      root.appendChild(el("div", "empty-state", "아직 글이 없어요. 가볍게 인사부터 남겨 볼까요?"));
+      return;
+    }
+
+    const grid = el("div", "card-grid");
+    posts.forEach(function (post) { grid.appendChild(buildBoardCard("free", post, post.tag)); });
+    root.appendChild(grid);
+  }
+
+  function buildBoardCard(kind, post, categoryLabel) {
+    const card = el("article", "card");
+    const head = el("div", "card-head");
+    const badges = el("div", "badges");
+    badges.appendChild(el("span", "badge badge-content", categoryLabel));
+    head.appendChild(badges);
+
+    const isConfirming = confirmDeleteId === post.id;
+    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+    delBtn.type = "button";
+    delBtn.addEventListener("click", async function () {
+      if (confirmDeleteId !== post.id) {
+        confirmDeleteId = post.id;
+        render();
+        return;
+      }
+      confirmDeleteId = null;
+      try {
+        await removeItem(kind, post.id);
+        showToast("글을 삭제했어요.");
+      } catch (err) {
+        showToast("삭제하지 못했어요: " + err.message);
+      }
+      render();
+    });
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    card.appendChild(el("h3", "card-title", post.title));
+    const meta = el("div", "card-meta");
+    meta.appendChild(el("span", null, "작성: " + (post.author || "익명")));
+    if (post.createdAt) meta.appendChild(el("span", null, formatDate(post.createdAt)));
+    card.appendChild(meta);
+
+    card.appendChild(el("div", "post-body", post.body));
+
+    if (kind === "free") {
+      const likeRow = el("div", "badges");
+      const likeBtn = el("button", "btn btn-secondary btn-sm", "♥ 추천 " + (post.likes || 0));
+      likeBtn.type = "button";
+      likeBtn.addEventListener("click", async function () {
+        post.likes = (post.likes || 0) + 1;
+        try {
+          await putItem(kind, post);
+        } catch (err) {
+          showToast("저장하지 못했어요: " + err.message);
+        }
+        render();
+      });
+      likeRow.appendChild(likeBtn);
+      card.appendChild(likeRow);
+    }
+
+    const cBox = el("div", "comments-box");
+    const comments = post.comments || [];
+    comments.forEach(function (c) {
+      const row = el("div", "comment-item");
+      row.appendChild(el("span", "comment-author", c.author));
+      row.appendChild(el("span", null, c.text));
+      cBox.appendChild(row);
+    });
+
+    const cForm = el("form", "comment-form");
+    const cInput = el("input", "input-inline");
+    cInput.type = "text";
+    cInput.placeholder = "댓글 남기기...";
+    cInput.maxLength = 140;
+    const cBtn = el("button", "btn btn-secondary btn-sm", "등록");
+    cBtn.type = "submit";
+    cForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const text = (cInput.value || "").trim();
+      if (!text) return;
+      const author = getMyId() || "클럽원";
+      post.comments = comments.concat([{ author: author, text: text, createdAt: new Date().toISOString() }]);
+      try {
+        await putItem(kind, post);
+      } catch (err) {
+        showToast("저장하지 못했어요: " + err.message);
+      }
+      render();
+    });
+    cForm.appendChild(cInput);
+    cForm.appendChild(cBtn);
+    cBox.appendChild(cForm);
+    card.appendChild(cBox);
+
+    return card;
+  }
+
+  /* ---------- 작성 창 ---------- */
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modal-title");
+  const modalForm = document.getElementById("modal-form");
+  document.getElementById("modal-close").addEventListener("click", function () {
+    modal.classList.remove("open");
+  });
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+
+  function openPartyModal() {
+    modalTitle.textContent = "새 파티 만들기";
+    modalForm.innerHTML = "";
+
+    const fType = createSelectField("컨텐츠 종류", "contentType", CONTENT_PRESETS.map(function (c) { return c.key; }));
+    const fMax = createInputField("최대 인원", "maxMembers", "number", "8");
+    fMax.input.min = "2";
+    fMax.input.max = "16";
+
+    fType.select.addEventListener("change", function () {
+      const found = CONTENT_PRESETS.find(function (c) { return c.key === fType.select.value; });
+      if (found) fMax.input.value = String(found.defaultMax);
+    });
+
+    const fTitle = createInputField("파티 제목", "title", "text", "", "예: 아페티리아 일반 편하게 돌아요");
+    const fTime = createInputField("출발 시간", "timeLabel", "text", "", "예: 오늘 밤 9시 / 인원 차면 출발");
+    const fCreator = createInputField("파티장 아이디", "creator", "text", getMyId(), "본인 캐릭터 아이디");
+    const fNote = createTextareaField("메모 (스펙·준비물 등)", "note", "예: 상실의 섬 선행 퀘 완료자, 초행 환영!");
+    const fPw = createInputField("파티장 비밀번호 (선택)", "password", "password", "",
+      "예: 1234 · 비워 두면 누구나 마감/삭제 가능");
+    fPw.input.setAttribute("autocomplete", "new-password");
+    fPw.input.maxLength = 20;
+
+    const foot = el("div", "modal-foot");
+    const submit = el("button", "btn btn-primary", "파티 열기");
+    submit.type = "submit";
+    foot.appendChild(submit);
+
+    modalForm.append(fType.wrap, fMax.wrap, fTitle.wrap, fTime.wrap, fCreator.wrap, fPw.wrap, fNote.wrap, foot);
+    modalForm.onsubmit = async function (e) {
+      e.preventDefault();
+      const title = fTitle.input.value.trim() || (fType.select.value + " 파티");
+      const creator = fCreator.input.value.trim() || "클럽원";
+      const maxMembers = Math.max(2, Math.min(16, parseInt(fMax.input.value, 10) || 8));
+      const party = {
+        id: newId("p"),
+        contentType: fType.select.value,
+        title: title,
+        timeLabel: fTime.input.value.trim(),
+        note: fNote.textarea.value.trim(),
+        maxMembers: maxMembers,
+        closed: false,
+        creator: creator,
+        password: fPw.input.value.trim(),
+        members: creator !== "클럽원" ? [{ id: creator, role: "자유", joinedAt: new Date().toISOString() }] : [],
+        waitlist: [],
+        createdAt: new Date().toISOString()
+      };
+      try {
+        await putItem("party", party);
+        modal.classList.remove("open");
+        showToast("새 파티를 열었어요!");
+      } catch (err) {
+        showToast("파티를 만들지 못했어요: " + err.message);
+      }
+      render();
+    };
+    modal.classList.add("open");
+  }
+
+  function openGuideModal() {
+    modalTitle.textContent = "공략 글 쓰기";
+    modalForm.innerHTML = "";
+    const fCat = createSelectField("카테고리", "category", GUIDE_CATS);
+    const fTitle = createInputField("제목", "title", "text", "", "공략 제목을 입력해 주세요");
+    const fAuthor = createInputField("작성자 아이디", "author", "text", getMyId(), "캐릭터 아이디");
+    const fBody = createTextareaField("내용", "body", "기믹, 추천 스펙, 팁 등을 적어 주세요.");
+
+    const foot = el("div", "modal-foot");
+    const submit = el("button", "btn btn-primary", "올리기");
+    submit.type = "submit";
+    foot.appendChild(submit);
+
+    modalForm.append(fCat.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, foot);
+    modalForm.onsubmit = async function (e) {
+      e.preventDefault();
+      if (!fTitle.input.value.trim() || !fBody.textarea.value.trim()) {
+        showToast("제목과 내용을 입력해 주세요.");
+        return;
+      }
+      const post = {
+        id: newId("g"),
+        category: fCat.select.value,
+        title: fTitle.input.value.trim(),
+        author: fAuthor.input.value.trim() || "클럽원",
+        body: fBody.textarea.value.trim(),
+        createdAt: new Date().toISOString(),
+        comments: []
+      };
+      try {
+        await putItem("guide", post);
+        modal.classList.remove("open");
+        showToast("공략을 올렸어요!");
+      } catch (err) {
+        showToast("공략을 올리지 못했어요: " + err.message);
+      }
+      render();
+    };
+    modal.classList.add("open");
+  }
+
+  function openFreeModal() {
+    modalTitle.textContent = "자유게시판 글 쓰기";
+    modalForm.innerHTML = "";
+    const fTag = createSelectField("말머리", "tag", FREE_TAGS);
+    const fTitle = createInputField("제목", "title", "text", "", "제목을 입력해 주세요");
+    const fAuthor = createInputField("작성자 아이디", "author", "text", getMyId(), "캐릭터 아이디");
+    const fBody = createTextareaField("내용", "body", "클럽원들과 나누고 싶은 이야기를 적어 주세요.");
+
+    const foot = el("div", "modal-foot");
+    const submit = el("button", "btn btn-primary", "올리기");
+    submit.type = "submit";
+    foot.appendChild(submit);
+
+    modalForm.append(fTag.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, foot);
+    modalForm.onsubmit = async function (e) {
+      e.preventDefault();
+      if (!fTitle.input.value.trim() || !fBody.textarea.value.trim()) {
+        showToast("제목과 내용을 입력해 주세요.");
+        return;
+      }
+      const post = {
+        id: newId("f"),
+        tag: fTag.select.value,
+        title: fTitle.input.value.trim(),
+        author: fAuthor.input.value.trim() || "클럽원",
+        body: fBody.textarea.value.trim(),
+        createdAt: new Date().toISOString(),
+        likes: 0,
+        comments: []
+      };
+      try {
+        await putItem("free", post);
+        modal.classList.remove("open");
+        showToast("글을 올렸어요!");
+      } catch (err) {
+        showToast("글을 올리지 못했어요: " + err.message);
+      }
+      render();
+    };
+    modal.classList.add("open");
+  }
+
+  function createInputField(label, name, type, value, placeholder) {
+    const wrap = el("div", "field");
+    const lbl = el("label", null, label);
+    const input = document.createElement("input");
+    input.type = type;
+    input.name = name;
+    input.value = value || "";
+    if (placeholder) input.placeholder = placeholder;
+    wrap.append(lbl, input);
+    return { wrap: wrap, input: input };
+  }
+
+  function createSelectField(label, name, options) {
+    const wrap = el("div", "field");
+    const lbl = el("label", null, label);
+    const select = document.createElement("select");
+    select.name = name;
+    options.forEach(function (o) {
+      const opt = el("option", null, o);
+      opt.value = o;
+      select.appendChild(opt);
+    });
+    wrap.append(lbl, select);
+    return { wrap: wrap, select: select };
+  }
+
+  function createTextareaField(label, name, placeholder) {
+    const wrap = el("div", "field");
+    const lbl = el("label", null, label);
+    const textarea = document.createElement("textarea");
+    textarea.name = name;
+    if (placeholder) textarea.placeholder = placeholder;
+    wrap.append(lbl, textarea);
+    return { wrap: wrap, textarea: textarea };
+  }
+
+  /* ---------- 초기화 ---------- */
+  document.querySelectorAll(".nav-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeTab = btn.dataset.tab;
+      sessionStorage.setItem("hikone_tab", activeTab);
+      confirmDeleteId = null;
+      render();
+    });
+  });
+
+  document.getElementById("main-content").addEventListener("focusout", function () {
+    setTimeout(function () {
+      if (pendingRender && !isEditing()) {
+        pendingRender = false;
+        render();
+      }
+    }, 150);
+  });
+
+  (function init() {
+    if (DB_ON) {
+      syncBar.hidden = false;
+      setSyncState("off", "DB 연결됨 · 불러오는 중…");
+      const syncBtn = document.getElementById("sync-btn");
+      syncBtn.addEventListener("click", function () { refresh(false); });
+      refresh(true).then(function () {
+        setInterval(function () { refresh(true); }, SYNC_INTERVAL_MS);
+      });
+    } else {
+      seedPreviewOnce();
+      modeBanner.hidden = false;
+      modeBanner.textContent = "미리보기 모드 (DB 연결 전이라 현재 기기에서만 저장됨)";
+      refresh(true);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

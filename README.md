@@ -1,16 +1,65 @@
-## Hi there 👋
+# 하이아칸 · 히코네가족 클럽 홈페이지
 
-<!--
-**hikone-club/hikone-club** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+테일즈위버 하이아칸 서버 **히코네가족** 클럽 홈페이지입니다.
+피클(Pickle)이 없어도 인터넷 주소만 열면 누구나 파티 신청과 글쓰기를 할 수 있습니다.
 
-Here are some ideas to get you started:
+- 사이트 주소: **https://meiris9512-rgb.github.io/hikone-club/**
+- 올린 파일: `index.html` (홈페이지 한 장), `supabase-setup.sql` (무료 DB 설정용), `README.md`
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 지금 되는 것
+
+| 메뉴 | 내용 |
+| --- | --- |
+| ⚔️ 파티모집 | 컨텐츠별 파티 열기 / 아이디 입력하면 **바로 명단 합류** / 정원 차면 **대기열** → 자리 나면 자동 승격 / 파티장 비밀번호로 마감·삭제 잠금 |
+| 📖 공략 | 카테고리(보스·기믹 / 육성·스펙 / 생활·재화 / 뉴비·복귀)별 글, 댓글 |
+| 💬 자유 | 말머리(수다 / 스샷·자랑 / 질문 / 거래·나눔)별 글, 댓글, 추천 |
+
+- 파티 컨텐츠 기본값: 아페티리아 일반(8) · 아페티리아 어려움(8) · 어비스 지옥(6) · 신조의 둥지 어려움(4) · 목요일 청소(8) · 오를리 방어전 지옥(4) · 베스티지(4) · 기타(8). 인원수는 파티 만들 때 직접 바꿀 수 있습니다.
+- 위쪽 **내 캐릭터** 칸에 아이디를 적어 두면 카드마다 아이디가 자동으로 채워집니다.
+
+## 지금 상태: 미리보기 모드
+
+아직 무료 DB(Supabase)를 연결하지 않아서, 페이지 위에
+`미리보기 모드 (DB 연결 전이라 현재 기기에서만 저장됨)` 안내가 뜹니다.
+이 상태에서는 **내 브라우저에만** 신청·글이 저장되고 클럽원끼리 공유되지 않습니다.
+
+## 클럽원 전체가 같이 쓰려면 (관리자 1회 설정, 10분)
+
+1. https://supabase.com 에서 구글 계정으로 가입 → **New project** (무료, 리전은 Northeast Asia(Seoul) 추천)
+2. 왼쪽 **SQL Editor** → 이 저장소의 `supabase-setup.sql` 내용을 전부 붙여넣고 **RUN**
+3. **Project Settings → API** 에서 두 값을 복사
+   - `Project URL` (예: `https://abcd1234.supabase.co`)
+   - `anon` `public` 키
+4. `index.html` 을 열어 스크립트 맨 위 두 줄을 채웁니다.
+
+   ```js
+   const SUPABASE_URL = "https://abcd1234.supabase.co";
+   const SUPABASE_ANON_KEY = "eyJhbGciOi...";
+   ```
+
+5. 저장하고 이 저장소에 다시 올리면 15초마다 자동으로 새로고침되며 모두가 같은 명단을 봅니다.
+   (오른쪽 위 **새로고침** 버튼으로 즉시 갱신도 됩니다.)
+
+> 피클에게 "Supabase 연결해 줘"라고 하면 위 과정을 대신 진행해 드립니다.
+
+## 꼭 알아 둘 점
+
+- **anon 키는 공개 키입니다.** 이 페이지 소스를 보면 누구나 볼 수 있고, 그래서 누구나 데이터를 읽고 쓸 수 있습니다. 클럽 안에서 쓰는 가벼운 게시판이라고 생각해 주세요. (민감한 개인정보·비밀번호는 올리지 마세요.)
+- **파티장 비밀번호는 '잠금장치'이지 보안이 아닙니다.** 파티를 만든 사람이 마감·삭제를 할 때 다른 사람이 함부로 누르지 못하게 하는 정도이고, 값을 아는 사람은 풀 수 있습니다. (그래서 실제 비밀번호를 쓰지 말고 `1234` 같은 임시 숫자를 권장합니다.)
+- 공략·자유게시판 글은 지금 누구나 삭제할 수 있습니다. 필요하면 글에도 비밀번호를 걸도록 바꿀 수 있어요.
+- 한 브라우저에서 이미 열어 둔 탭은 15초 주기로 새 데이터를 확인합니다. 내가 글을 쓰는 중(입력 중)에는 화면을 새로 그리지 않습니다.
+
+## 수정하고 싶을 때
+
+"새 보스 추가해 줘", "디자인 바꿔 줘", "글에도 비밀번호 걸어 줘" 처럼 피클에게 말하면
+이 저장소의 `index.html` 을 고쳐서 사이트에 바로 반영합니다.
+
+## 파일 구성
+
+```
+index.html          홈페이지 (HTML + CSS + JS 한 파일, 외부 라이브러리 없음)
+supabase-setup.sql  Supabase 테이블 + 접근 정책 생성 스크립트
+README.md           이 문서
+```
+
+저장 데이터 형태(테이블 `club_items`): `id`(문자), `kind`(`party`/`guide`/`free`), `data`(글 내용 JSON), `updated_at`(수정 시각)
