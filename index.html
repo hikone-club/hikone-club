@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>하이아칸 · 히코네가족 클럽</title>
-<meta name="description" content="테일즈위버 하이아칸 서버 히코네가족 클럽 홈페이지 - 파티모집, 공략, 자유게시판">
+<title>하이아칸 · 히코네가족</title>
+<meta name="description" content="테일즈위버 하이아칸 서버 히코네가족 홈페이지 - 파티모집, 공략, 자유게시판">
 <meta property="og:type" content="website">
-<meta property="og:title" content="하이아칸 · 히코네가족 클럽">
+<meta property="og:title" content="하이아칸 · 히코네가족">
 <meta property="og:description" content="파티모집 · 공략 · 자유게시판 — 아이디 입력하고 바로 파티 신청하세요!">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
@@ -473,12 +473,6 @@
     font-weight: 700;
   }
 
-  .member-role {
-    font-size: 11px;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
   .member-remove {
     appearance: none;
     border: none;
@@ -516,16 +510,6 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 7px 9px;
-    font-size: 13px;
-    color: var(--text);
-    font-family: inherit;
-  }
-
-  .select-inline {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 8px;
     font-size: 13px;
     color: var(--text);
     font-family: inherit;
@@ -774,7 +758,7 @@
         </div>
         <div class="club-titles">
           <span class="server-badge">하이아칸 서버</span>
-          <h1 class="club-name">히코네가족 클럽</h1>
+          <h1 class="club-name">히코네가족</h1>
         </div>
       </div>
 
@@ -812,7 +796,7 @@
 
   <main id="main-content"></main>
 
-  <p class="foot-note">하이아칸 서버 · 히코네가족 클럽</p>
+  <p class="foot-note">하이아칸 서버 · 히코네가족</p>
 </div>
 
 <div class="modal-backdrop" id="modal">
@@ -918,7 +902,7 @@
       data: {
         id: "seed-free-1",
         tag: "수다",
-        title: "히코네가족 클럽 홈페이지 열었어요!",
+        title: "히코네가족 홈페이지 열었어요!",
         author: "히코네",
         body: "파티모집 탭에서 캐릭터 아이디 적고 신청 누르면 바로 명단에 들어갑니다. 공략이랑 수다도 편하게 남겨 주세요!",
         createdAt: "2026-12-08T03:00:00Z",
@@ -1327,9 +1311,6 @@
         const pill = el("span", "member-pill" + (isMe ? " me" : ""));
         pill.appendChild(el("span", "member-num", String(idx + 1)));
         pill.appendChild(el("span", null, m.id));
-        if (m.role && m.role !== "자유") {
-          pill.appendChild(el("span", "member-role", "(" + m.role + ")"));
-        }
         const rm = el("button", "member-remove", "×");
         rm.type = "button";
         rm.title = m.id + " 나가기";
@@ -1344,8 +1325,7 @@
       const wBox = el("div", "waitlist-box");
       wBox.appendChild(el("span", null, "대기열: "));
       waitlist.forEach(function (w, i) {
-        const span = el("span", null,
-          (i > 0 ? ", " : "") + w.id + (w.role && w.role !== "자유" ? "(" + w.role + ")" : ""));
+        const span = el("span", null, (i > 0 ? ", " : "") + w.id);
         wBox.appendChild(span);
         const rmW = el("button", "member-remove", "×");
         rmW.type = "button";
@@ -1363,13 +1343,6 @@
       idInput.maxLength = 20;
       idInput.value = myId;
 
-      const roleSel = el("select", "select-inline");
-      ["자유", "딜러", "버퍼/보조"].forEach(function (r) {
-        const opt = el("option", null, r);
-        opt.value = r;
-        roleSel.appendChild(opt);
-      });
-
       const joinBtn = el("button", "btn btn-sm " + (isFull ? "btn-gold" : "btn-primary"),
         isFull ? "대기 신청" : "참여 신청");
       joinBtn.type = "submit";
@@ -1386,11 +1359,10 @@
           myIdInput.value = charId;
           sessionStorage.setItem("hikone_my_id", charId);
         }
-        joinParty(party, charId, roleSel.value);
+        joinParty(party, charId);
       });
 
       joinRow.appendChild(idInput);
-      joinRow.appendChild(roleSel);
       joinRow.appendChild(joinBtn);
       card.appendChild(joinRow);
     }
@@ -1439,7 +1411,7 @@
     return card;
   }
 
-  async function joinParty(party, charId, role) {
+  async function joinParty(party, charId) {
     const members = party.members || [];
     const waitlist = party.waitlist || [];
     if (members.some(function (m) { return m.id === charId; })) {
@@ -1451,7 +1423,7 @@
       return;
     }
 
-    const entry = { id: charId, role: role, joinedAt: new Date().toISOString() };
+    const entry = { id: charId, joinedAt: new Date().toISOString() };
     let msg;
     if (members.length < party.maxMembers) {
       members.push(entry);
@@ -1716,7 +1688,7 @@
         closed: false,
         creator: creator,
         password: fPw.input.value.trim(),
-        members: creator !== "클럽원" ? [{ id: creator, role: "자유", joinedAt: new Date().toISOString() }] : [],
+        members: creator !== "클럽원" ? [{ id: creator, joinedAt: new Date().toISOString() }] : [],
         waitlist: [],
         createdAt: new Date().toISOString()
       };
