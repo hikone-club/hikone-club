@@ -1621,6 +1621,20 @@
     localStorage.setItem(LS_SEEDED, "1");
   }
 
+  /* 예전에 넣어 둔 예시 공략의 카테고리 이름만 최신 목록에 맞춰 준다 */
+  function migratePreviewSeed() {
+    const key = LS_PREFIX + "guide:seed-guide-1";
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const item = JSON.parse(raw);
+      if (!item || item.id !== "seed-guide-1") return;
+      if (GUIDE_CATS.indexOf(item.category) >= 0) return;
+      item.category = GUIDE_CATS[0];
+      localStorage.setItem(key, JSON.stringify(item));
+    } catch (e) { /* ignore broken seed */ }
+  }
+
   async function putItem(kind, data) {
     data.updatedAt = new Date().toISOString();
     cache[kind].set(data.id, data);
@@ -2564,6 +2578,7 @@
       });
     } else {
       seedPreviewOnce();
+      migratePreviewSeed();
       modeBanner.classList.remove("is-hidden");
       modeBanner.textContent = "미리보기 모드 (DB 연결 전이라 현재 기기에서만 저장됨)";
       refresh(true);
