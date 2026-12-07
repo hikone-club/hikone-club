@@ -200,14 +200,14 @@
     filter: drop-shadow(0 2px 2px rgba(110, 90, 70, .18));
   }
 
-  .sticker-pup {
+  .sticker-slime {
     position: static;
     flex: 0 0 auto;
     align-self: flex-end;
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     margin: 0 -6px -9px 0;
-    transform: rotate(4deg);
+    transform: rotate(6deg);
   }
 
   .sticker-star {
@@ -1224,7 +1224,7 @@
   .foot-note-sub { color: #bcaf9b; }
 
   /* =========================================================
-     🎁 이벤트 탭 — 추첨기 · 간단 투표
+     🎁 이벤트 탭 — 모집형 추첨 이벤트 · 간단 투표
      ========================================================= */
   .event-wrap {
     display: flex;
@@ -1282,16 +1282,6 @@
     color: var(--muted);
   }
 
-  .event-form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 16px;
-  }
-
-  .event-form-grid .span-2 { grid-column: 1 / -1; }
-
-  .event-form .field textarea { min-height: 84px; }
-
   .field label.check-row {
     display: flex;
     align-items: center;
@@ -1311,29 +1301,12 @@
     accent-color: #6f8b78;
   }
 
-  .draw-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 2px;
-  }
-
-  .btn-draw {
-    padding: 11px 24px;
-    font-size: 17px;
-    border-radius: 10px;
-  }
-
-  .btn-draw:disabled { opacity: .7; cursor: default; }
-
-  .draw-hint { font-size: 12px; color: #a99d89; }
-
-  .raffle-live:empty { display: none; }
+  /* 추첨 카드: 셔플 연출 */
+  .draw-live:empty { display: none; }
 
   .raffle-stage {
-    margin-top: 16px;
-    padding: 22px 14px 18px;
+    margin-top: 14px;
+    padding: 18px 12px 14px;
     text-align: center;
     background: #fdf8ec;
     border: 1px dashed #e6d6b6;
@@ -1344,7 +1317,7 @@
     display: inline-block;
     min-width: 7em;
     font-family: var(--font-hand);
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 400;
     line-height: 1.25;
     letter-spacing: .02em;
@@ -1354,7 +1327,7 @@
 
   .raffle-stage-hint {
     margin-top: 6px;
-    font-size: 12.5px;
+    font-size: 12px;
     color: #a99d89;
   }
 
@@ -1363,60 +1336,37 @@
     to { transform: scale(1.03); opacity: 1; }
   }
 
-  .raffle-result {
-    position: relative;
-    margin-top: 16px;
-    padding: 20px 18px 16px;
+  /* 추첨 카드: 당첨자 */
+  .raffle-winner-box {
+    margin: 12px 0 2px;
+    padding: 11px 12px 1px;
     background: #fffdf6;
     border: 1.5px solid #e8d3a6;
-    border-radius: 12px;
-    box-shadow: var(--shadow-soft);
-  }
-
-  .raffle-result::before {
-    content: "";
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    width: 96px;
-    height: 20px;
-    transform: translateX(-50%) rotate(1.4deg);
-    background: repeating-linear-gradient(105deg, rgba(184, 175, 210, .58) 0 7px, rgba(255, 255, 255, .5) 7px 14px);
-    border-radius: 2px;
+    border-radius: 10px;
   }
 
   .raffle-result-kicker {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     letter-spacing: .05em;
     color: #b08a4e;
   }
 
-  .raffle-result-title {
-    margin: 4px 0 2px;
-    font-family: var(--font-hand);
-    font-size: 20px;
-    font-weight: 400;
-    line-height: 1.4;
-    color: var(--ink-strong);
-    overflow-wrap: anywhere;
-  }
-
   .raffle-winners {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0 10px;
+    gap: 7px;
+    margin: 6px 0 10px;
   }
 
   .raffle-winner {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     max-width: 100%;
-    padding: 7px 13px 7px 11px;
+    padding: 6px 12px 6px 10px;
     font-family: var(--font-hand);
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.3;
     color: #7a5a2e;
@@ -1438,64 +1388,34 @@
 
   .raffle-winner-name { overflow-wrap: anywhere; }
 
-  .raffle-meta { font-size: 12px; color: #a2957f; }
-
-  .event-list { margin-top: 22px; }
-
-  .event-list-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 6px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--rule-dash);
+  /* 응모 명단에서 당첨자 칸 강조 */
+  .roster-slot.winner {
+    color: #7a5a2e;
+    background: #fdf3dd;
+    border-color: #ecd49b;
+    font-weight: 600;
   }
 
-  .event-list-title {
-    font-family: var(--font-hand);
-    font-size: 16.5px;
-    font-weight: 400;
-    color: #6f6558;
+  .roster-slot.winner .slot-num {
+    color: #7a5a2e;
+    background: #f2dfb6;
   }
 
-  .event-list-count { font-size: 12px; font-weight: 600; color: #9c9080; }
-
-  .event-list-empty { padding: 12px 2px; font-size: 12.5px; color: #a99d89; }
-
-  .raffle-record {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 2px;
-    border-bottom: 1px dashed var(--rule-soft);
+  .winner-mark {
+    flex: 0 0 auto;
+    font-size: 11px;
+    line-height: 1;
   }
 
-  .raffle-record:last-child { border-bottom: 0; }
-
-  .raffle-record-main { min-width: 0; }
-
-  .raffle-record-title {
-    font-family: var(--font-hand);
-    font-size: 15.5px;
-    font-weight: 400;
-    line-height: 1.35;
-    color: var(--ink-strong);
-    overflow-wrap: anywhere;
+  .raffle-done-note {
+    margin-top: 10px;
+    padding-top: 9px;
+    font-size: 11.5px;
+    color: #ad9f8b;
+    border-top: 1px dashed var(--rule-soft);
   }
 
-  .raffle-record-winners {
-    margin-top: 2px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #8a7c68;
-    overflow-wrap: anywhere;
-  }
-
-  .raffle-record-meta { margin-top: 1px; font-size: 11.5px; color: #ad9f8b; }
-
-  .raffle-record-actions { display: flex; flex: 0 0 auto; gap: 5px; }
+  .draw-hint { font-size: 11.5px; color: #ad9f8b; }
 
   .poll-options {
     display: flex;
@@ -1610,7 +1530,7 @@
 
     .server-badge { font-size: 14.5px; }
 
-    .sticker-pup { width: 38px; height: 38px; margin: 0 -4px -7px 0; }
+    .sticker-slime { width: 36px; height: 36px; margin: 0 -4px -7px 0; }
     .sticker-star { width: 23px; height: 23px; right: -9px; top: -11px; }
 
     .my-id-box {
@@ -1649,11 +1569,9 @@
 
     .event-panel { padding: 20px 15px 16px; }
 
-    .event-form-grid { grid-template-columns: 1fr; gap: 0; }
+    .raffle-winner { font-size: 15.5px; }
 
-    .event-form-grid .span-2 { grid-column: auto; }
-
-    .raffle-winner { font-size: 16px; }
+    .raffle-rolling { font-size: 21px; }
 
     .section-bar { gap: 10px; }
 
@@ -1672,7 +1590,6 @@
     .club-name { font-size: 24px; }
     .card-title { font-size: 17.5px; }
     .event-panel-title { font-size: 19px; }
-    .raffle-rolling { font-size: 22px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1694,38 +1611,22 @@
           <span class="server-badge">하이아칸</span>
           <span class="plate-dot" aria-hidden="true">·</span>
           <h1 class="club-name">히코네가족</h1>
-          <span class="sticker sticker-pup" aria-hidden="true">
+          <span class="sticker sticker-slime" aria-hidden="true">
             <svg viewBox="0 0 64 64" role="presentation">
-              <!-- 축 처진 복슬귀 -->
-              <ellipse cx="14.5" cy="31" rx="6.2" ry="13.2" transform="rotate(10 14.5 31)"
-                       fill="#f3e5d1" stroke="#dcc6a6" stroke-width="1.2"/>
-              <ellipse cx="49.5" cy="31" rx="6.2" ry="13.2" transform="rotate(-10 49.5 31)"
-                       fill="#f3e5d1" stroke="#dcc6a6" stroke-width="1.2"/>
-              <ellipse cx="15.5" cy="33.5" rx="2.5" ry="7" transform="rotate(10 15.5 33.5)"
-                       fill="#f8ccd4" opacity=".65"/>
-              <ellipse cx="48.5" cy="33.5" rx="2.5" ry="7" transform="rotate(-10 48.5 33.5)"
-                       fill="#f8ccd4" opacity=".65"/>
-              <!-- 보송보송 등근 얼굴 -->
-              <path d="M32 12c4 0 6 2.2 8.4 3.4 2.6 1.3 5.2 1.8 6.8 4 1.4 2 1.8 4.6 2.2 7 .4 2.2 1.6 4.4 1.6 7.1C51 41.8 42.5 49 32 49S13 41.8 13 33.5c0-2.7 1.2-4.9 1.6-7.1.4-2.4.8-5 2.2-7 1.6-2.2 4.2-2.7 6.8-4C26 14.2 28 12 32 12z"
-                    fill="#fffaf0" stroke="#e2ceb3" stroke-width="1.3"/>
-              <!-- 정수리 복실 -->
-              <path d="M29.2 13.4c.7-2.4 4.9-2.4 5.6 0"
-                    fill="none" stroke="#e2ceb3" stroke-width="1.2" stroke-linecap="round"/>
-              <!-- 반짝이는 까만 눈 -->
-              <ellipse cx="25" cy="31" rx="3.2" ry="3.8" fill="#3b2f36"/>
-              <ellipse cx="39" cy="31" rx="3.2" ry="3.8" fill="#3b2f36"/>
-              <circle cx="26.2" cy="29.5" r="1.2" fill="#ffffff"/>
-              <circle cx="40.2" cy="29.5" r="1.2" fill="#ffffff"/>
-              <circle cx="23.9" cy="32.7" r=".55" fill="#ffffff" opacity=".8"/>
-              <circle cx="37.9" cy="32.7" r=".55" fill="#ffffff" opacity=".8"/>
-              <!-- 분홍 볼터치 -->
-              <ellipse cx="19.6" cy="37.6" rx="3.5" ry="2.2" fill="#f8b9c6" opacity=".6"/>
-              <ellipse cx="44.4" cy="37.6" rx="3.5" ry="2.2" fill="#f8b9c6" opacity=".6"/>
-              <!-- 코 · 입 -->
-              <path d="M32 35.4c1.3 0 2.4.9 2.4 2 0 1.2-1.1 2.1-2.4 2.1s-2.4-.9-2.4-2.1c0-1.1 1.1-2 2.4-2z"
-                    fill="#7d5a4e"/>
-              <path d="M32 39.5v1.1M28.8 41.3q3.2 2.8 6.4 0"
-                    fill="none" stroke="#7d5a4e" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M32 16c17 0 25 12.8 24 23.5-.6 7-11 9.5-24 9.5s-23.4-2.5-24-9.5C7 28.8 15 16 32 16z"
+                    fill="#cfe6fb" stroke="#9fb3dc" stroke-width="1.3"/>
+              <ellipse cx="24" cy="30" rx="7" ry="4.2" fill="#ffffff" opacity=".6"/>
+              <circle cx="40" cy="27" r="1.6" fill="#ffffff" opacity=".5"/>
+              <ellipse cx="25.5" cy="39" rx="2.8" ry="3.4" fill="#4b3c60"/>
+              <ellipse cx="38.5" cy="39" rx="2.8" ry="3.4" fill="#4b3c60"/>
+              <circle cx="26.4" cy="37.8" r=".9" fill="#ffffff"/>
+              <circle cx="39.4" cy="37.8" r=".9" fill="#ffffff"/>
+              <ellipse cx="17" cy="44" rx="3.2" ry="1.8" fill="#f7a8c8" opacity=".6"/>
+              <ellipse cx="47" cy="44" rx="3.2" ry="1.8" fill="#f7a8c8" opacity=".6"/>
+              <path d="M29 44.5q3 3.4 6 0" fill="none" stroke="#4b3c60" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M23 15.5 24 6.5 29 11.5 32 4.5 35 11.5 40 6.5 41 15.5Z"
+                    fill="#f6cf76" stroke="#c99a3c" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="32" cy="13" r="1.5" fill="#f27fb0"/>
             </svg>
           </span>
           <span class="sticker sticker-star" aria-hidden="true">
@@ -2212,8 +2113,12 @@
       String(listOf("party").filter(function (p) { return !p.closed; }).length);
     document.getElementById("count-guide").textContent = String(listOf("guide").length);
     document.getElementById("count-free").textContent = String(listOf("free").length);
-    document.getElementById("count-event").textContent =
-      String(listOf("poll").filter(function (p) { return !p.closed; }).length);
+    document.getElementById("count-event").textContent = String(
+      listOf("poll").filter(function (p) { return !p.closed; }).length +
+      listOf("raffle").filter(function (r) {
+        return Boolean(r.drawn) === false && (r.winners || []).length === 0;
+      }).length
+    );
   }
 
   function render() {
@@ -2634,11 +2539,9 @@
   }
 
   /* =========================================================
-     🎁 이벤트 탭 — 추첨기 · 간단 투표
+     🎁 이벤트 탭 — 모집형 추첨 이벤트 · 간단 투표
      ========================================================= */
-  const raffleDraft = { title: "", participants: "", pick: "1", dedupe: true };
-  let raffleResult = null;   // 마지막으로 뽑은 추첨 기록 id (캐시에서 다시 읽어 보여 줌)
-  let raffleBusy = false;
+  let drawingId = null;             // 지금 셔플 연출 중인 추첨 이벤트 id
   const pollIdFields = new Map();   // 내 아이디가 없을 때 투표 카드별 아이디 입력란
 
   function renderEventTab(root) {
@@ -2649,39 +2552,339 @@
     root.appendChild(wrap);
   }
 
-  /* ---------- 🎁 추첨기 ---------- */
+  /* ---------- 🎁 추첨 이벤트 (모집형) ---------- */
+  function raffleEntries(record) {
+    if (Array.isArray(record.entries)) return record.entries.slice();
+    // 예전(수동 입력) 기록도 열어 볼 수 있게 응모자 명단으로 옮겨 준다
+    return (record.participants || []).map(function (id) {
+      return { id: id, at: record.createdAt || "" };
+    });
+  }
+
+  function isDrawn(record) {
+    return Boolean(record.drawn) || (record.winners || []).length > 0;
+  }
+
   function buildRafflePanel() {
     const panel = el("div", "event-panel");
 
     const head = el("div", "event-panel-head");
     const headText = el("div", "event-panel-text");
     headText.appendChild(el("h2", "event-panel-title", "🎁 이벤트 추첨기"));
-    headText.appendChild(el("p", "event-panel-sub", "참가자 아이디를 넣고 제비뽑기처럼 당첨자를 뽑아요"));
+    headText.appendChild(el("p", "event-panel-sub", "클럽원은 아이디로 응모하고, 운영진이 비밀번호를 넣어 추첨해요"));
     head.appendChild(headText);
+
+    const addBtn = el("button", "btn btn-primary", "+ 새 추첨 이벤트 열기");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", openRaffleModal);
+    head.appendChild(addBtn);
     panel.appendChild(head);
 
-    const form = el("form", "event-form");
-    const grid = el("div", "event-form-grid");
+    const events = listOf("raffle");
+    if (events.length === 0) {
+      panel.appendChild(el("div", "empty-state",
+        "아직 추첨 이벤트가 없어요. '+ 새 추첨 이벤트 열기'로 첫 이벤트를 열어 보세요!"));
+      return panel;
+    }
 
-    const fTitle = el("div", "field span-2");
-    fTitle.appendChild(el("label", null, "이벤트명 · 상품"));
-    const titleInput = document.createElement("input");
-    titleInput.type = "text";
-    titleInput.maxLength = 40;
-    titleInput.placeholder = "예: 크리스마스 나눔 이벤트 (고체연 100개)";
-    titleInput.value = raffleDraft.title;
-    titleInput.addEventListener("input", function () { raffleDraft.title = titleInput.value; });
-    fTitle.appendChild(titleInput);
-    grid.appendChild(fTitle);
+    const grid = el("div", "card-grid");
+    events.forEach(function (record) { grid.appendChild(buildRaffleCard(record)); });
+    panel.appendChild(grid);
+    return panel;
+  }
 
-    const fPart = el("div", "field span-2");
-    fPart.appendChild(el("label", null, "참가자 아이디 (줄바꿈 또는 쉼표로 구분)"));
-    const partArea = document.createElement("textarea");
-    partArea.placeholder = "히코네\n연지\n루나, 별이";
-    partArea.value = raffleDraft.participants;
-    partArea.addEventListener("input", function () { raffleDraft.participants = partArea.value; });
-    fPart.appendChild(partArea);
-    grid.appendChild(fPart);
+  function buildRaffleCard(record) {
+    const entries = raffleEntries(record);
+    const winners = record.winners || [];
+    const drawn = isDrawn(record);
+    const pickCount = Math.max(1, Math.min(10, Number(record.pickCount) || 1));
+    const myId = getMyId();
+
+    const card = el("article", "card");
+
+    const head = el("div", "card-head");
+    const badges = el("div", "badges");
+    badges.appendChild(el("span", "badge " + (drawn ? "badge-closed" : "badge-open"),
+      drawn ? "추첨 완료" : "응모중"));
+    badges.appendChild(el("span", "badge badge-content", pickCount + "명 뽑기"));
+    head.appendChild(badges);
+
+    const isConfirming = confirmDeleteId === record.id;
+    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+    delBtn.type = "button";
+    delBtn.addEventListener("click", async function () {
+      if (confirmDeleteId !== record.id) {
+        confirmDeleteId = record.id;
+        render();
+        return;
+      }
+      confirmDeleteId = null;
+      const ok = await checkRafflePassword(record, "추첨 이벤트 삭제");
+      if (!ok) { render(); return; }
+      try {
+        await removeItem("raffle", record.id);
+        showToast("추첨 이벤트를 삭제했어요.");
+      } catch (err) {
+        showToast("삭제하지 못했어요: " + err.message);
+      }
+      render();
+    });
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    card.appendChild(el("h3", "card-title", record.title || "이벤트"));
+
+    const meta = el("div", "card-meta");
+    meta.appendChild(el("span", null, "응모 " + entries.length + "명"));
+    meta.appendChild(el("span", null, pickCount + "명 추첨"));
+    if (record.creator) meta.appendChild(el("span", null, "연 사람: " + record.creator));
+    if (record.createdAt) meta.appendChild(el("span", null, formatDate(record.createdAt)));
+    card.appendChild(meta);
+
+    // 추첨 완료 — 당첨자를 먼저 크게
+    if (drawn && winners.length) {
+      const box = el("div", "raffle-winner-box");
+      box.appendChild(el("div", "raffle-result-kicker", "🎉 당첨자"));
+      const chips = el("div", "raffle-winners");
+      winners.forEach(function (name, i) {
+        const chip = el("span", "raffle-winner");
+        const mark = el("span", null, i === 0 ? "👑" : "🎁");
+        mark.setAttribute("aria-hidden", "true");
+        chip.appendChild(mark);
+        chip.appendChild(el("span", "raffle-winner-name", name));
+        chips.appendChild(chip);
+      });
+      box.appendChild(chips);
+      card.appendChild(box);
+    }
+
+    // 셔플 연출이 들어갈 자리
+    const live = el("div", "draw-live");
+    live.setAttribute("data-live", record.id);
+    card.appendChild(live);
+
+    // 응모 명단
+    const rosterHead = el("div", "roster-head");
+    rosterHead.appendChild(el("span", null, drawn ? "전체 응모자" : "응모 명단"));
+    rosterHead.appendChild(el("span", null, entries.length + "명"));
+    card.appendChild(rosterHead);
+
+    if (entries.length === 0) {
+      card.appendChild(el("div", "roster-hint",
+        drawn ? "응모자가 없었어요." : "아직 응모자가 없어요. 첫 번째로 응모해 보세요!"));
+    } else {
+      const list = el("div", "roster-grid");
+      entries.forEach(function (entry, i) {
+        const rank = winners.indexOf(entry.id);
+        const isWinner = drawn && rank >= 0;
+        const isMe = Boolean(myId) && entry.id === myId;
+        const slot = el("div", "roster-slot" + (isWinner ? " winner" : "") + (isMe ? " me" : ""));
+        if (isWinner) {
+          const mark = el("span", "winner-mark", rank === 0 ? "👑" : "🎁");
+          mark.setAttribute("aria-hidden", "true");
+          slot.appendChild(mark);
+        }
+        slot.appendChild(el("span", "slot-num", String(i + 1)));
+        slot.appendChild(el("span", "slot-name", entry.id));
+        if (!drawn) {
+          const rm = el("button", "member-remove", "×");
+          rm.type = "button";
+          rm.title = entry.id + " 응모 빼기";
+          rm.setAttribute("aria-label", entry.id + " 응모 명단에서 빼기");
+          rm.addEventListener("click", function () { withdrawEntry(record, entry.id); });
+          slot.appendChild(rm);
+        }
+        list.appendChild(slot);
+      });
+      card.appendChild(list);
+    }
+
+    // 응모 폼 — 추첨이 끝나면 닫힌다
+    if (!drawn) {
+      const joinRow = el("form", "join-row");
+      const idInput = el("input", "input-inline");
+      idInput.type = "text";
+      idInput.placeholder = "캐릭터 아이디";
+      idInput.maxLength = 20;
+      idInput.value = myId;
+
+      const joinBtn = el("button", "btn btn-sm btn-primary", "응모하기");
+      joinBtn.type = "submit";
+
+      joinRow.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const charId = (idInput.value || "").trim();
+        if (!charId) {
+          showToast("캐릭터 아이디를 입력해 주세요!");
+          idInput.focus();
+          return;
+        }
+        if (!getMyId()) {
+          myIdInput.value = charId;
+          sessionStorage.setItem("hikone_my_id", charId);
+        }
+        joinRaffle(record, charId);
+      });
+
+      joinRow.appendChild(idInput);
+      joinRow.appendChild(joinBtn);
+      card.appendChild(joinRow);
+    }
+
+    if (drawn) {
+      card.appendChild(el("div", "raffle-done-note",
+        "추첨 완료 · " + formatDate(record.drawnAt || record.updatedAt || record.createdAt)));
+    } else {
+      const actions = el("div", "card-actions");
+      actions.appendChild(el("span", "draw-hint", "운영진 비밀번호 확인 후 추첨"));
+      const drawBtn = el("button", "btn btn-primary btn-sm",
+        drawingId === record.id ? "추첨 중…" : "🎁 추첨 돌리기");
+      drawBtn.type = "button";
+      drawBtn.disabled = drawingId === record.id;
+      drawBtn.addEventListener("click", function () { startRaffleDraw(record); });
+      actions.appendChild(drawBtn);
+      card.appendChild(actions);
+    }
+
+    return card;
+  }
+
+  async function joinRaffle(record, charId) {
+    const entries = raffleEntries(record);
+    if (isDrawn(record)) {
+      showToast("이미 추첨이 끝난 이벤트예요.");
+      render();
+      return;
+    }
+    if (entries.some(function (e) { return e.id === charId; })) {
+      showToast(charId + "님은 이미 응모했어요!");
+      return;
+    }
+
+    entries.push({ id: charId, at: new Date().toISOString() });
+    record.entries = entries;
+    try {
+      await putItem("raffle", record);
+      showToast(charId + "님 응모 완료! 행운을 빌어요 🍀");
+    } catch (err) {
+      showToast("응모하지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  async function withdrawEntry(record, charId) {
+    record.entries = raffleEntries(record).filter(function (e) { return e.id !== charId; });
+    try {
+      await putItem("raffle", record);
+      showToast(charId + "님 응모를 뺐어요.");
+    } catch (err) {
+      showToast("저장하지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  async function checkRafflePassword(record, title) {
+    if (!record.password) return true;
+    const entered = await askPassword({
+      title: title,
+      label: "운영진 비밀번호",
+      placeholder: "이벤트를 열 때 정한 비밀번호",
+      hint: "운영진만 추첨을 돌리고 이벤트를 지울 수 있어요."
+    });
+    if (entered === null) return false;
+    if (entered !== String(record.password)) {
+      showToast("비밀번호가 맞지 않아요.");
+      return false;
+    }
+    return true;
+  }
+
+  function shuffleNames(list) {
+    const pool = list.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const swap = pool[i];
+      pool[i] = pool[j];
+      pool[j] = swap;
+    }
+    return pool;
+  }
+
+  function waitMs(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  async function startRaffleDraw(record) {
+    if (drawingId) return;
+
+    const entries = raffleEntries(record);
+    if (entries.length === 0) {
+      showToast("응모자가 없어요. 먼저 응모를 받아 주세요!");
+      return;
+    }
+    if (isDrawn(record)) {
+      showToast("이미 추첨이 끝난 이벤트예요.");
+      return;
+    }
+
+    const ok = await checkRafflePassword(record, "🎁 추첨 돌리기");
+    if (!ok) { render(); return; }
+
+    const names = entries.map(function (e) { return e.id; });
+    const pickCount = Math.min(Math.max(1, Math.min(10, Number(record.pickCount) || 1)), names.length);
+
+    drawingId = record.id;
+
+    const live = document.querySelector('[data-live="' + record.id + '"]');
+    let spin = null;
+
+    if (live) {
+      const card = live.closest ? live.closest(".card") : null;
+      if (card) {
+        const actions = card.querySelector(".card-actions");
+        if (actions) {
+          const btn = actions.querySelector("button");
+          if (btn) { btn.disabled = true; btn.textContent = "추첨 중…"; }
+        }
+      }
+
+      live.innerHTML = "";
+      const stage = el("div", "raffle-stage");
+      const rolling = el("div", "raffle-rolling", names[0]);
+      stage.appendChild(rolling);
+      stage.appendChild(el("div", "raffle-stage-hint", "두근두근… 운영진이 추첨하는 중"));
+      live.appendChild(stage);
+
+      spin = setInterval(function () {
+        rolling.textContent = names[Math.floor(Math.random() * names.length)];
+      }, 70);
+    }
+
+    await waitMs(660);
+    if (spin) clearInterval(spin);
+
+    record.winners = shuffleNames(names).slice(0, pickCount);
+    record.drawn = true;
+    record.drawnAt = new Date().toISOString();
+
+    try {
+      await putItem("raffle", record);
+      showToast("🎉 추첨 완료! 당첨자를 확인해 보세요.");
+    } catch (err) {
+      showToast("추첨 결과를 저장하지 못했어요: " + err.message);
+    }
+
+    drawingId = null;
+    render();
+  }
+
+  function openRaffleModal() {
+    modalTitle.textContent = "새 추첨 이벤트 열기";
+    modalForm.innerHTML = "";
+
+    const fTitle = createInputField("이벤트명 · 상품", "title", "text", "",
+      "예: 크리스마스 나눔 이벤트 (고체연 100개)");
+    fTitle.input.maxLength = 40;
 
     const fPick = el("div", "field");
     fPick.appendChild(el("label", null, "뽑을 인원"));
@@ -2691,235 +2894,57 @@
       opt.value = String(i);
       pickSelect.appendChild(opt);
     }
-    pickSelect.value = raffleDraft.pick;
-    pickSelect.addEventListener("change", function () { raffleDraft.pick = pickSelect.value; });
     fPick.appendChild(pickSelect);
-    grid.appendChild(fPick);
 
-    const fDedupe = el("div", "field");
-    fDedupe.appendChild(el("label", null, "중복 처리"));
-    const dedupeRow = el("label", "check-row");
-    const dedupeCheck = document.createElement("input");
-    dedupeCheck.type = "checkbox";
-    dedupeCheck.checked = raffleDraft.dedupe;
-    dedupeCheck.addEventListener("change", function () { raffleDraft.dedupe = dedupeCheck.checked; });
-    dedupeRow.appendChild(dedupeCheck);
-    dedupeRow.appendChild(el("span", null, "같은 아이디는 한 번만 (중복 제거)"));
-    fDedupe.appendChild(dedupeRow);
-    grid.appendChild(fDedupe);
+    const fPw = createInputField("운영진 비밀번호", "password", "password", "",
+      "추첨·삭제할 때 확인해요 (꼭 기억해 주세요)");
+    fPw.input.setAttribute("autocomplete", "new-password");
+    fPw.input.maxLength = 20;
 
-    form.appendChild(grid);
+    const pwHelp = el("div", "pw-hint",
+      "이 비밀번호를 아는 운영진만 추첨을 돌리고 이벤트를 지울 수 있어요. 실제 비밀번호 대신 '1234' 같은 임시 숫자를 권해요.");
 
-    const drawRow = el("div", "draw-row");
-    const drawBtn = el("button", "btn btn-primary btn-draw", "🎲 추첨하기");
-    drawBtn.type = "submit";
-    drawBtn.id = "raffle-draw-btn";
-    drawRow.appendChild(drawBtn);
-    drawRow.appendChild(el("span", "draw-hint", "뽑은 결과는 자동으로 기록에 남아요"));
-    form.appendChild(drawRow);
+    const foot = el("div", "modal-foot");
+    const submit = el("button", "btn btn-primary", "이벤트 열기");
+    submit.type = "submit";
+    foot.appendChild(submit);
 
-    form.addEventListener("submit", function (e) {
+    modalForm.append(fTitle.wrap, fPick, fPw.wrap, pwHelp, foot);
+    modalForm.onsubmit = async function (e) {
       e.preventDefault();
-      drawRaffle();
-    });
-
-    panel.appendChild(form);
-
-    const live = el("div", "raffle-live");
-    live.id = "raffle-live";
-    panel.appendChild(live);
-
-    if (raffleResult) {
-      const record = cache.raffle.get(raffleResult);
-      if (record) panel.appendChild(buildRaffleResultCard(record));
-    }
-
-    panel.appendChild(buildRaffleRecords());
-    return panel;
-  }
-
-  function parseParticipants(raw) {
-    return String(raw || "")
-      .split(/[\n,\uFF0C\u3001;]+/)
-      .map(function (s) { return s.trim(); })
-      .filter(Boolean)
-      .slice(0, 200);
-  }
-
-  function drawRaffle() {
-    if (raffleBusy) return;
-
-    const title = String(raffleDraft.title || "").trim() || "이벤트";
-    let names = parseParticipants(raffleDraft.participants);
-    if (raffleDraft.dedupe) {
-      const seen = {};
-      names = names.filter(function (n) {
-        if (seen[n]) return false;
-        seen[n] = true;
-        return true;
-      });
-    }
-    if (names.length === 0) {
-      showToast("참가자 아이디를 한 명 이상 입력해 주세요!");
-      return;
-    }
-    const pick = Math.max(1, Math.min(10, parseInt(raffleDraft.pick, 10) || 1));
-    if (pick > names.length) {
-      showToast("참가자 " + names.length + "명보다 많이 뽑을 수 없어요.");
-      return;
-    }
-
-    raffleBusy = true;
-    const drawBtn = document.getElementById("raffle-draw-btn");
-    if (drawBtn) {
-      drawBtn.disabled = true;
-      drawBtn.textContent = "추첨 중…";
-    }
-
-    let mount = document.getElementById("raffle-live");
-    if (!mount) {
-      // 화면이 다시 그려졌더라도 연출 자리를 하나 만들어 둔다
-      const main = document.getElementById("main-content");
-      mount = el("div", "raffle-live");
-      mount.id = "raffle-live";
-      if (main) main.appendChild(mount);
-    }
-    mount.innerHTML = "";
-
-    const stage = el("div", "raffle-stage");
-    const rolling = el("div", "raffle-rolling", names[0]);
-    stage.appendChild(rolling);
-    stage.appendChild(el("div", "raffle-stage-hint", "두근두근… 당첨자를 뽑는 중"));
-    mount.appendChild(stage);
-
-    let tick = 0;
-    rolling.textContent = names[0];
-    const spin = setInterval(function () {
-      tick++;
-      rolling.textContent = names[Math.floor(Math.random() * names.length)];
-    }, 70);
-
-    setTimeout(function () {
-      clearInterval(spin);
-      const pool = names.slice();
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const swap = pool[i];
-        pool[i] = pool[j];
-        pool[j] = swap;
+      const title = fTitle.input.value.trim();
+      if (!title) {
+        showToast("이벤트명을 적어 주세요.");
+        fTitle.input.focus();
+        return;
       }
-      const winners = pool.slice(0, pick);
+      const password = fPw.input.value.trim();
+      if (!password) {
+        showToast("운영진 비밀번호를 정해 주세요!");
+        fPw.input.focus();
+        return;
+      }
       const record = {
         id: newId("r"),
         title: title,
-        participants: names,
-        pickCount: pick,
-        dedupe: Boolean(raffleDraft.dedupe),
-        winners: winners,
+        pickCount: parseInt(pickSelect.value, 10) || 1,
+        password: password,
+        entries: [],
+        winners: [],
+        drawn: false,
+        creator: getMyId() || "클럽원",
         createdAt: new Date().toISOString()
       };
-      saveRaffle(record);
-    }, 640);
-  }
-
-  async function saveRaffle(record) {
-    try {
-      await putItem("raffle", record);
-      raffleResult = record.id;
-      showToast("🎉 당첨자를 뽑았어요! 기록에 남겼습니다.");
-    } catch (err) {
-      showToast("추첨 기록을 저장하지 못했어요: " + err.message);
-    }
-    raffleBusy = false;
-    render();
-  }
-
-  function buildRaffleResultCard(record) {
-    const box = el("div", "raffle-result");
-    box.appendChild(el("div", "raffle-result-kicker", "🎉 당첨자 발표"));
-    box.appendChild(el("h3", "raffle-result-title", record.title || "이벤트"));
-
-    const winners = el("div", "raffle-winners");
-    (record.winners || []).forEach(function (name) {
-      const chip = el("span", "raffle-winner");
-      const gift = el("span", null, "🎁");
-      gift.setAttribute("aria-hidden", "true");
-      chip.appendChild(gift);
-      chip.appendChild(el("span", "raffle-winner-name", name));
-      winners.appendChild(chip);
-    });
-    box.appendChild(winners);
-
-    const parts = [
-      "참가 " + (record.participants || []).length + "명",
-      (record.pickCount || (record.winners || []).length) + "명 추첨",
-      formatDate(record.createdAt)
-    ];
-    box.appendChild(el("div", "raffle-meta", parts.join(" · ")));
-    return box;
-  }
-
-  function buildRaffleRecords() {
-    const wrap = el("div", "event-list");
-    const records = listOf("raffle").slice(0, 30);
-
-    const head = el("div", "event-list-head");
-    head.appendChild(el("span", "event-list-title", "📜 추첨 기록"));
-    head.appendChild(el("span", "event-list-count", records.length + "개"));
-    wrap.appendChild(head);
-
-    if (records.length === 0) {
-      wrap.appendChild(el("div", "event-list-empty", "아직 추첨 기록이 없어요. 첫 이벤트를 뽑아 보세요!"));
-      return wrap;
-    }
-
-    records.forEach(function (record) {
-      const row = el("div", "raffle-record");
-      const main = el("div", "raffle-record-main");
-      main.appendChild(el("div", "raffle-record-title", record.title || "이벤트"));
-      main.appendChild(el("div", "raffle-record-winners",
-        (record.winners || []).length ? "🎁 " + record.winners.join(", ") : "당첨자 없음"));
-      main.appendChild(el("div", "raffle-record-meta",
-        "참가 " + (record.participants || []).length + "명 · " + formatDate(record.createdAt)));
-      row.appendChild(main);
-
-      const actions = el("div", "raffle-record-actions");
-
-      const viewBtn = el("button", "btn btn-secondary btn-sm", "결과 보기");
-      viewBtn.type = "button";
-      viewBtn.addEventListener("click", function () {
-        raffleResult = record.id;
-        render();
-        const box = document.querySelector(".raffle-result");
-        if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
-      actions.appendChild(viewBtn);
-
-      const isConfirming = confirmDeleteId === record.id;
-      const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
-      delBtn.type = "button";
-      delBtn.addEventListener("click", async function () {
-        if (confirmDeleteId !== record.id) {
-          confirmDeleteId = record.id;
-          render();
-          return;
-        }
-        confirmDeleteId = null;
-        try {
-          await removeItem("raffle", record.id);
-          if (raffleResult === record.id) raffleResult = null;
-          showToast("추첨 기록을 지웠어요.");
-        } catch (err) {
-          showToast("지우지 못했어요: " + err.message);
-        }
-        render();
-      });
-      actions.appendChild(delBtn);
-
-      row.appendChild(actions);
-      wrap.appendChild(row);
-    });
-    return wrap;
+      try {
+        await putItem("raffle", record);
+        modal.classList.remove("open");
+        showToast("추첨 이벤트를 열었어요! 클럽원 응모를 받아 보세요.");
+      } catch (err) {
+        showToast("이벤트를 열지 못했어요: " + err.message);
+      }
+      render();
+    };
+    modal.classList.add("open");
   }
 
   /* ---------- 📊 간단 투표 ---------- */
