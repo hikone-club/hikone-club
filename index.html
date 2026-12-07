@@ -723,13 +723,14 @@
   }
 
   .roster-slot {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
-    min-height: 31px;
-    padding: 5px 7px;
-    font-size: 12px;
+    min-height: 30px;
+    padding: 5px 6px;
+    font-size: 11.5px;
     color: var(--faint);
     background: transparent;
     border: 1px dashed #ddd0b9;
@@ -749,13 +750,23 @@
     border-color: #cfe0d2;
   }
 
+  .roster-slot.leader {
+    background: #fbf3e1;
+    border-color: #e8d6b2;
+  }
+
+  .roster-slot.leader.me {
+    background: #f3f4e6;
+    border-color: #d8e0c4;
+  }
+
   .slot-num {
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 17px;
-    height: 17px;
-    font-size: 10.5px;
+    width: 15px;
+    height: 15px;
+    font-size: 10px;
     font-weight: 600;
     color: #8f8270;
     background: #f4ecdd;
@@ -788,16 +799,19 @@
   }
 
   .crown-mark {
-    flex: 0 0 auto;
+    position: absolute;
+    top: -6px;
+    left: -4px;
     font-size: 11px;
     line-height: 1;
+    filter: drop-shadow(0 0 1.5px #fffdf8);
   }
 
   .member-remove {
     flex: 0 0 auto;
-    padding: 0 0 0 1px;
+    padding: 0;
     font: inherit;
-    font-size: 13px;
+    font-size: 11.5px;
     line-height: 1;
     color: #b9a893;
     background: none;
