@@ -102,6 +102,11 @@
     --note-bg: #faf1fb;
 
     --count-bg: rgba(147, 117, 224, 0.12);
+
+    /* 입력 필드 · 토스트 */
+    --field-bg: var(--bg);
+    --toast-bg: var(--text);
+    --toast-fg: var(--bg);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -273,6 +278,9 @@
     --card-border: #584079;
     --note-bg: #efe1c6;
     --count-bg: rgba(106, 74, 168, 0.16);
+    --field-bg: #fdf6e3;
+    --toast-bg: #33263f;
+    --toast-fg: #fff6dd;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -443,6 +451,7 @@
     display: flex;
     align-items: center;
     gap: clamp(10px, 3vw, 18px);
+    flex-wrap: wrap;
     position: relative;
     z-index: 1;
   }
@@ -530,9 +539,10 @@
     justify-content: flex-end;
     gap: 12px;
     flex-wrap: wrap;
-    margin-top: 14px;
+    margin-left: auto;
     position: relative;
     z-index: 1;
+    min-width: 0;
   }
 
   .my-id-box {
@@ -558,7 +568,7 @@
   .my-id-input {
     flex: 1;
     min-width: 120px;
-    background: var(--bg);
+    background: var(--field-bg);
     border: 1px solid var(--border);
     border-radius: var(--r-field);
     padding: 7px 11px;
@@ -944,7 +954,7 @@
   .input-inline {
     flex: 1;
     min-width: 100px;
-    background: var(--bg);
+    background: var(--field-bg);
     border: 1px solid var(--border);
     border-radius: var(--r-field);
     padding: 8px 11px;
@@ -1062,7 +1072,7 @@
 
   .field input, .field select, .field textarea {
     width: 100%;
-    background: var(--bg);
+    background: var(--field-bg);
     border: 1px solid var(--border);
     border-radius: var(--r-field);
     padding: 9px 11px;
@@ -1112,8 +1122,8 @@
     left: 50%;
     bottom: calc(20px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(20px);
-    background: var(--text);
-    color: var(--bg);
+    background: var(--toast-bg);
+    color: var(--toast-fg);
     padding: 10px 18px;
     border-radius: var(--r-pill);
     font-size: 13px;
@@ -1262,7 +1272,7 @@
     inset: 7px;
     border-radius: inherit;
     pointer-events: none;
-    opacity: 0.6;
+    opacity: 0.85;
     background:
       linear-gradient(var(--gold), var(--gold)) left top / 16px 1px no-repeat,
       linear-gradient(var(--gold), var(--gold)) left top / 1px 16px no-repeat,
@@ -1567,11 +1577,12 @@
     .my-id-box { min-width: 300px; }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .banner-deco { width: 76px; top: 6px; opacity: 0.85; }
     .club-header { padding: 16px 14px; }
     html[data-theme="pixel"] .club-header { padding: 38px 12px 14px; }
     .nav-tab { font-size: 14px; gap: 5px; }
+    .club-top { width: 100%; margin-left: 0; }
     .my-id-box { width: 100%; }
   }
 
@@ -1630,12 +1641,14 @@
         <svg class="mascot mascot-night" viewBox="0 0 120 120" role="img" aria-label="달과 별이 있는 밤하늘 슬라임">
           <defs>
             <linearGradient id="nMoon" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff3cd"/>
-              <stop offset="1" stop-color="#dfa94f"/>
+              <stop offset="0" stop-color="#fffaea"/>
+              <stop offset="0.55" stop-color="#ffe3a4"/>
+              <stop offset="1" stop-color="#e9b862"/>
             </linearGradient>
             <linearGradient id="nSlime" x1="0" y1="0" x2="0.3" y2="1">
-              <stop offset="0" stop-color="#c8b6ff"/>
-              <stop offset="1" stop-color="#7a68dc"/>
+              <stop offset="0" stop-color="#e2d8ff"/>
+              <stop offset="0.55" stop-color="#b6a2fb"/>
+              <stop offset="1" stop-color="#8a76ea"/>
             </linearGradient>
             <radialGradient id="nGlow" cx="0.5" cy="0.5" r="0.5">
               <stop offset="0" stop-color="#ffe6a5" stop-opacity="0.45"/>
@@ -1643,9 +1656,11 @@
             </radialGradient>
           </defs>
           <circle cx="60" cy="62" r="56" fill="url(#nGlow)"/>
-          <path d="M80 16a35 35 0 1 0 0 70 29 29 0 0 1 0-70z" fill="url(#nMoon)" opacity="0.95"/>
+          <path d="M80 16a35 35 0 1 0 0 70 29 29 0 0 1 0-70z" fill="url(#nMoon)" opacity="0.98"/>
+          <path d="M80 16a35 35 0 0 1 0 70 29 29 0 0 0 0-70z" fill="#fff8e2" opacity="0.16"/>
           <path d="M56 48c13 0 22 9.5 22 19.5 0 8-10 11.5-22 11.5s-22-3.5-22-11.5C34 57.5 43 48 56 48z"
-                fill="url(#nSlime)" stroke="#5b4bb5" stroke-width="1.2"/>
+                fill="url(#nSlime)" stroke="#8d78e6" stroke-width="1.2"/>
+          <ellipse cx="48" cy="57" rx="9" ry="5" fill="#ffffff" opacity="0.32"/>
           <path d="M45 70q4-4.5 8 0" fill="none" stroke="#2c2350" stroke-width="2.2" stroke-linecap="round"/>
           <path d="M60 70q4-4.5 8 0" fill="none" stroke="#2c2350" stroke-width="2.2" stroke-linecap="round"/>
           <ellipse cx="41" cy="76" rx="5" ry="3" fill="#f7a8c8" opacity="0.55"/>
@@ -1738,13 +1753,13 @@
           <rect x="16" y="60" width="3" height="3" fill="#fff4d2"/>
         </svg>
       </div>
-    </div>
 
-    <div class="club-top">
-      <div class="my-id-box">
-        <label class="my-id-label" for="myCharId">내 캐릭터</label>
-        <input id="myCharId" class="my-id-input" type="text" placeholder="인게임 아이디 입력" maxlength="20">
-        <span class="my-id-hint">입력해 두면 원터치 신청</span>
+      <div class="club-top">
+        <div class="my-id-box">
+          <label class="my-id-label" for="myCharId">내 캐릭터</label>
+          <input id="myCharId" class="my-id-input" type="text" placeholder="인게임 아이디 입력" maxlength="20">
+          <span class="my-id-hint">입력해 두면 원터치 신청</span>
+        </div>
       </div>
     </div>
   </header>
