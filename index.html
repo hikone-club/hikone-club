@@ -1283,7 +1283,9 @@
     color: #a99d89;
   }
 
-  /* --- 🔁 다음주 복사 · 📋 단톡방 공유 --- */
+  /* =========================================================
+     💌 초대 링크 공유 (카드 하나에 버튼 하나)
+     ========================================================= */
   .card-tools {
     display: flex;
     gap: 6px;
@@ -1293,22 +1295,17 @@
   }
 
   .card-tools .btn {
-    flex: 1 1 0;
+    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
-    padding: 7px 6px;
-    font-size: 13px;
+    padding: 8px 10px;
+    font-size: 13.5px;
     white-space: nowrap;
+    justify-content: center;
   }
 
-  .card-tools .btn .e { font-size: 11.5px; line-height: 1; }
+  .card-tools .btn .e { font-size: 12.5px; line-height: 1; }
 
-  .tools-hint {
-    margin: 6px 0 0;
-    font-size: 10.8px;
-    line-height: 1.45;
-    color: #a99d89;
-    text-align: right;
-  }
 
   .card-actions {
     display: flex;
@@ -2092,7 +2089,7 @@
 
     .day-cell { border-radius: 8px; }
 
-    .card-tools .btn { font-size: 12.5px; }
+    .card-tools .btn { font-size: 13px; }
 
     .modal-body { padding: 22px 16px 16px; }
   }
@@ -2761,13 +2758,6 @@
     return d;
   }
 
-  function addDaysToYmd(value, days) {
-    const d = dateOfYmd(value);
-    if (!d) return "";
-    d.setDate(d.getDate() + days);
-    return ymdOf(d);
-  }
-
   /* "HH:MM"만 받는다 (input type=time 값 보정) */
   function cleanTime(value) {
     const m = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
@@ -2853,62 +2843,6 @@
     const info = partyInfo(party);
     const when = partyWhen(party) || "일정 미정";
     return "[히코네가족] " + party.title + " (현재 " + info.members.length + "/" + info.max + "명 · " + when + ") 👉 " + SHARE_URL;
-  }
-
-  /* 다음주 복사는 본인 파티·비밀번호를 아는 사람·운영진만 */
-  async function checkCopyPermission(party) {
-    if (isAdmin()) return true;
-    if (!isMyItem(party.id) && !party.password) {
-      showToast("내가 만든 파티만 다음주로 복사할 수 있어요.");
-      return false;
-    }
-    return checkPartyPassword(party, "🔁 다음주 복사");
-  }
-
-  async function copyPartyToNextWeek(party) {
-    const ok = await checkCopyPermission(party);
-    if (!ok) { render(); return; }
-
-    const base = dateOfYmd(party.date) ? party.date : ymdOf(new Date());
-    const baseDate = dateOfYmd(base) || new Date();
-    const next = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + 7);
-    const nextDate = ymdOf(next);
-
-    const copy = {
-      id: newId("p"),
-      contentType: party.contentType,
-      title: party.title,
-      timeLabel: party.timeLabel || "",
-      date: nextDate,
-      time: cleanTime(party.time),
-      note: party.note || "",
-      maxMembers: party.maxMembers,
-      closed: false,
-      creator: getMyId() || party.creator,
-      password: party.password || "",
-      members: [],
-      waitlist: [],
-      copiedFrom: party.id,
-      createdAt: new Date().toISOString()
-    };
-
-    try {
-      await putItem("party", copy);
-      rememberMyItem(copy.id);
-      partyDay = "";
-      sessionStorage.setItem("hikone_party_day", "");
-      partyStatus = "all";
-      sessionStorage.setItem("hikone_party_status", "all");
-      if (partyFilter !== "전체" && partyFilter !== copy.contentType) {
-        partyFilter = "전체";
-        sessionStorage.setItem("hikone_party_filter", "전체");
-      }
-      showToast("🔁 다음주 파티를 열었어요! " + (next.getMonth() + 1) + "/" + next.getDate() +
-        " (" + WEEKDAY_KO[next.getDay()] + ") · 빈 명단으로 시작해요.");
-    } catch (err) {
-      showToast("복사하지 못했어요: " + err.message);
-    }
-    render();
   }
 
   /* 비밀번호 창에 운영진 코드를 썼을 때 — 마스터 키로 통과시키고 모드도 켜 둔다 */
@@ -3213,7 +3147,7 @@
     const legend = el("div", "week-legend");
     const l1 = el("span");
     l1.appendChild(el("i"));
-    l1.appendChild(document.createTextNode(" 모집중 "));
+    l1.appendChild(document.createTextNode(" 자리 여유 "));
     l1.appendChild(el("em", null, String(legendOpen)));
     legend.appendChild(l1);
     const l2 = el("span");
@@ -3424,44 +3358,24 @@
       if (info.waitlist.length) card.appendChild(buildWaitPanel(party, false));
     }
 
-    /* 🔁 다음주 복사 · 📋 단톡방 공유 */
+    /* 💌 초대 링크 공유 */
     const tools = el("div", "card-tools");
-
-    const copyBtn = el("button", "btn btn-secondary btn-sm");
-    copyBtn.type = "button";
-    copyBtn.title = "같은 내용으로 다음 주 파티를 새로 열어요";
-    const copyIco = el("span", "e", "🔁");
-    copyIco.setAttribute("aria-hidden", "true");
-    copyBtn.appendChild(copyIco);
-    copyBtn.appendChild(document.createTextNode(" 다음주 복사"));
-    copyBtn.addEventListener("click", function () { copyPartyToNextWeek(party); });
-    tools.appendChild(copyBtn);
 
     const shareBtn = el("button", "btn btn-secondary btn-sm");
     shareBtn.type = "button";
-    shareBtn.title = "단톡방에 붙여 넣을 문구를 복사해요";
-    const shareIco = el("span", "e", "📋");
+    shareBtn.title = "단톡방에 붙여 넣을 초대 문구를 복사해요";
+    const shareIco = el("span", "e", "💌");
     shareIco.setAttribute("aria-hidden", "true");
     shareBtn.appendChild(shareIco);
-    shareBtn.appendChild(document.createTextNode(" 단톡방 공유"));
+    shareBtn.appendChild(document.createTextNode(" 초대 링크 공유"));
     shareBtn.addEventListener("click", async function () {
       const ok = await copyToClipboard(partyShareText(party));
       showToast(ok
-        ? "📋 단톡방 공유 문구를 복사했어요!"
+        ? "💌 초대 링크를 복사했어요! 단톡방에 붙여넣으세요."
         : "복사하지 못했어요. 문구를 길게 눌러 직접 복사해 주세요.");
     });
     tools.appendChild(shareBtn);
     card.appendChild(tools);
-
-    const nextBase = dateOfYmd(party.date) ? party.date : ymdOf(new Date());
-    const nextYmd = addDaysToYmd(nextBase, 7);
-    const nextDate = dateOfYmd(nextYmd);
-    const nextTime = cleanTime(party.time);
-    card.appendChild(el("p", "tools-hint",
-      "복사하면 " + (nextDate
-        ? (nextDate.getMonth() + 1) + "/" + nextDate.getDate() + " (" + WEEKDAY_KO[nextDate.getDay()] + ")"
-        : "다음 주") +
-      (nextTime ? " " + nextTime : "") + " · 0/" + info.max + "명으로 새로 열려요"));
 
     /* 마감·다시 열기·삭제 — 내가 연 파티, 운영진, 비밀번호를 아는 파티장에게만 */
     const canManageParty = isAdmin() || isMyItem(party.id) || Boolean(party.password);
@@ -4694,7 +4608,7 @@
     const fTime = createInputField("시간 (선택)", "time", "time", "");
     const fTimeLabel = createInputField("일정 메모 (선택)", "timeLabel", "text", "", "예: 인원 차면 출발 / 화요일 고정");
     const dateHint = el("div", "pw-hint",
-      "날짜를 적으면 이번 주 달력과 다음주 복사에 그대로 쓰여요. 비워 두면 '일정 미정'으로 올라가요.");
+      "날짜를 적으면 이번 주 달력에 표시되고, 초대 문구에도 일정이 담겨요. 비워 두면 '일정 미정'으로 올라가요.");
     const fCreator = createInputField("파티장 아이디", "creator", "text", getMyId(), "본인 캐릭터 아이디");
     const fNote = createTextareaField("메모 (스펙·준비물 등)", "note", "예: 상실의 섬 선행 퀘 완료자, 초행 환영!");
     const fPw = createInputField("파티장 비밀번호 (선택)", "password", "password", "",
