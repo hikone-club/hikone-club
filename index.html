@@ -1209,6 +1209,27 @@
 
   .input-inline::placeholder { color: #b7aa96; }
 
+  .share-text {
+    display: block;
+    width: 100%;
+    min-height: 92px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    background: #fffefb;
+    border: 1px solid #e3d6bf;
+    border-radius: 8px;
+    resize: vertical;
+    outline: none;
+  }
+
+  .share-text:focus {
+    border-color: #b7c9ba;
+    box-shadow: 0 0 0 3px rgba(140, 170, 150, .14);
+  }
+
   .input-inline:focus {
     border-color: #a9bfae;
     box-shadow: 0 0 0 3px rgba(140, 170, 150, .14);
@@ -3102,6 +3123,37 @@
     return "[히코네가족] " + party.title + " (현재 " + info.members.length + "/" + info.max + "명 · " + when + ") 👉 " + SHARE_URL;
   }
 
+  /* 복사가 막힌 화면(미니앱·일부 브라우저)에서는 문구를 직접 긁어 복사하게 보여 준다 */
+  function openShareTextModal(text) {
+    modalTitle.textContent = "💌 초대 링크";
+    modalForm.innerHTML = "";
+    modalForm.appendChild(el("div", "pw-hint", "이 화면에서는 자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요."));
+
+    const box = document.createElement("textarea");
+    box.className = "share-text";
+    box.readOnly = true;
+    box.rows = 4;
+    box.value = text;
+    modalForm.appendChild(box);
+
+    const foot = el("div", "modal-foot");
+    const copyBtn = el("button", "btn btn-secondary", "다시 복사");
+    copyBtn.type = "button";
+    copyBtn.addEventListener("click", async function () {
+      const ok = await copyToClipboard(text);
+      showToast(ok ? "복사했어요!" : "이 화면에서는 길게 눌러 복사해 주세요.");
+      try { box.focus(); box.select(); } catch (e) { /* ignore */ }
+    });
+    foot.appendChild(copyBtn);
+    modalForm.appendChild(foot);
+
+    modalForm.onsubmit = function (e) { e.preventDefault(); };
+    modal.classList.add("open");
+    setTimeout(function () {
+      try { box.focus(); box.select(); } catch (e) { /* ignore */ }
+    }, 80);
+  }
+
   /* 비밀번호 창에 운영진 코드를 썼을 때 — 마스터 키로 통과시키고 모드도 켜 둔다 */
   function passWithAdminCode() {
     setAdmin(true);
@@ -3684,10 +3736,10 @@
     shareBtn.appendChild(shareIco);
     shareBtn.appendChild(document.createTextNode(" 초대 링크 공유"));
     shareBtn.addEventListener("click", async function () {
-      const ok = await copyToClipboard(partyShareText(party));
-      showToast(ok
-        ? "💌 초대 링크를 복사했어요! 단톡방에 붙여넣으세요."
-        : "복사하지 못했어요. 문구를 길게 눌러 직접 복사해 주세요.");
+      const text = partyShareText(party);
+      const ok = await copyToClipboard(text);
+      if (ok) showToast("💌 초대 링크를 복사했어요! 단톡방에 붙여넣으세요.");
+      else openShareTextModal(text);
     });
     tools.appendChild(shareBtn);
     card.appendChild(tools);
