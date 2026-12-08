@@ -2151,6 +2151,97 @@
     syncAdminUI();
   }
 
+  /* ---------- 내가 넣은 것만 지우기 (이 기기 기록) ----------
+     이 기기에서 직접 만든 파티·공략·자유글·투표의 id와,
+     이 기기에서 신청한 파티 자리(partyId + 이름)를 남겨 둔다.
+     새로고침하거나 다음 날 다시 열어도 그대로 남는다. */
+  const MY_ITEMS_KEY = "hikone_my_items";
+  const MY_SLOTS_KEY = "hikone_my_slots";
+
+  function readStore(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const value = JSON.parse(raw);
+      return value === null || value === undefined ? fallback : value;
+    } catch (e) { return fallback; }
+  }
+
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 저장이 막힌 환경이면 기록만 못 함 */ }
+  }
+
+  function myItemIds() {
+    const list = readStore(MY_ITEMS_KEY, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (v) { return typeof v === "string" && v; });
+  }
+
+  function isMyItem(id) {
+    return Boolean(id) && myItemIds().indexOf(id) >= 0;
+  }
+
+  function rememberMyItem(id) {
+    if (!id) return;
+    const list = myItemIds();
+    if (list.indexOf(id) >= 0) return;
+    list.push(id);
+    writeStore(MY_ITEMS_KEY, list);
+  }
+
+  function forgetMyItem(id) {
+    if (!id) return;
+    const list = myItemIds();
+    const next = list.filter(function (v) { return v !== id; });
+    if (next.length !== list.length) writeStore(MY_ITEMS_KEY, next);
+  }
+
+  function mySlotMap() {
+    const map = readStore(MY_SLOTS_KEY, {});
+    return (map && typeof map === "object" && !Array.isArray(map)) ? map : {};
+  }
+
+  function mySlotNames(partyId) {
+    if (!partyId) return [];
+    const names = mySlotMap()[partyId];
+    if (!Array.isArray(names)) return [];
+    return names.filter(function (v) { return typeof v === "string" && v; });
+  }
+
+  function isMySlot(partyId, name) {
+    if (!partyId || !name) return false;
+    return mySlotNames(partyId).indexOf(name) >= 0;
+  }
+
+  function rememberMySlot(partyId, name) {
+    if (!partyId || !name) return;
+    const map = mySlotMap();
+    const names = mySlotNames(partyId);
+    if (names.indexOf(name) >= 0) return;
+    names.push(name);
+    map[partyId] = names;
+    writeStore(MY_SLOTS_KEY, map);
+  }
+
+  function forgetMySlot(partyId, name) {
+    if (!partyId || !name) return;
+    const map = mySlotMap();
+    const names = mySlotNames(partyId);
+    const next = names.filter(function (v) { return v !== name; });
+    if (next.length === names.length) return;
+    if (next.length) map[partyId] = next;
+    else delete map[partyId];
+    writeStore(MY_SLOTS_KEY, map);
+  }
+
+  function forgetPartySlots(partyId) {
+    if (!partyId) return;
+    const map = mySlotMap();
+    if (!map[partyId]) return;
+    delete map[partyId];
+    writeStore(MY_SLOTS_KEY, map);
+  }
+
   /* 비밀번호 창에 운영진 코드를 썼을 때 — 마스터 키로 통과시키고 모드도 켜 둔다 */
   function passWithAdminCode() {
     setAdmin(true);
@@ -2402,12 +2493,15 @@
       }
       slot.appendChild(el("span", "slot-num", String(i + 1)));
       slot.appendChild(el("span", "slot-name", m.id));
-      const rm = el("button", "member-remove", "×");
-      rm.type = "button";
-      rm.title = m.id + " 나가기";
-      rm.setAttribute("aria-label", m.id + " 명단에서 빼기");
-      rm.addEventListener("click", function () { removeMember(party, m.id); });
-      slot.appendChild(rm);
+      /* 내가 신청한 자리이거나 운영진일 때만 × 를 보여 준다 */
+      if (isMySlot(party.id, m.id) || isAdmin()) {
+        const rm = el("button", "member-remove", "×");
+        rm.type = "button";
+        rm.title = m.id + " 나가기";
+        rm.setAttribute("aria-label", m.id + " 명단에서 빼기");
+        rm.addEventListener("click", function () { removeMember(party, m.id); });
+        slot.appendChild(rm);
+      }
       list.appendChild(slot);
     }
     card.appendChild(list);
@@ -2450,6 +2544,10 @@
       }
     }
 
+    /* 마감·다시 열기·삭제 — 내가 연 파티, 운영진, 비밀번호를 아는 파티장에게만 */
+    const canManageParty = isAdmin() || isMyItem(party.id) || Boolean(party.password);
+    if (!canManageParty) return card;
+
     const actions = el("div", "card-actions");
 
     const toggleBtn = el("button", "btn btn-secondary btn-sm", party.closed ? "다시 열기" : "마감하기");
@@ -2481,6 +2579,8 @@
       if (!ok) { render(); return; }
       try {
         await removeItem("party", party.id);
+        forgetMyItem(party.id);
+        forgetPartySlots(party.id);
         showToast("파티를 삭제했어요.");
       } catch (err) {
         showToast("삭제하지 못했어요: " + err.message);
@@ -2508,6 +2608,7 @@
 
     members.push({ id: charId, joinedAt: new Date().toISOString() });
     party.members = members;
+    rememberMySlot(party.id, charId);
     try {
       await putItem("party", party);
       showToast(charId + "님, 파티 명단에 들어갔어요!");
@@ -2521,6 +2622,7 @@
     party.members = (party.members || []).filter(function (m) { return m.id !== charId; });
     try {
       await putItem("party", party);
+      forgetMySlot(party.id, charId);
       showToast(charId + "님이 명단에서 빠졌어요.");
     } catch (err) {
       showToast("저장하지 못했어요: " + err.message);
@@ -2622,25 +2724,29 @@
     badges.appendChild(el("span", "badge badge-content", categoryLabel));
     head.appendChild(badges);
 
-    const isConfirming = confirmDeleteId === post.id;
-    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
-    delBtn.type = "button";
-    delBtn.addEventListener("click", async function () {
-      if (confirmDeleteId !== post.id) {
-        confirmDeleteId = post.id;
+    /* 삭제 — 내가 쓴 글이거나 운영진일 때만 버튼을 보여 준다 */
+    if (isAdmin() || isMyItem(post.id)) {
+      const isConfirming = confirmDeleteId === post.id;
+      const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", async function () {
+        if (confirmDeleteId !== post.id) {
+          confirmDeleteId = post.id;
+          render();
+          return;
+        }
+        confirmDeleteId = null;
+        try {
+          await removeItem(kind, post.id);
+          forgetMyItem(post.id);
+          showToast("글을 삭제했어요.");
+        } catch (err) {
+          showToast("삭제하지 못했어요: " + err.message);
+        }
         render();
-        return;
-      }
-      confirmDeleteId = null;
-      try {
-        await removeItem(kind, post.id);
-        showToast("글을 삭제했어요.");
-      } catch (err) {
-        showToast("삭제하지 못했어요: " + err.message);
-      }
-      render();
-    });
-    head.appendChild(delBtn);
+      });
+      head.appendChild(delBtn);
+    }
     card.appendChild(head);
 
     card.appendChild(el("h3", "card-title", post.title));
@@ -3220,27 +3326,31 @@
     if (poll.multiple) badges.appendChild(el("span", "badge badge-lock", "복수 선택"));
     head.appendChild(badges);
 
-    const isConfirming = confirmDeleteId === poll.id;
-    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
-    delBtn.type = "button";
-    delBtn.addEventListener("click", async function () {
-      if (confirmDeleteId !== poll.id) {
-        confirmDeleteId = poll.id;
+    /* 삭제 — 내가 연 투표, 운영진, 비밀번호를 아는 관리자에게만 */
+    if (isAdmin() || isMyItem(poll.id) || Boolean(poll.password)) {
+      const isConfirming = confirmDeleteId === poll.id;
+      const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", async function () {
+        if (confirmDeleteId !== poll.id) {
+          confirmDeleteId = poll.id;
+          render();
+          return;
+        }
+        confirmDeleteId = null;
+        const ok = await checkPollPassword(poll, "투표 삭제");
+        if (!ok) { render(); return; }
+        try {
+          await removeItem("poll", poll.id);
+          forgetMyItem(poll.id);
+          showToast("투표를 삭제했어요.");
+        } catch (err) {
+          showToast("삭제하지 못했어요: " + err.message);
+        }
         render();
-        return;
-      }
-      confirmDeleteId = null;
-      const ok = await checkPollPassword(poll, "투표 삭제");
-      if (!ok) { render(); return; }
-      try {
-        await removeItem("poll", poll.id);
-        showToast("투표를 삭제했어요.");
-      } catch (err) {
-        showToast("삭제하지 못했어요: " + err.message);
-      }
-      render();
-    });
-    head.appendChild(delBtn);
+      });
+      head.appendChild(delBtn);
+    }
     card.appendChild(head);
 
     card.appendChild(el("h3", "card-title", poll.title));
@@ -3297,6 +3407,10 @@
       card.appendChild(row);
       card.appendChild(el("div", "poll-hint", "아이디를 적고 선택지를 누르면 투표돼요 · 위 '내 캐릭터' 칸에 적어 두면 자동으로 채워져요"));
     }
+
+    /* 마감·다시 열기 — 내가 연 투표, 운영진, 비밀번호를 아는 관리자에게만 */
+    const canManagePoll = isAdmin() || isMyItem(poll.id) || Boolean(poll.password);
+    if (!canManagePoll) return card;
 
     const actions = el("div", "card-actions");
     const toggleBtn = el("button", "btn btn-secondary btn-sm", poll.closed ? "다시 열기" : "마감하기");
@@ -3490,6 +3604,7 @@
       };
       try {
         await putItem("poll", poll);
+        rememberMyItem(poll.id);
         modal.classList.remove("open");
         showToast("투표를 열었어요!");
       } catch (err) {
@@ -3560,6 +3675,8 @@
       };
       try {
         await putItem("party", party);
+        rememberMyItem(party.id);
+        if (party.members.length) rememberMySlot(party.id, party.members[0].id);
         modal.classList.remove("open");
         showToast("새 파티를 열었어요!");
       } catch (err) {
@@ -3603,6 +3720,7 @@
       if (fImg.getValue()) post.image = fImg.getValue();
       try {
         await putItem("guide", post);
+        rememberMyItem(post.id);
         modal.classList.remove("open");
         showToast("공략을 올렸어요!");
       } catch (err) {
@@ -3647,6 +3765,7 @@
       if (fImg.getValue()) post.image = fImg.getValue();
       try {
         await putItem("free", post);
+        rememberMyItem(post.id);
         modal.classList.remove("open");
         showToast("글을 올렸어요!");
       } catch (err) {
