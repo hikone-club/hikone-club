@@ -2101,6 +2101,21 @@
     margin-top: 16px;
   }
 
+  /* 확인 창 본문 (마감 전 추첨 경고 등) */
+  .confirm-body {
+    font-size: 13.5px;
+    line-height: 1.72;
+    color: #6b6154;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .confirm-body strong {
+    color: #b1697a;
+    font-weight: 600;
+  }
+
   /* ---------- 토스트 ---------- */
   .toast {
     position: fixed;
@@ -2512,6 +2527,30 @@
     background: #f6f2eb;
     border-color: #e3dacd;
   }
+
+  /* 운영진용 추첨 상태 줄 — 버튼 옆/위에 작게 */
+  .draw-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    margin-right: auto;
+    text-align: left;
+  }
+
+  .draw-status {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -.01em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    color: #4e7a5d;
+  }
+
+  .draw-status.is-closed { color: #7d7568; }
+  .draw-status.is-wait { color: #8a6b2b; }
 
   .card-head-tools {
     display: flex;
@@ -3295,6 +3334,21 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirm-title">확인</h2>
+      </div>
+      <div class="confirm-body" id="confirm-body"></div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" id="confirm-cancel" type="button">그만두기</button>
+        <button class="btn btn-danger" id="confirm-ok" type="button">계속</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -3601,6 +3655,28 @@
       String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
 
+  /* 요일까지 붙인 한 줄 일정 — "12/12 (금) 20:00" */
+  function formatDateKo(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return (d.getMonth() + 1) + "/" + d.getDate() + " (" + WEEKDAY_KO[d.getDay()] + ") " +
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  /* 남은 시간 — "21시간 20분 남음" */
+  function remainingText(ms) {
+    const left = Math.max(0, ms);
+    const totalMin = Math.floor(left / 60000);
+    if (totalMin < 1) return "1분 남음";
+    const days = Math.floor(totalMin / 1440);
+    const hours = Math.floor((totalMin % 1440) / 60);
+    const mins = totalMin % 60;
+    if (days > 0) return days + "일 " + hours + "시간 남음";
+    if (hours > 0) return hours + "시간 " + mins + "분 남음";
+    return mins + "분 남음";
+  }
+
   function clock() {
     const d = new Date();
     return String(d.getHours()).padStart(2, "0") + ":" +
@@ -3653,6 +3729,40 @@
   document.getElementById("pw-cancel").addEventListener("click", function () { closePassword(null); });
   pwModal.addEventListener("click", function (e) {
     if (e.target === pwModal) closePassword(null);
+  });
+
+  /* ---------- 확인 창 (그만두기 / 계속) ---------- */
+  const confirmModal = document.getElementById("confirm-modal");
+  const confirmTitle = document.getElementById("confirm-title");
+  const confirmBody = document.getElementById("confirm-body");
+  const confirmOk = document.getElementById("confirm-ok");
+  let confirmResolve = null;
+
+  function askConfirm(opts) {
+    if (confirmResolve) closeConfirm(false);
+    confirmTitle.textContent = opts.title || "확인";
+    confirmBody.textContent = opts.body || "";
+    confirmOk.textContent = opts.okLabel || "계속";
+    document.getElementById("confirm-cancel").textContent = opts.cancelLabel || "그만두기";
+    confirmModal.classList.add("open");
+    setTimeout(function () { try { confirmOk.focus(); } catch (e) {} }, 60);
+    return new Promise(function (resolve) { confirmResolve = resolve; });
+  }
+
+  function closeConfirm(value) {
+    confirmModal.classList.remove("open");
+    const resolve = confirmResolve;
+    confirmResolve = null;
+    if (resolve) resolve(value);
+  }
+
+  confirmOk.addEventListener("click", function () { closeConfirm(true); });
+  document.getElementById("confirm-cancel").addEventListener("click", function () { closeConfirm(false); });
+  confirmModal.addEventListener("click", function (e) {
+    if (e.target === confirmModal) closeConfirm(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && confirmResolve) closeConfirm(false);
   });
 
   /* ---------- 🔑 운영진 모드 ---------- */
@@ -4416,6 +4526,33 @@
     render();
   }
 
+  /* 추첨 마감 경계 — 화면을 켜 둔 채 마감 시각을 넘기면 새로고침 없이 풀린다.
+     단계(시작 전/응모 중/마감)가 달라졌을 때만 다시 그리고, 남은 시간 글자는 매 tick 갱신. */
+  let lastRaffleKey = null;
+
+  function raffleBoundaryKey() {
+    return listOf("raffle").map(function (r) {
+      return r.id + ":" + rafflePhase(r);
+    }).sort().join("|");
+  }
+
+  function refreshDrawStatusTexts() {
+    const nodes = document.querySelectorAll("[data-draw-status]");
+    Array.prototype.forEach.call(nodes, function (node) {
+      const next = raffleDrawStatus(node.dataset.starts, node.dataset.ends);
+      if (node.textContent !== next) node.textContent = next;
+    });
+  }
+
+  function syncRaffleBoundary() {
+    if (!renderedOnce) return;
+    refreshDrawStatusTexts();
+    const key = raffleBoundaryKey();
+    if (key === lastRaffleKey) return;
+    if (isEditing()) { pendingRender = true; return; }
+    render();
+  }
+
   function render() {
     updateCounts();
     document.querySelectorAll(".nav-tab").forEach(function (btn) {
@@ -4435,6 +4572,7 @@
 
     syncVisitNote();
     lastEndedKey = endedKey();
+    lastRaffleKey = raffleBoundaryKey();
   }
 
   function renderPartyTab(root) {
@@ -5892,6 +6030,56 @@
     return "open";
   }
 
+  /* 운영진용 추첨 버튼 옆 한 줄 상태 — 지금 어느 단계인지와 남은 시간 */
+  function raffleDrawStatus(startsIso, endsIso) {
+    const now = Date.now();
+    const startsAt = parseWhen(startsIso);
+    const endsAt = parseWhen(endsIso);
+    if (startsAt !== null && now < startsAt) {
+      return "⏳ " + formatDateKo(startsIso) + " 응모 시작 (" + remainingText(startsAt - now) + ")";
+    }
+    if (endsAt !== null && now < endsAt) {
+      return "🟢 응모 중 · " + formatDateKo(endsIso) + " 마감 (" + remainingText(endsAt - now) + ")";
+    }
+    if (endsAt !== null) return "🔒 응모 마감 · " + formatDateKo(endsIso) + " 마감";
+    return "🟢 응모 중 · 마감일시 없음";
+  }
+
+  /* 운영진용 작은 안내 — 마감 전이면 경고가 한 번 더 뜨는 걸 알려 준다 */
+  function raffleDrawHint(record, phase) {
+    if (phase === "upcoming") return "운영진 모드 · 응모 시작 전이라 돌리면 경고가 떠요";
+    if (phase === "closed") return "운영진 모드 · 마감이 지나 바로 추첨할 수 있어요";
+    if (parseWhen(record.endsAt) !== null) return "운영진 모드 · 마감 전에 돌리면 경고를 한 번 더 확인해요";
+    return "운영진 모드 · 마감일시가 없어 언제든 추첨할 수 있어요";
+  }
+
+  /* 마감 전(응모 시작 전) 추첨 경고 — 걸릴 게 없으면 null
+     이벤트를 막지 않고, 한 번 더 물어 실수로 응모 기간을 날리는 걸 막는다. */
+  function raffleDrawGuard(record) {
+    const now = Date.now();
+    const startsAt = parseWhen(record.startsAt);
+    const endsAt = parseWhen(record.endsAt);
+    if (startsAt !== null && now < startsAt) {
+      return {
+        title: "아직 응모 시작 전이에요",
+        body: "지금 추첨하면 되돌릴 수 없고, 아직 응모도 받지 않았어요.\n" +
+          "응모 시작은 " + formatDateKo(record.startsAt) + " 이에요. (" + remainingText(startsAt - now) + ")",
+        okLabel: "그래도 추첨",
+        cancelLabel: "그만두기"
+      };
+    }
+    if (endsAt !== null && now < endsAt) {
+      return {
+        title: "아직 응모 마감 전이에요",
+        body: "지금 추첨하면 되돌릴 수 없고, 남은 응모 기간이 사라져요.\n" +
+          "마감은 " + formatDateKo(record.endsAt) + " 이에요. (" + remainingText(endsAt - now) + ")",
+        okLabel: "그래도 추첨",
+        cancelLabel: "그만두기"
+      };
+    }
+    return null;
+  }
+
   /* datetime-local 입력칸 값(YYYY-MM-DDTHH:mm) <-> ISO 문자열 */
   function formatLocalInput(iso) {
     if (!iso) return "";
@@ -6123,7 +6311,15 @@
         "추첨 완료 · " + formatDate(record.drawnAt || record.updatedAt || record.createdAt)));
     } else if (isAdmin()) {
       const actions = el("div", "card-actions");
-      actions.appendChild(el("span", "draw-hint", "운영진 모드 · 비밀번호 없이 추첨"));
+      const info = el("div", "draw-info");
+      const status = el("div", "draw-status" + (phase === "closed" ? " is-closed" : phase === "upcoming" ? " is-wait" : ""),
+        raffleDrawStatus(record.startsAt, record.endsAt));
+      status.dataset.drawStatus = "1";
+      status.dataset.starts = record.startsAt || "";
+      status.dataset.ends = record.endsAt || "";
+      info.appendChild(status);
+      info.appendChild(el("div", "draw-hint", raffleDrawHint(record, phase)));
+      actions.appendChild(info);
       const drawBtn = el("button", "btn btn-primary btn-sm",
         drawingId === record.id ? "추첨 중…" : "🎁 추첨 돌리기");
       drawBtn.type = "button";
@@ -6216,7 +6412,7 @@
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
-  async function startRaffleDraw(record) {
+  async function startRaffleDraw(record, opts) {
     if (drawingId) return;
     if (!isAdmin()) {
       showToast("추첨은 운영진만 돌릴 수 있어요.");
@@ -6231,6 +6427,16 @@
     if (isDrawn(record)) {
       showToast("이미 추첨이 끝난 이벤트예요.");
       return;
+    }
+
+    /* 마감(시작) 전이면 경고를 한 번 더 — 확인을 거친 호출(force)만 그대로 진행한다 */
+    if (!(opts && opts.force)) {
+      const guard = raffleDrawGuard(record);
+      if (guard) {
+        const goAhead = await askConfirm(guard);
+        if (!goAhead) { render(); return; }
+        return startRaffleDraw(record, { force: true });
+      }
     }
 
     const ok = await checkRafflePassword(record, "🎁 추첨 돌리기");
@@ -7144,6 +7350,7 @@
   (function init() {
     syncAdminUI();
     setInterval(syncEndedBoundary, 15000);
+    setInterval(syncRaffleBoundary, 15000);
     if (DB_ON) {
       syncBar.classList.remove("is-hidden");
       setSyncState("off", "DB 연결됨 · 불러오는 중…");
