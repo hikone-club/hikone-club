@@ -1,0 +1,38 @@
+{
+  "id": "/hikone-club/",
+  "name": "하이아칸 · 히코네가족",
+  "short_name": "히코네가족",
+  "description": "테일즈위버 하이아칸 서버 히코네가족 홈페이지 - 파티모집, 공략, 자유게시판, 이벤트 추첨·투표",
+  "lang": "ko",
+  "start_url": "/hikone-club/",
+  "scope": "/hikone-club/",
+  "display": "standalone",
+  "background_color": "#FDF6E6",
+  "theme_color": "#FDF6E6",
+  "icons": [
+    {
+      "src": "assets/club-icon-192.png?v=club2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/club-icon-512.png?v=club2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/club-icon-maskable-192.png?v=club2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/club-icon-maskable-512.png?v=club2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
