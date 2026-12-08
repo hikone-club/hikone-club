@@ -1031,6 +1031,22 @@
     gap: 5px;
   }
 
+  /* ♥ 좋아요 — 내가 누른 글은 채운 하트 + 분홍 강조 */
+  .like-btn .like-heart {
+    font-size: 12.5px;
+    line-height: 1;
+    color: #c2b3a0;
+    transition: color .15s ease;
+  }
+
+  .like-btn.liked {
+    color: #a8495f;
+    background: #fdf0f3;
+    border-color: #e9c3cd;
+  }
+
+  .like-btn.liked .like-heart { color: #d2557a; }
+
   .badge {
     display: inline-flex;
     align-items: center;
@@ -3332,6 +3348,119 @@
     writeStore(MY_SLOTS_KEY, map);
   }
 
+  /* 이 기기에서 쓴 댓글도 id로 남겨 둔다 — "글:글id:댓글id" 꼴 */
+  const MY_COMMENTS_KEY = "hikone_my_comments";
+
+  function myCommentKeys() {
+    const list = readStore(MY_COMMENTS_KEY, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (v) { return typeof v === "string" && v; });
+  }
+
+  function commentKey(kind, postId, commentId) {
+    return kind + ":" + postId + ":" + commentId;
+  }
+
+  function isMyComment(kind, postId, commentId) {
+    if (!postId || !commentId) return false;
+    return myCommentKeys().indexOf(commentKey(kind, postId, commentId)) >= 0;
+  }
+
+  function rememberMyComment(kind, postId, commentId) {
+    if (!postId || !commentId) return;
+    const list = myCommentKeys();
+    const key = commentKey(kind, postId, commentId);
+    if (list.indexOf(key) >= 0) return;
+    list.push(key);
+    writeStore(MY_COMMENTS_KEY, list);
+  }
+
+  function forgetMyComment(kind, postId, commentId) {
+    if (!postId || !commentId) return;
+    const list = myCommentKeys();
+    const key = commentKey(kind, postId, commentId);
+    const next = list.filter(function (v) { return v !== key; });
+    if (next.length !== list.length) writeStore(MY_COMMENTS_KEY, next);
+  }
+
+  /* 글을 지우면 그 글에 달았던 내 댓글 기록도 함께 정리 */
+  function forgetPostComments(postId) {
+    if (!postId) return;
+    const list = myCommentKeys();
+    const next = list.filter(function (v) { return v.split(":")[1] !== postId; });
+    if (next.length !== list.length) writeStore(MY_COMMENTS_KEY, next);
+  }
+
+  /* ---------- ♥ 좋아요 (이 기기에서 누른 글은 한 번만 세고, 다시 누르면 취소) ---------- */
+  const LIKED_KEY = "hikone_liked_posts";
+  const likeBusyIds = {};   // 저장 중인 글 id → 연타로 두 번 올라가지 않게
+
+  function likedIds() {
+    const list = readStore(LIKED_KEY, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (v) { return typeof v === "string" && v; });
+  }
+
+  function isLiked(id) {
+    return Boolean(id) && likedIds().indexOf(id) >= 0;
+  }
+
+  function rememberLike(id) {
+    if (!id) return;
+    const list = likedIds();
+    if (list.indexOf(id) >= 0) return;
+    list.push(id);
+    writeStore(LIKED_KEY, list);
+  }
+
+  function forgetLike(id) {
+    if (!id) return;
+    const list = likedIds();
+    const next = list.filter(function (v) { return v !== id; });
+    if (next.length !== list.length) writeStore(LIKED_KEY, next);
+  }
+
+  /* 다른 기기에서 동시에 눌렀을 수 있으니, 저장 뒤 서버 값을 한 번 더 확인해 맞춘다 */
+  async function refreshLikeCount(kind, post) {
+    if (!DB_ON || !post || !post.id) return;
+    try {
+      const rows = await api("/rest/v1/" + TABLE +
+        "?select=id,kind,data&id=eq." + encodeURIComponent(post.id) +
+        "&kind=eq." + encodeURIComponent(kind) + "&limit=1");
+      const row = Array.isArray(rows) ? rows[0] : null;
+      if (!row) return;
+      let data = row.data;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch (e) { data = null; }
+      }
+      if (!data || typeof data !== "object") return;
+      const server = Math.max(0, Number(data.likes) || 0);
+      if (server !== Math.max(0, Number(post.likes) || 0)) {
+        post.likes = server;
+        if (data.updatedAt) post.updatedAt = data.updatedAt;
+      }
+    } catch (e) { /* 확인만 못 한 경우는 그대로 둔다 */ }
+  }
+
+  async function toggleLike(kind, post) {
+    if (!post || !post.id || likeBusyIds[post.id]) return;
+    likeBusyIds[post.id] = true;
+    const wasLiked = isLiked(post.id);
+    const base = Math.max(0, Number(post.likes) || 0);
+    post.likes = wasLiked ? Math.max(0, base - 1) : base + 1;
+    if (wasLiked) forgetLike(post.id);
+    else rememberLike(post.id);
+    render();   /* 하트·숫자를 바로 보여 준다 */
+    try {
+      await putItem(kind, post);
+      await refreshLikeCount(kind, post);
+    } catch (err) {
+      showToast("좋아요를 저장하지 못했어요: " + err.message);
+    }
+    delete likeBusyIds[post.id];
+    render();
+  }
+
   /* ---------- ⭐ 즐겨찾기 (이 기기에 저장, 새로고침해도 남음) ---------- */
   const FAV_PARTIES_KEY = "hikone_fav_parties";
 
@@ -4602,14 +4731,21 @@
     root.appendChild(grid);
   }
 
-  /* 운영진 모드에서만 보이는 댓글 × 버튼 → 바로 정리 */
-  async function removeComment(kind, post, index) {
+  /* 댓글 × 버튼 → 내가 쓴 댓글이거나 운영진 모드일 때 바로 정리 */
+  async function removeComment(kind, post, commentId, index) {
     const comments = (post.comments || []).slice();
-    if (!(index >= 0 && index < comments.length)) return;
-    comments.splice(index, 1);
+    /* id로 먼저 찾고, id가 없는 옛 댓글만 화면 순서(index)로 찾는다 */
+    let at = commentId
+      ? comments.findIndex(function (c) { return c && c.id === commentId; })
+      : -1;
+    if (at < 0) at = index;
+    if (!(at >= 0 && at < comments.length)) return;
+    const target = comments[at] || {};
+    comments.splice(at, 1);
     post.comments = comments;
     try {
       await putItem(kind, post);
+      forgetMyComment(kind, post.id, target.id || commentId);
       showToast("댓글을 삭제했어요.");
     } catch (err) {
       showToast("댓글을 지우지 못했어요: " + err.message);
@@ -4624,11 +4760,12 @@
     badges.appendChild(el("span", "badge badge-content", categoryLabel));
     head.appendChild(badges);
 
-    /* 삭제 — 내가 쓴 글이거나 운영진일 때만 버튼을 보여 준다 */
+    /* 삭제 — 내가 쓴 글이거나 운영진일 때만 버튼을 보여 준다(없으면 DOM에도 안 만든다) */
     if (isAdmin() || isMyItem(post.id)) {
       const isConfirming = confirmDeleteId === post.id;
       const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
       delBtn.type = "button";
+      delBtn.title = isMyItem(post.id) ? "이 기기에서 쓴 글이라 삭제할 수 있어요" : "운영진 모드로 삭제";
       delBtn.addEventListener("click", async function () {
         if (confirmDeleteId !== post.id) {
           confirmDeleteId = post.id;
@@ -4639,6 +4776,7 @@
         try {
           await removeItem(kind, post.id);
           forgetMyItem(post.id);
+          forgetPostComments(post.id);
           showToast("글을 삭제했어요.");
         } catch (err) {
           showToast("삭제하지 못했어요: " + err.message);
@@ -4669,17 +4807,20 @@
 
     if (kind === "free") {
       const likeRow = el("div", "badges");
-      const likeBtn = el("button", "btn btn-secondary btn-sm", "♥ 추천 " + (post.likes || 0));
+      const count = Math.max(0, Number(post.likes) || 0);
+      const liked = isLiked(post.id);
+      const likeBtn = el("button", "btn btn-secondary btn-sm like-btn" + (liked ? " liked" : ""));
       likeBtn.type = "button";
-      likeBtn.addEventListener("click", async function () {
-        post.likes = (post.likes || 0) + 1;
-        try {
-          await putItem(kind, post);
-        } catch (err) {
-          showToast("저장하지 못했어요: " + err.message);
-        }
-        render();
-      });
+      likeBtn.setAttribute("aria-pressed", liked ? "true" : "false");
+      likeBtn.setAttribute("aria-label", (liked ? "좋아요 취소" : "좋아요") + " " + count + "개");
+      likeBtn.title = liked
+        ? "좋아요 취소 — 이 기기에서 한 번 더 누르면 취소돼요"
+        : "좋아요 — 이 기기에서는 한 번만 세요";
+      const heart = el("span", "like-heart", liked ? "♥" : "♡");
+      heart.setAttribute("aria-hidden", "true");
+      likeBtn.appendChild(heart);
+      likeBtn.appendChild(document.createTextNode(" 좋아요 " + count));
+      likeBtn.addEventListener("click", function () { toggleLike(kind, post); });
       likeRow.appendChild(likeBtn);
       card.appendChild(likeRow);
     }
@@ -4690,12 +4831,14 @@
       const row = el("div", "comment-item");
       row.appendChild(el("span", "comment-author", c.author));
       row.appendChild(el("span", null, c.text));
-      if (isAdmin()) {
+      const mine = isMyComment(kind, post.id, c.id);
+      /* 내 댓글이거나 운영진 모드일 때만 × 를 만든다 */
+      if (mine || isAdmin()) {
         const rm = el("button", "comment-remove", "×");
         rm.type = "button";
-        rm.title = "댓글 삭제 (운영진)";
+        rm.title = mine ? "내 댓글 삭제" : "댓글 삭제 (운영진)";
         rm.setAttribute("aria-label", (c.author || "댓글") + " 댓글 삭제");
-        rm.addEventListener("click", function () { removeComment(kind, post, index); });
+        rm.addEventListener("click", function () { removeComment(kind, post, c.id, index); });
         row.appendChild(rm);
       }
       cBox.appendChild(row);
@@ -4713,7 +4856,9 @@
       const text = (cInput.value || "").trim();
       if (!text) return;
       const author = getMyId() || "클럽원";
-      post.comments = comments.concat([{ author: author, text: text, createdAt: new Date().toISOString() }]);
+      const comment = { id: newId("c"), author: author, text: text, createdAt: new Date().toISOString() };
+      post.comments = comments.concat([comment]);
+      rememberMyComment(kind, post.id, comment.id);
       try {
         await putItem(kind, post);
       } catch (err) {
@@ -5614,9 +5759,9 @@
         creator: getMyId() || "클럽원",
         createdAt: new Date().toISOString()
       };
+      rememberMyItem(poll.id);   /* 저장이 실패해도 이 기기에서 연 사람은 정리할 수 있게 */
       try {
         await putItem("poll", poll);
-        rememberMyItem(poll.id);
         modal.classList.remove("open");
         showToast("투표를 열었어요!");
       } catch (err) {
@@ -5759,9 +5904,9 @@
         waitlist: [],
         createdAt: new Date().toISOString()
       };
+      rememberMyItem(newParty.id);   /* 저장이 실패해도 이 기기에서 연 사람은 정리할 수 있게 */
       try {
         await putItem("party", newParty);
-        rememberMyItem(newParty.id);
         if (newParty.members.length) rememberMySlot(newParty.id, newParty.members[0].id);
         modal.classList.remove("open");
         showToast(newParty.date ? "새 파티를 열었어요! " + partyWhen(newParty) : "새 파티를 열었어요!");
@@ -5804,9 +5949,9 @@
         comments: []
       };
       if (fImg.getValue()) post.image = fImg.getValue();
+      rememberMyItem(post.id);   /* 저장이 실패해도 이 기기에서 쓴 글은 삭제할 수 있게 */
       try {
         await putItem("guide", post);
-        rememberMyItem(post.id);
         modal.classList.remove("open");
         showToast("공략을 올렸어요!");
       } catch (err) {
@@ -5849,9 +5994,9 @@
         comments: []
       };
       if (fImg.getValue()) post.image = fImg.getValue();
+      rememberMyItem(post.id);   /* 저장이 실패해도 이 기기에서 쓴 글은 삭제할 수 있게 */
       try {
         await putItem("free", post);
-        rememberMyItem(post.id);
         modal.classList.remove("open");
         showToast("글을 올렸어요!");
       } catch (err) {
