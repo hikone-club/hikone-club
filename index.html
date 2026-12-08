@@ -2559,7 +2559,7 @@
   /* ---------- 🌱 안내 (처음 온 클럽원용) ---------- */
   .newbie-wrap {
     display: grid;
-    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 16px;
     min-width: 0;
@@ -2575,31 +2575,36 @@
     box-shadow: var(--shadow-card);
   }
 
-  /* 두 장을 한 줄에 나란히 — ①은 왼쪽 메모지, ②는 오른쪽 목록.
-     카드가 두 장뿐이라 행(grid-row)을 따로 잡지 않는다. */
-  .newbie-card.is-howto { grid-column: 2; }
-
-  /* 첫 장은 다이어리에 붙여 둔 메모지처럼 */
+  /* ① 처음 오셨다면 — 위에 얇게 놓는 안내 띠.
+     왼쪽에 제목·환영 문구, 오른쪽에 바로가기 두 장을 나란히 둔다. */
   .newbie-card.is-hello {
+    padding: 14px 18px 15px;
     background:
       linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0)),
       var(--sticky);
     border-color: #eeddb8;
   }
 
-  /* 오른쪽 위에 붙인 마스킹 테이프 */
-  .newbie-card.is-hello::after {
-    content: "";
-    position: absolute;
-    top: -8px;
-    right: 28px;
-    width: 64px;
-    height: 17px;
-    background: rgba(214, 183, 138, .28);
-    border-left: 1px dashed rgba(178, 146, 100, .3);
-    border-right: 1px dashed rgba(178, 146, 100, .3);
-    transform: rotate(-2.5deg);
-    pointer-events: none;
+  .newbie-hello-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    min-width: 0;
+  }
+
+  .newbie-hello-txt {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+
+  /* 제목·환영 문구를 한 줄에 — 좁으면 자연스럽게 다음 줄로 */
+  .newbie-hello-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    min-width: 0;
   }
 
   .newbie-head {
@@ -2635,34 +2640,34 @@
   }
 
   .newbie-lead {
-    margin: 13px 0 0;
+    margin: 0;
     font-family: var(--font-hand);
-    font-size: 17.5px;
-    line-height: 1.5;
+    font-size: 17px;
+    line-height: 1.45;
     color: var(--ink-strong);
   }
 
   .newbie-lead-sub {
-    margin: 3px 0 0;
-    font-size: 13px;
-    line-height: 1.6;
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
     color: #93866f;
   }
 
   /* ---------- ① 바로가기 두 장 ---------- */
   .newbie-links {
+    flex: 0 0 auto;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(160px, auto));
     gap: 10px;
-    margin-top: 14px;
   }
 
   .newbie-link {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     min-width: 0;
-    padding: 11px 13px;
+    padding: 9px 12px;
     text-decoration: none;
     background: #fffdf7;
     border: 1px solid #e8dcc6;
@@ -2718,9 +2723,11 @@
   }
 
   /* ---------- ② 쓰는 법 ---------- */
+  /* 일곱 줄이 세로로 길어지지 않게 넓은 화면에서는 두 열로 나눈다 */
   .newbie-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
     margin: 10px 0 0;
     padding: 0;
     list-style: none;
@@ -2738,7 +2745,11 @@
     color: var(--ink-soft);
   }
 
-  .newbie-list li:first-child { border-top: 0; padding-top: 1px; }
+  /* 두 열의 첫 줄은 위쪽 점선을 빼고, 마지막 항목은 한 줄을 다 쓴다 */
+  .newbie-list li:first-child,
+  .newbie-list li:nth-child(2) { border-top: 0; padding-top: 1px; }
+
+  .newbie-list li:last-child { grid-column: 1 / -1; }
 
   .newbie-list b {
     font-family: var(--font-hand);
@@ -2879,25 +2890,40 @@
     /* 1fr 의 자동 최소폭(min-content) 때문에 카드가 화면보다 넓어지던 문제 — 0 으로 고정 */
     .card-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
-    /* 좁은 폰에서는 두 카드를 위아래로 쌓고, 용어와 설명도 한 줄씩 */
-    .newbie-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    /* 좁은 폰에서는 안내 띠를 위아래로 쌓고, 목록도 한 줄씩 */
+    .newbie-hello-row { flex-direction: column; align-items: stretch; gap: 10px; }
 
-    .newbie-card.is-hello,
-    .newbie-card.is-howto {
-      grid-column: auto;
-      align-self: auto;
-    }
+    .newbie-hello-txt { flex: 1 1 auto; }
+
+    /* 모바일에서는 서브 문구를 빼고 제목·환영 문구만 */
+    .newbie-lead-sub { display: none; }
+
+    .newbie-lead { font-size: 16px; }
+
+    .newbie-list { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
 
     .newbie-list li { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 8px 0; }
 
-    /* 좁은 폰에서는 바로가기 두 장을 위아래로 쌓는다 */
+    .newbie-list li:nth-child(2) { border-top: 1px dashed var(--rule-dash); padding-top: 8px; }
+
+    .newbie-list li:last-child { grid-column: auto; }
+
+    .newbie-card.is-hello { padding: 14px 15px 13px; }
+
+    .newbie-card.is-howto { padding: 18px 16px 16px; }
+
+    /* 좁은 폰에서는 바로가기 두 장을 위아래로, 한 줄짜리 얇은 버튼으로 */
     .newbie-links { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
-    .newbie-card { padding: 18px 16px 16px; }
+    .newbie-link { padding: 9px 11px; }
+
+    .newbie-link-txt { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 2px 7px; }
+
+    .newbie-link-txt b { font-size: 14.5px; }
+
+    .newbie-link-txt small { font-size: 11px; }
 
     .newbie-title { font-size: 17.5px; }
-
-    .newbie-lead { font-size: 16.5px; }
 
     .roster-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 
@@ -5156,10 +5182,20 @@
 
   function buildNewbieHello() {
     const card = el("section", "newbie-card is-hello");
-    card.appendChild(newbieHead("1", "처음 오셨다면"));
-    card.appendChild(el("p", "newbie-lead", "히코네가족에 오신 걸 환영해요!"));
-    card.appendChild(el("p", "newbie-lead-sub",
+    const row = el("div", "newbie-hello-row");
+    const txt = el("div", "newbie-hello-txt");
+
+    /* 제목과 환영 문구는 한 줄에 — 좁은 화면에서만 다음 줄로 내려간다 */
+    const line = el("div", "newbie-hello-line");
+    const badge = el("span", "newbie-step", "1");
+    badge.setAttribute("aria-hidden", "true");
+    line.appendChild(badge);
+    line.appendChild(el("h2", "newbie-title", "처음 오셨다면"));
+    line.appendChild(el("span", "newbie-lead", "히코네가족에 오신 걸 환영해요!"));
+    txt.appendChild(line);
+    txt.appendChild(el("p", "newbie-lead-sub",
       "가입이나 로그인 없이 바로 쓰는 사이트예요. 처음이라면 이 두 곳부터 둘러보세요."));
+    row.appendChild(txt);
 
     const links = el("div", "newbie-links");
     const cafeHref = jumpHref(".jump-links .cafe-jump");
@@ -5179,10 +5215,11 @@
         cls: "is-chat",
         ico: "💬",
         label: "오픈채팅",
-        sub: "실시간 질문은 여기서 · 비밀번호 1111"
+        sub: "실시간 질문 · 비밀번호 1111"
       }));
     }
-    if (links.childNodes.length) card.appendChild(links);
+    if (links.childNodes.length) row.appendChild(links);
+    card.appendChild(row);
     return card;
   }
 
