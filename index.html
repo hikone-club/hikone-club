@@ -20,7 +20,14 @@
 <meta name="twitter:title" content="하이아칸 · 히코네가족">
 <meta name="twitter:description" content="파티모집 · 공략 · 자유게시판 · 이벤트 — 아이디 입력하고 바로 파티 신청하세요!">
 <meta name="twitter:image" content="https://hikone-club.github.io/hikone-club/assets/og-cover.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%94%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FDF6E6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="히코네가족">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
@@ -2936,6 +2943,49 @@
     background: var(--butter-soft);
     border-radius: 4px;
   }
+
+  /* 📱 홈 화면 추가 — 한 항목 안에 안내 한 줄 + 안드로이드·아이폰 두 줄 */
+  .newbie-home-desc {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .newbie-home-lead { display: block; }
+
+  .newbie-home-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 7px;
+    min-width: 0;
+  }
+
+  .newbie-home-os {
+    flex: 0 0 auto;
+    padding: 1px 7px 2px;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: .01em;
+    color: #7a6a52;
+    background: #f7f1e3;
+    border: 1px solid #ece0c8;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .newbie-home-txt {
+    flex: 1 1 150px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* 버튼 이름은 중간에서 끊기지 않게 — 좁으면 통째로 다음 줄로 */
+  .newbie-home-desc em { white-space: nowrap; }
 
   /* ---------- 🔗 도움되는 링크 ---------- */
   .newbie-step.is-ico { font-size: 11px; }
@@ -5928,6 +5978,37 @@
     return li;
   }
 
+  /* 📱 홈 화면 추가 — 안드로이드·아이폰 방법을 한 항목 안에 두 줄로 */
+  function newbieHomeRow() {
+    const li = el("li", "newbie-home");
+    li.appendChild(el("b", null, "📱 홈 화면 추가"));
+
+    const desc = el("span", "newbie-home-desc");
+    const lead = el("span", "newbie-home-lead");
+    lead.appendChild(document.createTextNode("주소창 없이 앱처럼 열려요. 카톡에서 열었다면 먼저 "));
+    lead.appendChild(el("em", null, "다른 브라우저로 열기"));
+    lead.appendChild(document.createTextNode("를 누르세요."));
+    desc.appendChild(lead);
+
+    [
+      ["안드로이드", ["크롬·삼성인터넷 → 메뉴 → ", { em: "홈 화면에 추가" }, " 또는 ", { em: "앱 설치" }]],
+      ["아이폰", ["사파리 → 아래 공유(□↑) → ", { em: "홈 화면에 추가" }]]
+    ].forEach(function (row) {
+      const line = el("span", "newbie-home-line");
+      line.appendChild(el("i", "newbie-home-os", row[0]));
+      const txt = el("span", "newbie-home-txt");
+      row[1].forEach(function (part) {
+        if (typeof part === "string") txt.appendChild(document.createTextNode(part));
+        else txt.appendChild(el("em", null, part.em));
+      });
+      line.appendChild(txt);
+      desc.appendChild(line);
+    });
+
+    li.appendChild(desc);
+    return li;
+  }
+
   function buildNewbieHowTo() {
     const card = el("section", "newbie-card is-howto");
     card.appendChild(newbieHead("2", "이 사이트 쓰는 법"));
@@ -5954,6 +6035,7 @@
     list.appendChild(newbieRow("글 · 댓글", [
       "공략·자유 탭에서 로그인 없이 글을 쓰고 댓글을 남길 수 있어요. 내가 쓴 글은 ", { em: "삭제" }, "로 정리할 수 있어요."
     ]));
+    list.appendChild(newbieHomeRow());
 
     card.appendChild(list);
     return card;
@@ -7479,6 +7561,18 @@
     }
   })();
 })();
+
+  /* =========================================================
+     홈 화면 앱(PWA) — 서비스 워커 등록
+     ---------------------------------------------------------
+     안드로이드 크롬에서 '앱 설치'가 가능하도록 등록만 한다.
+     캐시는 하지 않으므로(sw.js pass-through) 업데이트가 바로 반영된다.
+     실패해도 사이트는 그대로 동작한다. */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
 
 </script>
 </body>
