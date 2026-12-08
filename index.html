@@ -987,6 +987,7 @@
 
   .card {
     position: relative;
+    min-width: 0;
     padding: 22px 18px 18px;
     background: var(--paper);
     border: 1px solid #eadfcb;
@@ -1023,12 +1024,14 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
+    min-width: 0;
   }
 
   .badges {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
+    min-width: 0;
   }
 
   /* ♥ 좋아요 — 내가 누른 글은 채운 하트 + 분홍 강조 */
@@ -1102,6 +1105,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px 12px;
+    overflow-wrap: anywhere;
     margin-bottom: 10px;
     font-family: var(--font-hand);
     font-size: 14.5px;
@@ -1130,6 +1134,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
+    min-width: 0;
     margin: 4px 0 7px;
   }
 
@@ -1398,6 +1403,7 @@
 
   /* --- ⏳ 대기자 등록 --- */
   .wait-panel {
+    min-width: 0;
     margin-top: 12px;
     padding: 10px 11px 8px;
     background: #fdf9ef;
@@ -1431,6 +1437,7 @@
   .wait-form {
     display: flex;
     gap: 5px;
+    min-width: 0;
     margin-top: 7px;
   }
 
@@ -1494,6 +1501,8 @@
      ========================================================= */
   .card-tools {
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     gap: 6px;
     margin-top: 12px;
     padding-top: 10px;
@@ -1515,7 +1524,9 @@
 
   .card-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    min-width: 0;
     gap: 6px;
     margin-top: 12px;
     padding-top: 10px;
@@ -2590,7 +2601,8 @@
 
     .section-bar > .btn { margin-left: auto; }
 
-    .card-grid { grid-template-columns: 1fr; gap: 18px; }
+    /* 1fr 의 자동 최소폭(min-content) 때문에 카드가 화면보다 넓어지던 문제 — 0 으로 고정 */
+    .card-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
     .roster-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 
