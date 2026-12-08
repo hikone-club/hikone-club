@@ -374,18 +374,14 @@
     border: 0;
   }
 
-  /* 잘라 담지 않고 사진 그대로 — 오려 낸 스티커처럼 흰 테두리를 두른다 */
+  /* 그림에 흰 스티커 테두리가 이미 들어 있어, CSS는 부드러운 그림자만 얹는다 */
   .cafe-jump-sticker {
     flex: 0 0 auto;
     width: 52px;
     height: 52px;
     object-fit: contain;
     transform: rotate(-6deg);
-    filter:
-      drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
-      drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
-      drop-shadow(2px 2px 0 #fff) drop-shadow(-2px -2px 0 #fff)
-      drop-shadow(0 4px 6px rgba(120, 80, 96, .18));
+    filter: drop-shadow(0 4px 6px rgba(120, 80, 96, .18));
     transition: transform .18s ease;
   }
 
@@ -2661,7 +2657,7 @@
       <div class="tabs-row">
         <a class="cafe-jump" href="https://m.cafe.naver.com/ca-fe/hikone?tc=section_home_my_cafe"
            target="_blank" rel="noopener noreferrer" title="히코네가족 네이버 클럽카페 바로가기 (새 창)">
-          <img class="cafe-jump-sticker" src="assets/cafe-icon.png" alt="" width="52" height="52" decoding="async">
+          <img class="cafe-jump-sticker" src="assets/cafe-icon.png?v=cup1" alt="" width="52" height="52" decoding="async">
           <span class="cafe-jump-txt">
             <span class="cafe-jump-name">클럽카페 <span class="cafe-jump-arrow" aria-hidden="true">↗</span></span>
             <span class="cafe-jump-sub">네이버 카페로 바로가기</span>
