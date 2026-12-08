@@ -347,12 +347,14 @@
   .dot.err { background: #cf8a97; }
 
   /* ---------- 클럽카페 바로가기 (다이어리 스티커) ---------- */
+  /* 넓은 화면에서는 바로가기(왼쪽)와 탭(오른쪽)을 한 줄에 세로 가운데로 맞춘다.
+     폭이 모자라면 flex-wrap 이 두 줄로 자연스럽게 내려 놓는다. */
   .tabs-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px 14px;
     margin: 26px 0 14px;
   }
 
@@ -363,8 +365,8 @@
     align-items: center;
     gap: 12px;
     flex: 0 0 auto;
-    align-self: flex-end;
-    margin: 0 0 7px 3px;
+    align-self: center;
+    margin: 0 0 0 3px;
     padding: 0;
     font-family: var(--font-hand);
     font-size: 15px;
@@ -477,7 +479,7 @@
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;
-    gap: 7px;
+    gap: 6px;
     margin: 26px -6px 14px 0;
   }
 
@@ -487,7 +489,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 9px 16px;
+    padding: 9px 14px;
     font: inherit;
     font-family: var(--font-hand);
     font-size: 15px;
