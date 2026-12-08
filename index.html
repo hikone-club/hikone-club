@@ -275,6 +275,43 @@
 
   .my-id-input:focus { border-bottom-color: #a4896a; }
 
+  /* 한 번 적은 아이디는 고정 표시 + ✏️ 수정 */
+  .my-id-fixed {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .my-id-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 3px 2px 4px;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--ink-strong);
+    border-bottom: 1px dashed #d9c69c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .my-id-edit {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    font: inherit;
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: #9a7c4e;
+    background: #fffdf6;
+    border: 1px solid #e6d6b8;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .my-id-edit:hover { background: #fbf3e2; }
+
   .my-id-hint {
     display: block;
     margin-top: 5px;
@@ -3194,8 +3231,12 @@
 
         <div class="my-id-box">
           <label class="my-id-label" for="myCharId">내 캐릭터</label>
+          <div class="my-id-fixed is-hidden" id="my-id-fixed">
+            <span class="my-id-value" id="my-id-value"></span>
+            <button class="my-id-edit" id="my-id-edit" type="button" aria-label="내 캐릭터 아이디 수정">✏️ 수정</button>
+          </div>
           <input id="myCharId" class="my-id-input" type="text" placeholder="인게임 아이디 입력" maxlength="20">
-          <span class="my-id-hint">입력해 두면 원터치 신청</span>
+          <span class="my-id-hint" id="my-id-hint">입력해 두면 원터치 신청</span>
         </div>
       </header>
 
@@ -3684,16 +3725,85 @@
       String(d.getSeconds()).padStart(2, "0");
   }
 
-  /* ---------- 내 캐릭터 아이디 (sessionStorage) ---------- */
+  /* ---------- 내 캐릭터 아이디 (localStorage — 이 브라우저에 계속 기억) ---------- */
+  const MY_ID_KEY = "hikone_my_id";
   const myIdInput = document.getElementById("myCharId");
-  myIdInput.value = sessionStorage.getItem("hikone_my_id") || "";
-  myIdInput.addEventListener("input", function () {
-    sessionStorage.setItem("hikone_my_id", myIdInput.value.trim());
-  });
+  const myIdFixed = document.getElementById("my-id-fixed");
+  const myIdValue = document.getElementById("my-id-value");
+  const myIdEdit = document.getElementById("my-id-edit");
+  const myIdHint = document.getElementById("my-id-hint");
+  let myIdUnlocked = false;   // ✏️ 수정을 눌러 입력칸을 연 상태
+
+  /* 저장된 아이디 — 예전 버전이 sessionStorage에 둔 값도 한 번만 옮겨 온다 */
+  function readMyId() {
+    let value = "";
+    try { value = String(localStorage.getItem(MY_ID_KEY) || "").trim(); } catch (e) { value = ""; }
+    if (!value) {
+      try {
+        const old = String(sessionStorage.getItem(MY_ID_KEY) || "").trim();
+        if (old) {
+          value = old;
+          try { localStorage.setItem(MY_ID_KEY, old); } catch (e) { /* ignore */ }
+          try { sessionStorage.removeItem(MY_ID_KEY); } catch (e) { /* ignore */ }
+        }
+      } catch (e) { /* 옮기지 못하면 이번 화면에서만 쓴다 */ }
+    }
+    return value;
+  }
+
+  function saveMyId(value) {
+    const v = String(value || "").trim();
+    try {
+      if (v) localStorage.setItem(MY_ID_KEY, v);
+      else localStorage.removeItem(MY_ID_KEY);
+    } catch (e) { /* 저장이 막힌 기기면 이번 화면에서만 쓴다 */ }
+  }
 
   function getMyId() {
     return (myIdInput.value || "").trim();
   }
+
+  /* 값이 있으면 입력칸 대신 고정된 표시 + ✏️ 수정 */
+  function renderMyId() {
+    const v = getMyId();
+    const locked = Boolean(v) && !myIdUnlocked;
+    myIdFixed.classList.toggle("is-hidden", !locked);
+    myIdInput.classList.toggle("is-hidden", locked);
+    myIdValue.textContent = v;
+    myIdValue.title = v;
+    myIdHint.textContent = locked
+      ? "이 브라우저에 계속 기억돼요"
+      : "입력해 두면 원터치 신청";
+  }
+
+  /* 신청·투표 창에서 처음 적은 아이디도 여기에 고정한다 */
+  function rememberMyId(id) {
+    const v = String(id || "").trim();
+    if (!v) return;
+    myIdInput.value = v;
+    saveMyId(v);
+    myIdUnlocked = false;
+    renderMyId();
+  }
+
+  myIdInput.value = readMyId();
+  myIdInput.addEventListener("input", function () {
+    saveMyId(myIdInput.value);   // 타이핑 중에도 잃지 않게 바로 저장
+  });
+  myIdInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); myIdInput.blur(); }
+  });
+  myIdInput.addEventListener("blur", function () {
+    const v = getMyId();
+    saveMyId(v);
+    if (v) { myIdUnlocked = false; renderMyId(); }
+  });
+  myIdEdit.addEventListener("click", function () {
+    myIdUnlocked = true;
+    renderMyId();
+    try { myIdInput.focus(); myIdInput.select(); } catch (e) { /* ignore */ }
+  });
+  renderMyId();
 
   /* ---------- 비밀번호 확인 창 ---------- */
   const pwModal = document.getElementById("pw-modal");
@@ -4990,10 +5100,7 @@
           idInput.focus();
           return;
         }
-        if (!getMyId()) {
-          myIdInput.value = charId;
-          sessionStorage.setItem("hikone_my_id", charId);
-        }
+        if (!getMyId()) rememberMyId(charId);
         joinParty(party, charId);
       });
 
@@ -5112,10 +5219,7 @@
           try { input.focus(); } catch (err) { /* ignore */ }
           return;
         }
-        if (!getMyId()) {
-          myIdInput.value = charId;
-          sessionStorage.setItem("hikone_my_id", charId);
-        }
+        if (!getMyId()) rememberMyId(charId);
         joinWaitlist(party, charId);
       });
 
@@ -5818,7 +5922,7 @@
 
     const list = el("ul", "newbie-list");
     list.appendChild(newbieRow("내 캐릭터", [
-      "맨 위 ", { em: "내 캐릭터" }, " 칸에 아이디를 적어 두면 신청 칸이 자동으로 채워져요."
+      "맨 위 ", { em: "내 캐릭터" }, " 칸에 아이디를 한 번 적으면 이 브라우저에 계속 기억하고, 신청 칸이 자동으로 채워져요. 바꿀 때만 ", { em: "✏️ 수정" }, "을 누르면 돼요."
     ]));
     list.appendChild(newbieRow("파티 참여", [
       "마음에 드는 파티에서 ", { em: "참여 신청" }, "을 누르면 그 자리에서 명단에 올라가요. 빠질 때는 내 이름 옆 ", { em: "×" }, "를 누르세요."
@@ -6286,10 +6390,7 @@
           idInput.focus();
           return;
         }
-        if (!getMyId()) {
-          myIdInput.value = charId;
-          sessionStorage.setItem("hikone_my_id", charId);
-        }
+        if (!getMyId()) rememberMyId(charId);
         joinRaffle(record, charId);
       });
 
@@ -6797,10 +6898,7 @@
       return;
     }
 
-    if (!getMyId()) {
-      myIdInput.value = voter;
-      sessionStorage.setItem("hikone_my_id", voter);
-    }
+    if (!getMyId()) rememberMyId(voter);
 
     if (poll.multiple) {
       // 복수 선택: 다른 선택지는 그대로 두고, 누른 선택지만 켜고 끈다
