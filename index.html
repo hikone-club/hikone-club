@@ -923,7 +923,7 @@
   }
 
   /* 오늘 칸이라도 그 날이 전부 지난 파티면 회색으로 */
-  .day-cell.today .day-count.ended {
+  .day-cell.today .day-count.ended:not(.none) {
     background: #f4efe6;
     border-color: #ddd3c4;
     color: #857b6d;
