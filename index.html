@@ -1194,6 +1194,11 @@
     margin-top: 12px;
   }
 
+  .join-row .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   .input-inline {
     flex: 1 1 auto;
     min-width: 0;
@@ -2156,6 +2161,83 @@
     font-size: 11.5px;
     color: #ad9f8b;
     border-top: 1px dashed var(--rule-soft);
+  }
+
+  /* 추첨 카드: 응모 기간 안내 · 규칙 메모 */
+  .raffle-period {
+    margin: -2px 0 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -.01em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    color: #8a6b2b;
+  }
+
+  .raffle-period.is-open { color: #4e7a5d; }
+  .raffle-period.is-closed { color: #7d7568; }
+
+  .raffle-rules {
+    margin: 0 0 12px;
+    padding: 8px 11px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #7b6f61;
+    background: #fdf8ec;
+    border: 1px dashed #eadcc2;
+    border-radius: 8px;
+    white-space: pre-line;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .badge-wait {
+    color: #8a6b2b;
+    background: var(--butter-soft);
+    border-color: #eeddb6;
+  }
+
+  .join-locked {
+    margin-top: 12px;
+    padding: 9px 10px;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: center;
+    word-break: keep-all;
+    color: #6f6295;
+    background: var(--lilac-soft);
+    border: 1px dashed #ded7f0;
+    border-radius: 8px;
+  }
+
+  .join-locked.closed {
+    color: #8d8272;
+    background: #f6f2eb;
+    border-color: #e3dacd;
+  }
+
+  .card-head-tools {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+  }
+
+  .card-head .btn-secondary {
+    padding: 4px 8px;
+    font-size: 12.5px;
+    font-weight: 400;
+    border-color: transparent;
+    background: transparent;
+    color: #a5988a;
+  }
+
+  .card-head .btn-secondary:hover {
+    color: #7a6c58;
+    background: #f7f1e5;
+    border-color: #ece0cb;
   }
 
   .draw-hint { font-size: 11.5px; color: #ad9f8b; }
@@ -4367,6 +4449,41 @@
     return Boolean(record.drawn) || (record.winners || []).length > 0;
   }
 
+  /* 응모 기간(시작·마감일시) 계산 — 비어 있으면 그 경계는 없는 것으로 본다 */
+  function parseWhen(value) {
+    if (!value) return null;
+    const t = new Date(value).getTime();
+    return isNaN(t) ? null : t;
+  }
+
+  function rafflePhase(record) {
+    if (isDrawn(record)) return "drawn";
+    const now = Date.now();
+    const startsAt = parseWhen(record.startsAt);
+    const endsAt = parseWhen(record.endsAt);
+    if (startsAt !== null && now < startsAt) return "upcoming";
+    if (endsAt !== null && now >= endsAt) return "closed";
+    return "open";
+  }
+
+  /* datetime-local 입력칸 값(YYYY-MM-DDTHH:mm) <-> ISO 문자열 */
+  function formatLocalInput(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" +
+      String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0") + "T" +
+      String(d.getHours()).padStart(2, "0") + ":" +
+      String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function isoFromLocalInput(value) {
+    if (!value) return "";
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? "" : d.toISOString();
+  }
+
   function buildRafflePanel() {
     const panel = el("div", "event-panel");
 
@@ -4381,7 +4498,7 @@
     if (isAdmin()) {
       const addBtn = el("button", "btn btn-primary", "+ 새 추첨 이벤트 열기");
       addBtn.type = "button";
-      addBtn.addEventListener("click", openRaffleModal);
+      addBtn.addEventListener("click", function () { openRaffleModal(); });
       head.appendChild(addBtn);
     }
     panel.appendChild(head);
@@ -4404,6 +4521,7 @@
     const entries = raffleEntries(record);
     const winners = record.winners || [];
     const drawn = isDrawn(record);
+    const phase = rafflePhase(record);
     const pickCount = Math.max(1, Math.min(10, Number(record.pickCount) || 1));
     const myId = getMyId();
 
@@ -4411,13 +4529,21 @@
 
     const head = el("div", "card-head");
     const badges = el("div", "badges");
-    badges.appendChild(el("span", "badge " + (drawn ? "badge-closed" : "badge-open"),
-      drawn ? "추첨 완료" : "응모중"));
+    const phaseBadge = phase === "drawn" ? { cls: "badge-closed", text: "🎉 추첨 완료" }
+      : phase === "upcoming" ? { cls: "badge-wait", text: "⏳ 시작 전" }
+      : phase === "closed" ? { cls: "badge-closed", text: "🔒 응모 마감" }
+      : { cls: "badge-open", text: "🟢 응모 중" };
+    badges.appendChild(el("span", "badge " + phaseBadge.cls, phaseBadge.text));
     badges.appendChild(el("span", "badge badge-content", pickCount + "명 뽑기"));
     head.appendChild(badges);
 
     const isConfirming = confirmDeleteId === record.id;
     if (isAdmin()) {
+      const tools = el("div", "card-head-tools");
+      const editBtn = el("button", "btn btn-secondary btn-sm", "수정");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", function () { openRaffleModal(record); });
+      tools.appendChild(editBtn);
       const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
       delBtn.type = "button";
       delBtn.addEventListener("click", async function () {
@@ -4437,11 +4563,28 @@
         }
         render();
       });
-      head.appendChild(delBtn);
+      tools.appendChild(delBtn);
+      head.appendChild(tools);
     }
     card.appendChild(head);
 
     card.appendChild(el("h3", "card-title", record.title || "이벤트"));
+
+    // 응모 기간 안내 (12/09 18:00 시작 · ~12/13 21:00 마감)
+    if (phase === "upcoming" && record.startsAt) {
+      card.appendChild(el("div", "raffle-period",
+        "⏳ " + formatDate(record.startsAt) + " 시작"));
+    } else if (phase === "open" && record.endsAt) {
+      card.appendChild(el("div", "raffle-period is-open",
+        "🕒 ~" + formatDate(record.endsAt) + " 마감"));
+    } else if (phase === "closed" && record.endsAt) {
+      card.appendChild(el("div", "raffle-period is-closed",
+        "🔒 " + formatDate(record.endsAt) + " 마감"));
+    }
+
+    // 안내 / 규칙 메모 (textContent로만 넣어 XSS 걱정 없음)
+    const rulesText = String(record.rules || "").trim();
+    if (rulesText) card.appendChild(el("div", "raffle-rules", rulesText));
 
     const meta = el("div", "card-meta");
     meta.appendChild(el("span", null, "응모 " + entries.length + "명"));
@@ -4496,7 +4639,7 @@
         slot.appendChild(el("span", "slot-num", String(i + 1)));
         slot.appendChild(el("span", "slot-name", entry.id));
         const canWithdraw = isAdmin() || (Boolean(myId) && entry.id === myId);
-        if (!drawn && canWithdraw) {
+        if (!drawn && (phase === "open" || isAdmin()) && canWithdraw) {
           const rm = el("button", "member-remove", "×");
           rm.type = "button";
           rm.title = entry.id + " 응모 빼기";
@@ -4509,8 +4652,8 @@
       card.appendChild(list);
     }
 
-    // 응모 폼 — 추첨이 끝나면 닫힌다
-    if (!drawn) {
+    // 응모 폼 — 시작 전·마감·추첨 완료에는 닫힌다
+    if (phase === "open") {
       const joinRow = el("form", "join-row");
       const idInput = el("input", "input-inline");
       idInput.type = "text";
@@ -4539,6 +4682,14 @@
       joinRow.appendChild(idInput);
       joinRow.appendChild(joinBtn);
       card.appendChild(joinRow);
+    } else if (phase === "upcoming") {
+      card.appendChild(el("div", "join-locked",
+        "⏳ 응모 기간 전이에요" +
+        (record.startsAt ? " · " + formatDate(record.startsAt) + "부터 응모할 수 있어요" : "")));
+    } else if (phase === "closed") {
+      card.appendChild(el("div", "join-locked closed",
+        "🔒 응모가 마감됐어요" +
+        (record.endsAt ? " · " + formatDate(record.endsAt) + " 마감" : "")));
     }
 
     if (drawn) {
@@ -4556,7 +4707,10 @@
       card.appendChild(actions);
     } else {
       const actions = el("div", "card-actions");
-      actions.appendChild(el("span", "draw-hint", "운영진이 추첨하면 당첨자가 여기에 보여요"));
+      actions.appendChild(el("span", "draw-hint",
+        phase === "upcoming" ? "응모가 시작되면 여기서 아이디를 적어 참여할 수 있어요"
+          : phase === "closed" ? "응모가 마감됐어요 · 운영진 추첨을 기다려 주세요"
+          : "운영진이 추첨하면 당첨자가 여기에 보여요"));
       card.appendChild(actions);
     }
 
@@ -4567,6 +4721,12 @@
     const entries = raffleEntries(record);
     if (isDrawn(record)) {
       showToast("이미 추첨이 끝난 이벤트예요.");
+      render();
+      return;
+    }
+    const phase = rafflePhase(record);
+    if (phase !== "open") {
+      showToast(phase === "upcoming" ? "아직 응모 기간 전이에요!" : "응모 기간이 끝났어요.");
       render();
       return;
     }
@@ -4698,16 +4858,17 @@
     render();
   }
 
-  function openRaffleModal() {
+  function openRaffleModal(record) {
     if (!isAdmin()) {
       showToast("추첨 이벤트는 운영진만 열 수 있어요.");
       render();
       return;
     }
-    modalTitle.textContent = "새 추첨 이벤트 열기";
+    const editing = Boolean(record);
+    modalTitle.textContent = editing ? "추첨 이벤트 수정" : "새 추첨 이벤트 열기";
     modalForm.innerHTML = "";
 
-    const fTitle = createInputField("이벤트명 · 상품", "title", "text", "",
+    const fTitle = createInputField("이벤트명 · 상품", "title", "text", editing ? record.title : "",
       "예: 크리스마스 나눔 이벤트 (고체연 100개)");
     fTitle.input.maxLength = 40;
 
@@ -4719,9 +4880,30 @@
       opt.value = String(i);
       pickSelect.appendChild(opt);
     }
+    pickSelect.value = String(Math.max(1, Math.min(10, Number(editing ? record.pickCount : 1) || 1)));
     fPick.appendChild(pickSelect);
 
-    const fPw = createInputField("운영진 비밀번호", "password", "password", "",
+    /* 시작·마감일시 (선택) — 비우면 그 경계 없이 응모를 받는다 */
+    const fStart = createInputField("응모 시작일시 (선택)", "startsAt", "datetime-local",
+      editing ? formatLocalInput(record.startsAt) : "", "");
+    fStart.wrap.appendChild(el("div", "pw-hint", "비우면 바로 응모를 받아요."));
+
+    const fEnd = createInputField("응모 마감일시 (선택)", "endsAt", "datetime-local",
+      editing ? formatLocalInput(record.endsAt) : "", "");
+    fEnd.wrap.appendChild(el("div", "pw-hint", "비우면 마감 없이 응모를 받아요."));
+
+    /* 안내 / 규칙 — 카드에 작은 메모로 보인다 */
+    const fRules = el("div", "field");
+    fRules.appendChild(el("label", null, "안내 / 규칙 (선택)"));
+    const rulesInput = document.createElement("textarea");
+    rulesInput.name = "rules";
+    rulesInput.rows = 3;
+    rulesInput.maxLength = 200;
+    rulesInput.placeholder = "중복 참여 X · 부캐 X · 본캐 아이디만 적어 주세요";
+    rulesInput.value = editing ? String(record.rules || "") : "";
+    fRules.appendChild(rulesInput);
+
+    const fPw = createInputField("운영진 비밀번호", "password", "password", editing ? record.password : "",
       "추첨·삭제할 때 확인해요 (꼭 기억해 주세요)");
     fPw.input.setAttribute("autocomplete", "new-password");
     fPw.input.maxLength = 20;
@@ -4730,11 +4912,11 @@
       "이 비밀번호를 아는 운영진만 추첨을 돌리고 이벤트를 지울 수 있어요. 실제 비밀번호 대신 '1234' 같은 임시 숫자를 권해요.");
 
     const foot = el("div", "modal-foot");
-    const submit = el("button", "btn btn-primary", "이벤트 열기");
+    const submit = el("button", "btn btn-primary", editing ? "저장" : "이벤트 열기");
     submit.type = "submit";
     foot.appendChild(submit);
 
-    modalForm.append(fTitle.wrap, fPick, fPw.wrap, pwHelp, foot);
+    modalForm.append(fTitle.wrap, fPick, fStart.wrap, fEnd.wrap, fRules, fPw.wrap, pwHelp, foot);
     modalForm.onsubmit = async function (e) {
       e.preventDefault();
       const title = fTitle.input.value.trim();
@@ -4749,23 +4931,35 @@
         fPw.input.focus();
         return;
       }
-      const record = {
+      const startsAt = isoFromLocalInput(fStart.input.value);
+      const endsAt = isoFromLocalInput(fEnd.input.value);
+      if (startsAt && endsAt && new Date(endsAt).getTime() <= new Date(startsAt).getTime()) {
+        showToast("마감일시는 시작일시보다 뒤로 정해 주세요.");
+        fEnd.input.focus();
+        return;
+      }
+      const target = editing ? record : {
         id: newId("r"),
-        title: title,
-        pickCount: parseInt(pickSelect.value, 10) || 1,
-        password: password,
         entries: [],
         winners: [],
         drawn: false,
         creator: getMyId() || "클럽원",
         createdAt: new Date().toISOString()
       };
+      target.title = title;
+      target.pickCount = parseInt(pickSelect.value, 10) || 1;
+      target.password = password;
+      target.startsAt = startsAt;
+      target.endsAt = endsAt;
+      target.rules = rulesInput.value.trim();
       try {
-        await putItem("raffle", record);
+        await putItem("raffle", target);
         modal.classList.remove("open");
-        showToast("추첨 이벤트를 열었어요! 클럽원 응모를 받아 보세요.");
+        showToast(editing
+          ? "추첨 이벤트 정보를 저장했어요. 응모 명단은 그대로예요."
+          : "추첨 이벤트를 열었어요! 클럽원 응모를 받아 보세요.");
       } catch (err) {
-        showToast("이벤트를 열지 못했어요: " + err.message);
+        showToast((editing ? "저장하지 못했어요: " : "이벤트를 열지 못했어요: ") + err.message);
       }
       render();
     };
