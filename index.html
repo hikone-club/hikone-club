@@ -740,23 +740,53 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .day-dots {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2.5px;
-    height: 6px;
+  /* 그 날 파티 수 — 작은 알약 배지 */
+  .day-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 14px;
     margin-top: 1px;
+    padding: 0 4px;
+    font-family: var(--font-body);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: #4e7a5d;
+    background: #eaf3ea;
+    border: 1px solid #cfe2d4;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
   }
 
-  .day-dots i {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: #8aab93;
+  .day-count.urgent {
+    color: #9a6a25;
+    background: #fcf2dd;
+    border-color: #eddbb4;
   }
 
-  .day-dots i.hollow { background: transparent; border: 1px solid #d8cbb5; }
+  .day-count.full {
+    color: #a4586b;
+    background: #fbe7ec;
+    border-color: #f2d3db;
+  }
+
+  .day-count.none {
+    min-width: 14px;
+    padding: 0;
+    font-size: 10px;
+    color: #c7bca9;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .day-cell.today .day-count:not(.none) {
+    background: #fdf0f2;
+    border-color: #ecc7d0;
+    color: #a4586b;
+  }
+
 
   .day-cell.today {
     background: #fdf0f2;
@@ -777,8 +807,6 @@
     background: #cf8a97;
     border-radius: 50%;
   }
-
-  .day-cell.today .day-dots i { background: #d79aa8; }
 
   .day-cell.active {
     background: #f4f8f2;
@@ -3367,11 +3395,19 @@
     contentParties.forEach(function (p) {
       const key = String(p.date || "");
       if (!dateOfYmd(key)) return;
-      perDay[key] = (perDay[key] || 0) + 1;
+      const slot = perDay[key] || { total: 0, open: 0, urgent: 0, full: 0 };
+      slot.total += 1;
+      const info = partyInfo(p);
+      if (info.isClosed) slot.closed = (slot.closed || 0) + 1;
+      else if (info.isFull) slot.full += 1;
+      else if (info.seatsLeft === 1) slot.urgent += 1;
+      else slot.open += 1;
+      perDay[key] = slot;
     });
 
     currentWeekDays(weekOffset).forEach(function (day) {
-      const count = perDay[day.ymd] || 0;
+      const stat = perDay[day.ymd] || { total: 0, open: 0, urgent: 0, full: 0 };
+      const count = stat.total;
       const active = partyDay === day.ymd;
       const cell = el("button", "day-cell" +
         (day.dow === 0 ? " sun" : day.dow === 6 ? " sat" : "") +
@@ -3389,14 +3425,16 @@
       cell.appendChild(el("span", "day-name", WEEKDAY_KO[day.dow]));
       cell.appendChild(el("span", "day-date", String(day.date.getDate())));
 
-      const dots = el("span", "day-dots");
-      dots.setAttribute("aria-hidden", "true");
-      if (count === 0) {
-        dots.appendChild(el("i", "hollow"));
-      } else {
-        for (let k = 0; k < Math.min(count, 4); k++) dots.appendChild(el("i"));
+      /* 그 날 파티 수를 작은 알약 배지로 — 0개는 흐린 대시 */
+      let tone = "";
+      if (count > 0) {
+        if (stat.open > 0) tone = "";
+        else if (stat.urgent > 0) tone = " urgent";
+        else tone = " full";
       }
-      cell.appendChild(dots);
+      const badge = el("span", "day-count" + (count === 0 ? " none" : tone), count === 0 ? "–" : count + "팟");
+      badge.setAttribute("aria-hidden", "true");
+      cell.appendChild(badge);
 
       cell.addEventListener("click", function () {
         partyDay = active ? "" : day.ymd;
