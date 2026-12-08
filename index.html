@@ -3466,7 +3466,7 @@
 
     const addBtn = el("button", "btn btn-primary", "+ 파티 만들기");
     addBtn.type = "button";
-    addBtn.addEventListener("click", openPartyModal);
+    addBtn.addEventListener("click", function () { openPartyModal(); });
     bar.appendChild(addBtn);
     root.appendChild(bar);
 
@@ -3660,6 +3660,16 @@
 
     const actions = el("div", "card-actions");
 
+    const editBtn = el("button", "btn btn-secondary btn-sm", "수정");
+    editBtn.type = "button";
+    editBtn.title = "날짜·시간·정원·메모를 바꿔요";
+    editBtn.addEventListener("click", async function () {
+      const ok = await checkPartyPassword(party, "파티 수정");
+      if (!ok) { render(); return; }
+      openPartyModal(party);
+    });
+    actions.appendChild(editBtn);
+
     const toggleBtn = el("button", "btn btn-secondary btn-sm", party.closed ? "다시 열기" : "마감하기");
     toggleBtn.type = "button";
     toggleBtn.addEventListener("click", async function () {
@@ -3834,28 +3844,38 @@
     render();
   }
 
+  /* 빈자리가 생기면 대기 1번부터 차례대로 명단에 올린다 */
+  function promoteWaitlist(party) {
+    const promoted = [];
+    if (party.closed) return promoted;
+
+    const members = Array.isArray(party.members) ? party.members : [];
+    const waitlist = Array.isArray(party.waitlist) ? party.waitlist.slice() : [];
+    const max = Math.max(2, Number(party.maxMembers) || 2);
+
+    while (members.length < max && waitlist.length) {
+      const next = waitlist.shift();
+      if (!next || !next.id) continue;
+      if (members.some(function (m) { return m.id === next.id; })) continue;
+      members.push({
+        id: next.id,
+        joinedAt: new Date().toISOString(),
+        promotedAt: new Date().toISOString()
+      });
+      promoted.push(next.id);
+    }
+
+    party.members = members;
+    party.waitlist = waitlist;
+    return promoted;
+  }
+
   /* 명단에서 빠지면 빈 자리에 대기 1번부터 자동으로 올린다 */
   async function removeMember(party, charId) {
     party.members = (party.members || []).filter(function (m) { return m.id !== charId; });
     forgetMySlot(party.id, charId);
 
-    const promoted = [];
-    if (!party.closed) {
-      const max = Math.max(2, Number(party.maxMembers) || 2);
-      const waitlist = (party.waitlist || []).slice();
-      while (party.members.length < max && waitlist.length) {
-        const next = waitlist.shift();
-        if (!next || !next.id) continue;
-        if (party.members.some(function (m) { return m.id === next.id; })) continue;
-        party.members.push({
-          id: next.id,
-          joinedAt: new Date().toISOString(),
-          promotedAt: new Date().toISOString()
-        });
-        promoted.push(next.id);
-      }
-      party.waitlist = waitlist;
-    }
+    const promoted = promoteWaitlist(party);
 
     try {
       await putItem("party", party);
@@ -5027,46 +5047,112 @@
     if (e.target === modal) modal.classList.remove("open");
   });
 
-  function openPartyModal() {
-    modalTitle.textContent = "새 파티 만들기";
+  function openPartyModal(party) {
+    const editing = Boolean(party && party.id);
+    modalTitle.textContent = editing ? "파티 수정" : "새 파티 만들기";
     modalForm.innerHTML = "";
 
+    const members = editing ? (Array.isArray(party.members) ? party.members : []) : [];
+    const minMax = Math.max(2, editing ? members.length : 0);
+
     const fType = createSelectField("컨텐츠 종류", "contentType", CONTENT_PRESETS.map(function (c) { return c.key; }));
-    const fMax = createInputField("최대 인원", "maxMembers", "number", "8");
-    fMax.input.min = "2";
+    if (editing && party.contentType && CONTENT_PRESETS.some(function (c) { return c.key === party.contentType; })) {
+      fType.select.value = party.contentType;
+    }
+
+    const fMax = createInputField("최대 인원", "maxMembers", "number",
+      editing ? String(party.maxMembers) : "8");
+    fMax.input.min = String(minMax);
     fMax.input.max = "16";
 
     fType.select.addEventListener("change", function () {
       const found = CONTENT_PRESETS.find(function (c) { return c.key === fType.select.value; });
-      if (found) fMax.input.value = String(found.defaultMax);
+      if (found && !editing) fMax.input.value = String(found.defaultMax);
     });
 
-    const fTitle = createInputField("파티 제목", "title", "text", "", "예: 아페티리아 일반 편하게 돌아요");
-    const fDate = createInputField("날짜 (선택)", "date", "date", "");
-    const fTime = createInputField("시간 (선택)", "time", "time", "");
-    const fTimeLabel = createInputField("일정 메모 (선택)", "timeLabel", "text", "", "예: 인원 차면 출발 / 화요일 고정");
+    const fTitle = createInputField("파티 제목", "title", "text", editing ? party.title : "",
+      "예: 아페티리아 일반 편하게 돌아요");
+    const fDate = createInputField("날짜 (선택)", "date", "date", editing ? (party.date || "") : "");
+    const fTime = createInputField("시간 (선택)", "time", "time", editing ? cleanTime(party.time) : "");
+    const fTimeLabel = createInputField("일정 메모 (선택)", "timeLabel", "text", editing ? (party.timeLabel || "") : "",
+      "예: 인원 차면 출발 / 화요일 고정");
     const dateHint = el("div", "pw-hint",
       "날짜를 적으면 이번 주 달력에 표시되고, 초대 문구에도 일정이 담겨요. 비워 두면 '일정 미정'으로 올라가요.");
-    const fCreator = createInputField("파티장 아이디", "creator", "text", getMyId(), "본인 캐릭터 아이디");
-    const fNote = createTextareaField("메모 (스펙·준비물 등)", "note", "예: 상실의 섬 선행 퀘 완료자, 초행 환영!");
-    const fPw = createInputField("파티장 비밀번호 (선택)", "password", "password", "",
-      "예: 1234 · 비워 두면 이 기기에서 연 사람만 마감/삭제 가능");
+    const fCreator = createInputField("파티장 아이디", "creator", "text",
+      editing ? (party.creator || "") : getMyId(), "본인 캐릭터 아이디");
+
+    const fPw = createInputField(
+      editing ? "파티장 비밀번호 (바꿀 때만 입력)" : "파티장 비밀번호 (선택)",
+      "password", "password", "",
+      editing
+        ? (party.password ? "비워 두면 지금 비밀번호를 그대로 씁니다" : "지금은 비밀번호가 없어요 · 넣으면 새로 걸려요")
+        : "예: 1234 · 비워 두면 이 기기에서 연 사람만 마감/삭제 가능");
     fPw.input.setAttribute("autocomplete", "new-password");
     fPw.input.maxLength = 20;
 
+    const fNote = createTextareaField("메모 (스펙·준비물 등)", "note",
+      "예: 상실의 섬 선행 퀘 완료자, 초행 환영!");
+    if (editing && party.note) fNote.textarea.value = party.note;
+
+    if (editing) {
+      fTitle.input.value = party.title || "";
+    }
+
     const foot = el("div", "modal-foot");
-    const submit = el("button", "btn btn-primary", "파티 열기");
+    const submit = el("button", "btn btn-primary", editing ? "수정 저장" : "파티 열기");
     submit.type = "submit";
     foot.appendChild(submit);
 
+    if (editing) {
+      modalForm.appendChild(el("div", "pw-hint",
+        "명단 " + members.length + "명과 대기자 " + (Array.isArray(party.waitlist) ? party.waitlist.length : 0) +
+        "명은 그대로 두고 설정만 바꿔요."));
+    }
+
     modalForm.append(fType.wrap, fMax.wrap, fTitle.wrap, fDate.wrap, fTime.wrap,
       fTimeLabel.wrap, dateHint, fCreator.wrap, fPw.wrap, fNote.wrap, foot);
+
     modalForm.onsubmit = async function (e) {
       e.preventDefault();
       const title = fTitle.input.value.trim() || (fType.select.value + " 파티");
       const creator = fCreator.input.value.trim() || "클럽원";
       const maxMembers = Math.max(2, Math.min(16, parseInt(fMax.input.value, 10) || 8));
-      const party = {
+      const pw = fPw.input.value.trim();
+
+      if (editing && maxMembers < members.length) {
+        showToast("지금 명단이 " + members.length + "명이라 그보다 적게는 줄일 수 없어요.");
+        fMax.input.focus();
+        return;
+      }
+
+      if (editing) {
+        party.contentType = fType.select.value;
+        party.title = title;
+        party.date = String(fDate.input.value || "").trim();
+        party.time = cleanTime(fTime.input.value);
+        party.timeLabel = fTimeLabel.input.value.trim();
+        party.note = fNote.textarea.value.trim();
+        party.maxMembers = maxMembers;
+        party.creator = creator;
+        if (pw) party.password = pw;
+        if (!Array.isArray(party.members)) party.members = members;
+
+        const promoted = promoteWaitlist(party);
+
+        try {
+          await putItem("party", party);
+          modal.classList.remove("open");
+          showToast(promoted.length
+            ? "파티 설정을 저장했어요. 늘어난 자리에 대기 " + promoted.length + "명(" + promoted[0] + "님부터)이 자동으로 올라갔어요."
+            : "파티 설정을 저장했어요.");
+        } catch (err) {
+          showToast("수정 내용을 저장하지 못했어요: " + err.message);
+        }
+        render();
+        return;
+      }
+
+      const newParty = {
         id: newId("p"),
         contentType: fType.select.value,
         title: title,
@@ -5077,17 +5163,17 @@
         maxMembers: maxMembers,
         closed: false,
         creator: creator,
-        password: fPw.input.value.trim(),
+        password: pw,
         members: creator !== "클럽원" ? [{ id: creator, joinedAt: new Date().toISOString() }] : [],
         waitlist: [],
         createdAt: new Date().toISOString()
       };
       try {
-        await putItem("party", party);
-        rememberMyItem(party.id);
-        if (party.members.length) rememberMySlot(party.id, party.members[0].id);
+        await putItem("party", newParty);
+        rememberMyItem(newParty.id);
+        if (newParty.members.length) rememberMySlot(newParty.id, newParty.members[0].id);
         modal.classList.remove("open");
-        showToast(party.date ? "새 파티를 열었어요! " + partyWhen(party) : "새 파티를 열었어요!");
+        showToast(newParty.date ? "새 파티를 열었어요! " + partyWhen(newParty) : "새 파티를 열었어요!");
       } catch (err) {
         showToast("파티를 만들지 못했어요: " + err.message);
       }
