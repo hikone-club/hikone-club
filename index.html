@@ -412,6 +412,7 @@
   .nav-tab.active::before { opacity: 1; }
 
   .tab-ico {
+    flex: 0 0 auto;
     font-size: 15px;
     line-height: 1;
     font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
@@ -633,6 +634,66 @@
 
   /* --- 요일 미니 달력 --- */
   .week-wrap { margin-top: 12px; }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+  }
+
+  .week-nav .range {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--font-hand);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: .01em;
+    color: #948876;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .week-nav-btn {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    color: #8d8171;
+    background: #fbf6ea;
+    border: 1px solid #e6d9c2;
+    border-radius: 8px;
+    cursor: pointer;
+    appearance: none;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .week-nav-btn:hover { background: #fdfaf2; color: #6d6357; }
+
+  .week-today-btn {
+    flex: 0 0 auto;
+    padding: 4px 9px;
+    font: inherit;
+    font-family: var(--font-hand);
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #5c7a66;
+    background: #eef4ee;
+    border: 1px solid #cfe0d2;
+    border-radius: 999px;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .week-today-btn:hover { background: #e5efe5; }
 
   .week-bar {
     display: grid;
@@ -2479,6 +2540,7 @@
   let partyFilter = sessionStorage.getItem("hikone_party_filter") || "전체";
   let partyStatus = sessionStorage.getItem("hikone_party_status") || "all";
   let partyDay = sessionStorage.getItem("hikone_party_day") || "";
+  let weekOffset = parseInt(sessionStorage.getItem("hikone_week_offset"), 10) || 0;
   let guideFilter = sessionStorage.getItem("hikone_guide_filter") || "전체";
   let freeFilter = sessionStorage.getItem("hikone_free_filter") || "전체";
   let confirmDeleteId = null;
@@ -2942,10 +3004,10 @@
     return { cls: "badge-open", icon: "🟢", text: "모집중 · " + info.seatsLeft + "자리 남음" };
   }
 
-  /* 이번 주 일요일~토요일 */
-  function currentWeekDays() {
+  /* 이번 주 일요일~토요일 (offset 주만큼 이동) */
+  function currentWeekDays(offset) {
     const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + (offset || 0) * 7);
     const todayYmd = ymdOf(now);
     const days = [];
     for (let i = 0; i < 7; i++) {
@@ -2954,6 +3016,31 @@
       days.push({ date: d, ymd: ymd, dow: d.getDay(), isToday: ymd === todayYmd });
     }
     return days;
+  }
+
+  function weekRangeLabel(offset) {
+    const days = currentWeekDays(offset);
+    const a = days[0].date;
+    const b = days[6].date;
+    let tag;
+    if (offset === 0) tag = "이번 주";
+    else if (offset === 1) tag = "다음 주";
+    else if (offset === -1) tag = "지난 주";
+    else if (offset > 1) tag = offset + "주 뒤";
+    else tag = Math.abs(offset) + "주 전";
+    return (a.getMonth() + 1) + "/" + a.getDate() + " ~ " + (b.getMonth() + 1) + "/" + b.getDate() + " · " + tag;
+  }
+
+  function setWeek(offset) {
+    weekOffset = Math.max(-52, Math.min(52, offset || 0));
+    sessionStorage.setItem("hikone_week_offset", String(weekOffset));
+    partyDay = "";
+    sessionStorage.setItem("hikone_party_day", "");
+    render();
+  }
+
+  function shiftWeek(delta) {
+    setWeek(weekOffset + delta);
   }
 
   async function copyToClipboard(text) {
@@ -3245,9 +3332,36 @@
 
     /* ---------- 요일 미니 달력 ---------- */
     const weekWrap = el("div", "week-wrap");
+
+    const weekNav = el("div", "week-nav");
+    const prevBtn = el("button", "week-nav-btn", "‹");
+    prevBtn.type = "button";
+    prevBtn.setAttribute("aria-label", "이전 주 보기");
+    prevBtn.title = "이전 주";
+    prevBtn.addEventListener("click", function () { shiftWeek(-1); });
+    weekNav.appendChild(prevBtn);
+
+    weekNav.appendChild(el("span", "range", weekRangeLabel(weekOffset)));
+
+    const nextBtn = el("button", "week-nav-btn", "›");
+    nextBtn.type = "button";
+    nextBtn.setAttribute("aria-label", "다음 주 보기");
+    nextBtn.title = "다음 주";
+    nextBtn.addEventListener("click", function () { shiftWeek(1); });
+    weekNav.appendChild(nextBtn);
+
+    if (weekOffset !== 0) {
+      const backBtn = el("button", "week-today-btn", "이번 주");
+      backBtn.type = "button";
+      backBtn.title = "이번 주로 돌아가기";
+      backBtn.addEventListener("click", function () { setWeek(0); });
+      weekNav.appendChild(backBtn);
+    }
+    weekWrap.appendChild(weekNav);
+
     const weekBar = el("div", "week-bar");
     weekBar.setAttribute("role", "group");
-    weekBar.setAttribute("aria-label", "이번 주 요일별 파티 수");
+    weekBar.setAttribute("aria-label", "요일별 파티 수 · " + weekRangeLabel(weekOffset));
 
     const perDay = {};
     contentParties.forEach(function (p) {
@@ -3256,7 +3370,7 @@
       perDay[key] = (perDay[key] || 0) + 1;
     });
 
-    currentWeekDays().forEach(function (day) {
+    currentWeekDays(weekOffset).forEach(function (day) {
       const count = perDay[day.ymd] || 0;
       const active = partyDay === day.ymd;
       const cell = el("button", "day-cell" +
