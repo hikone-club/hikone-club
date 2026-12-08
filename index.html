@@ -377,14 +377,14 @@
   /* 잘라 담지 않고 사진 그대로 — 오려 낸 스티커처럼 흰 테두리를 두른다 */
   .cafe-jump-sticker {
     flex: 0 0 auto;
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     object-fit: contain;
     transform: rotate(-6deg);
     filter:
-      drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
-      drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
-      drop-shadow(1.5px 1.5px 0 #fff) drop-shadow(-1.5px -1.5px 0 #fff)
+      drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
+      drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+      drop-shadow(2px 2px 0 #fff) drop-shadow(-2px -2px 0 #fff)
       drop-shadow(0 4px 6px rgba(120, 80, 96, .18));
     transition: transform .18s ease;
   }
@@ -400,7 +400,12 @@
     gap: 2px;
   }
 
-  .cafe-jump-name { white-space: nowrap; }
+  .cafe-jump-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
 
   .cafe-jump-sub {
     font-family: var(--font-body);
@@ -413,9 +418,8 @@
 
   .cafe-jump-arrow {
     flex: 0 0 auto;
-    margin-left: -2px;
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #c7a6ae;
   }
@@ -2657,12 +2661,11 @@
       <div class="tabs-row">
         <a class="cafe-jump" href="https://m.cafe.naver.com/ca-fe/hikone?tc=section_home_my_cafe"
            target="_blank" rel="noopener noreferrer" title="히코네가족 네이버 클럽카페 바로가기 (새 창)">
-          <img class="cafe-jump-sticker" src="assets/cafe-icon.png" alt="" width="50" height="50" decoding="async">
+          <img class="cafe-jump-sticker" src="assets/cafe-icon.png" alt="" width="52" height="52" decoding="async">
           <span class="cafe-jump-txt">
-            <span class="cafe-jump-name">클럽카페</span>
+            <span class="cafe-jump-name">클럽카페 <span class="cafe-jump-arrow" aria-hidden="true">↗</span></span>
             <span class="cafe-jump-sub">네이버 카페로 바로가기</span>
           </span>
-          <span class="cafe-jump-arrow" aria-hidden="true">↗</span>
         </a>
 
         <nav class="nav-tabs" role="tablist" aria-label="게시판">
