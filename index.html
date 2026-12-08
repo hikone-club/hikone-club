@@ -1971,6 +1971,83 @@
     background: #fbf0d8;
   }
 
+  /* 👀 운영진 전용 — 푸터의 작은 방문 현황 메모 (일반 클럽원에게는 숨김) */
+  .visit-note {
+    width: min(250px, 100%);
+    margin: 10px auto 2px;
+    padding: 8px 11px 7px;
+    text-align: left;
+    background: var(--butter-soft);
+    border: 1px dashed #e8d6ae;
+    border-radius: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+
+  .visit-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .visit-title {
+    font-size: 11.5px;
+    letter-spacing: .02em;
+    color: #8a6b2b;
+  }
+
+  .visit-tag {
+    font-size: 10px;
+    color: #b3a184;
+  }
+
+  .visit-sum {
+    margin: 3px 0 0;
+    font-size: 11.5px;
+    color: #7c6f5d;
+  }
+
+  .visit-sum b {
+    font-weight: 700;
+    color: #5c4a24;
+  }
+
+  .visit-days {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 4px 0 0;
+    border-top: 1px dashed #e9dabb;
+  }
+
+  .visit-days li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 1.5px 0;
+    font-size: 11px;
+    color: #85796a;
+    border-bottom: 1px dotted #ece0c8;
+  }
+
+  .visit-days li:last-child {
+    border-bottom: 0;
+  }
+
+  .visit-days li.today {
+    color: #5c4a24;
+    font-weight: 700;
+  }
+
+  .visit-days .n {
+    font-variant-numeric: tabular-nums;
+    color: #a2917a;
+  }
+
+  .visit-days li.today .n {
+    color: #8a6b2b;
+  }
+
   /* =========================================================
      🎁 이벤트 탭 — 모집형 추첨 이벤트 · 간단 투표
      ========================================================= */
@@ -2513,6 +2590,7 @@
       <footer class="foot-note">
         <p>하이아칸 서버 · 히코네가족</p>
         <p class="foot-note-sub">오늘도 즐테하세요☆</p>
+        <div class="visit-note is-hidden" id="visit-note" aria-live="polite"></div>
         <p class="foot-admin">
           <button class="admin-btn" id="admin-btn" type="button" aria-pressed="false">🔑 운영진</button>
         </p>
@@ -2665,7 +2743,9 @@
   ];
 
   /* ---------- 상태 ---------- */
-  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map() };
+  /* stats 는 화면 목록에 절대 쓰지 않는 고정 통계 행(방문자 수)만 담는다.
+     파티·공략·자유·공지·이벤트 렌더는 모두 listOf("party") 처럼 종류를 콕 집어 쓰므로 섞이지 않는다. */
+  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map() };
 
   let activeTab = sessionStorage.getItem("hikone_tab") || "party";
   let partyFilter = sessionStorage.getItem("hikone_party_filter") || "전체";
@@ -2935,6 +3015,123 @@
       else sessionStorage.removeItem(ADMIN_KEY);
     } catch (e) { /* 저장이 막힌 환경이면 이번 화면에서만 동작 */ }
     syncAdminUI();
+    syncVisitNote();
+  }
+
+  /* ---------- 👀 일별 방문자 수 (운영진 전용 표시) ----------
+     한국 시간(Asia/Seoul) 기준으로 하루에 기기(브라우저)마다 1번만 센다.
+     club_items 의 고정 통계 행(site-stats-visits, kind "stats")에
+     { daily: {"YYYY-MM-DD": n}, total: n } 를 쌓고, 🔑 운영진 모드일 때만
+     푸터에 조그만 메모로 오늘·누적과 최근 7일을 보여 준다.
+     일반 클럽원에게는 아예 그리지 않는다. */
+  const VISIT_ROW_ID = "site-stats-visits";
+  const VISIT_DAY_KEY = "hikone_visited_date";
+  const VISIT_KEEP_DAYS = 45;
+  let visitTried = false;
+
+  /* 기기 시간대와 상관없이 한국 시간의 오늘 날짜(YYYY-MM-DD) */
+  function kstYmd(dateObj) {
+    const d = dateObj ? new Date(dateObj.getTime()) : new Date();
+    const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    if (isNaN(kst.getTime())) return "";
+    return kst.getUTCFullYear() + "-" + pad2(kst.getUTCMonth() + 1) + "-" + pad2(kst.getUTCDate());
+  }
+
+  function visitStats() {
+    const row = cache.stats.get(VISIT_ROW_ID) || null;
+    let daily = {};
+    if (row && row.daily && typeof row.daily === "object" && !Array.isArray(row.daily)) daily = row.daily;
+    return { row: row, daily: daily, total: Math.max(0, Number(row && row.total) || 0) };
+  }
+
+  function dayCount(daily, ymd) {
+    return Math.max(0, Number(daily && daily[ymd]) || 0);
+  }
+
+  /* 페이지를 열 때 한 번, 오늘 처음인 기기만 카운트한다 */
+  async function recordVisit() {
+    if (visitTried) return;
+    visitTried = true;
+    const today = kstYmd();
+    if (!today) return;
+    try {
+      if (localStorage.getItem(VISIT_DAY_KEY) === today) return;
+    } catch (e) { /* 기록이 막힌 기기면 이번 한 번만 센다 */ }
+    try {
+      const stats = visitStats();
+      const daily = {};
+      Object.keys(stats.daily).forEach(function (k) { daily[k] = dayCount(stats.daily, k); });
+      daily[today] = dayCount(stats.daily, today) + 1;
+      /* 오래된 날짜는 조금씩 지워 행이 마디없이 커지지 않게 한다 (누적 total 은 그대로) */
+      const floor = kstYmd(new Date(Date.now() - VISIT_KEEP_DAYS * 86400000));
+      if (floor) {
+        Object.keys(daily).forEach(function (k) { if (k < floor) delete daily[k]; });
+      }
+      const payload = {
+        id: VISIT_ROW_ID,
+        daily: daily,
+        total: stats.total + 1,
+        createdAt: (stats.row && stats.row.createdAt) || new Date().toISOString()
+      };
+      await putItem("stats", payload);
+      try { localStorage.setItem(VISIT_DAY_KEY, today); } catch (e) { /* ignore */ }
+      syncVisitNote();
+    } catch (e) {
+      /* 통계 저장이 실패해도 화면은 평소대로 둔다 */
+    }
+  }
+
+  /* 운영진 모드일 때만 푸터에 방문 현황 메모를 그린다.
+     이 함수가 실패해도 본문 렌더에는 영향을 주지 않도록 감싸 둔다. */
+  function syncVisitNote() {
+    try { drawVisitNote(); } catch (e) { /* 통계 표시가 실패하면 그냥 숨긴다 */ }
+  }
+
+  function drawVisitNote() {
+    const box = document.getElementById("visit-note");
+    if (!box) return;
+    if (!isAdmin()) {
+      box.innerHTML = "";
+      box.classList.add("is-hidden");
+      return;
+    }
+
+    const stats = visitStats();
+    const today = kstYmd();
+    const base = dateOfYmd(today);
+    const days = [];
+    for (let i = 0; i < 7 && base; i++) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+      days.push({
+        ymd: ymdOf(d),
+        label: (d.getMonth() + 1) + "/" + d.getDate() + " (" + WEEKDAY_KO[d.getDay()] + ")"
+      });
+    }
+
+    box.innerHTML = "";
+
+    const head = el("div", "visit-head");
+    head.appendChild(el("span", "visit-title", "👀 방문 현황"));
+    if (!DB_ON) head.appendChild(el("span", "visit-tag", "이 기기 기준"));
+    box.appendChild(head);
+
+    const sum = el("p", "visit-sum");
+    sum.appendChild(el("span", null, "오늘 "));
+    sum.appendChild(el("b", null, dayCount(stats.daily, today) + "명"));
+    sum.appendChild(el("span", null, " / 누적 "));
+    sum.appendChild(el("b", null, stats.total + "명"));
+    box.appendChild(sum);
+
+    const list = el("ul", "visit-days");
+    days.forEach(function (day, idx) {
+      const li = el("li", idx === 0 ? "today" : null);
+      li.appendChild(el("span", "d", day.label));
+      li.appendChild(el("span", "n", dayCount(stats.daily, day.ymd) + "명"));
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+
+    box.classList.remove("is-hidden");
   }
 
   /* ---------- 내가 넣은 것만 지우기 (이 기기 기록) ----------
@@ -3345,6 +3542,7 @@
         }
       }
       if (DB_ON) setSyncState("ok", "DB 연결됨 · " + clock() + " 동기화");
+      syncVisitNote();
     } catch (e) {
       if (DB_ON) setSyncState("err", "동기화 실패 · " + e.message);
       if (!renderedOnce) {
@@ -3388,6 +3586,8 @@
     else if (activeTab === "guide") renderGuideTab(main);
     else if (activeTab === "free") renderFreeTab(main);
     else renderEventTab(main);
+
+    syncVisitNote();
   }
 
   function renderPartyTab(root) {
@@ -5721,13 +5921,14 @@
       syncBtn.addEventListener("click", function () { refresh(false); });
       refresh(true).then(function () {
         setInterval(function () { refresh(true); }, SYNC_INTERVAL_MS);
+        recordVisit();
       });
     } else {
       seedPreviewOnce();
       migratePreviewSeed();
       modeBanner.classList.remove("is-hidden");
       modeBanner.textContent = "미리보기 모드 (DB 연결 전이라 현재 기기에서만 저장됨)";
-      refresh(true);
+      refresh(true).then(function () { recordVisit(); });
     }
   })();
 })();
