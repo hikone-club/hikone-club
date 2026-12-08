@@ -2773,6 +2773,90 @@
     border-radius: 4px;
   }
 
+  /* ---------- 🔗 도움되는 링크 ---------- */
+  .newbie-step.is-ico { font-size: 11px; }
+
+  .newbie-link-add { flex: 0 0 auto; margin-left: auto; }
+
+  .newbie-lead-sub.is-admin-hint {
+    margin-top: 8px;
+    padding: 11px 13px;
+    background: #fffdf7;
+    border: 1px dashed #e2d3b6;
+    border-radius: 10px;
+  }
+
+  .guide-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guide-link-item {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .guide-link {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 10px 12px;
+    text-decoration: none;
+    background: #fffdf7;
+    border: 1px solid #e8dcc6;
+    border-radius: 10px;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+
+  .guide-link:hover,
+  .guide-link:focus-visible {
+    transform: translateY(-1px);
+    border-color: #d9c8a8;
+    box-shadow: 0 10px 18px -16px rgba(96, 76, 52, .85);
+  }
+
+  .guide-link-title {
+    font-family: var(--font-hand);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: .01em;
+    color: #6d7f5e;
+  }
+
+  .guide-link-url {
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: #b0a28e;
+    overflow-wrap: anywhere;
+  }
+
+  .guide-link-note {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .guide-link-del { flex: 0 0 auto; align-self: flex-start; }
+
+  /* 본문·댓글 속 주소 링크 */
+  a.text-link {
+    color: #8a6b2b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  a.text-link:hover,
+  a.text-link:focus-visible { color: #a9637a; }
+
   /* ---------- 모바일 ---------- */
   @media (max-width: 880px) {
     body { padding: 14px 12px 44px; }
@@ -2907,6 +2991,9 @@
     .newbie-list li:nth-child(2) { border-top: 1px dashed var(--rule-dash); padding-top: 8px; }
 
     .newbie-list li:last-child { grid-column: auto; }
+
+    /* 링크 목록도 좁은 화면에서는 한 줄씩 */
+    .guide-links { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
     .newbie-card.is-hello { padding: 14px 15px 13px; }
 
@@ -3216,7 +3303,7 @@
   /* ---------- 상태 ---------- */
   /* stats 는 화면 목록에 절대 쓰지 않는 고정 통계 행(방문자 수)만 담는다.
      파티·공략·자유·공지·이벤트 렌더는 모두 listOf("party") 처럼 종류를 콕 집어 쓰므로 섞이지 않는다. */
-  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map() };
+  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map(), links: new Map() };
 
   /* 탭 식별자 — data-tab 값과 같다. '안내' 탭은 예전 이름 그대로 newbie 를 쓴다 */
   const TAB_IDS = ["notice", "party", "guide", "free", "event", "newbie"];
@@ -4950,7 +5037,7 @@
     card.appendChild(head);
 
     card.appendChild(el("h3", "notice-title", notice.title || "제목 없는 공지"));
-    if (notice.body) card.appendChild(el("div", "notice-body", notice.body));
+    if (notice.body) card.appendChild(linkified("div", "notice-body", notice.body));
 
     const meta = el("div", "notice-meta");
     meta.appendChild(el("span", null, (notice.author || "운영진") + " · " + formatDate(notice.createdAt)));
@@ -5148,7 +5235,213 @@
     const wrap = el("div", "newbie-wrap");
     wrap.appendChild(buildNewbieHello());
     wrap.appendChild(buildNewbieHowTo());
+    const linksCard = buildGuideLinks();
+    if (linksCard) wrap.appendChild(linksCard);
     root.appendChild(wrap);
+  }
+
+  /* =========================================================
+     🔗 도움되는 링크 — 운영진이 채우는 목록 (kind "links" 한 행)
+     ========================================================= */
+  const GUIDE_LINKS_ID = "guide-links";
+
+  /* http/https 주소만 통과시킨다. 스킴이 없으면 https:// 를 붙인다.
+     javascript: 같은 스킴은 빈 값으로 돌려보내 저장하지 않는다. */
+  function safeHttpUrl(raw) {
+    const s = String(raw === undefined || raw === null ? "" : raw).trim();
+    if (!s) return "";
+    const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s;
+    try {
+      const u = new URL(withScheme);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      return u.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* 저장된 링크 목록 — 읽을 때도 한 번 더 주소를 검사한다 */
+  function guideLinkItems() {
+    const row = cache.links.get(GUIDE_LINKS_ID) || null;
+    const raw = row && Array.isArray(row.items) ? row.items : [];
+    return raw.map(function (item) {
+      const url = safeHttpUrl(item && item.url);
+      const title = String((item && item.title) || "").trim();
+      if (!url || !title) return null;
+      return {
+        id: String((item && item.id) || "") || url,
+        title: title,
+        url: url,
+        note: String((item && item.note) || "").trim()
+      };
+    }).filter(Boolean);
+  }
+
+  function buildGuideLinks() {
+    const items = guideLinkItems();
+    const admin = isAdmin();
+    /* 링크가 하나도 없으면 일반 클럽원에게는 카드를 보여 주지 않는다 */
+    if (!items.length && !admin) return null;
+
+    const card = el("section", "newbie-card is-links");
+    const head = el("div", "newbie-head");
+    const badge = el("span", "newbie-step is-ico", "🔗");
+    badge.setAttribute("aria-hidden", "true");
+    head.appendChild(badge);
+    head.appendChild(el("h2", "newbie-title", "도움되는 링크"));
+
+    if (admin) {
+      const add = el("button", "btn btn-secondary btn-sm newbie-link-add", "+ 링크 추가");
+      add.type = "button";
+      add.title = "클럽원에게 보여 줄 링크를 추가해요";
+      add.addEventListener("click", openGuideLinkModal);
+      head.appendChild(add);
+    }
+    card.appendChild(head);
+
+    if (!items.length) {
+      card.appendChild(el("p", "newbie-lead-sub is-admin-hint",
+        "아직 링크가 없어요. 위의 + 링크 추가로 첫 링크를 넣으면 클럽원에게도 보여요."));
+      return card;
+    }
+
+    const list = el("ul", "guide-links");
+    items.forEach(function (item) {
+      const li = el("li", "guide-link-item");
+
+      const a = document.createElement("a");
+      a.className = "guide-link";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = item.title + " (새 창)";
+      a.appendChild(el("span", "guide-link-title", item.title));
+      a.appendChild(el("span", "guide-link-url", item.url));
+      if (item.note) a.appendChild(el("span", "guide-link-note", item.note));
+      li.appendChild(a);
+
+      if (admin) {
+        const del = el("button", "btn btn-danger btn-sm guide-link-del", "삭제");
+        del.type = "button";
+        del.title = item.title + " 링크를 지워요";
+        del.setAttribute("aria-label", item.title + " 링크 삭제");
+        del.addEventListener("click", function () { removeGuideLink(item.id); });
+        li.appendChild(del);
+      }
+      list.appendChild(li);
+    });
+    card.appendChild(list);
+    return card;
+  }
+
+  function guideLinkField(label, name, placeholder) {
+    const wrap = el("div", "field");
+    const lbl = el("label", null, label);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.name = name;
+    if (placeholder) input.placeholder = placeholder;
+    wrap.append(lbl, input);
+    return { wrap: wrap, input: input };
+  }
+
+  function openGuideLinkModal() {
+    modalTitle.textContent = "🔗 도움되는 링크 추가";
+    modalForm.innerHTML = "";
+
+    const fTitle = guideLinkField("제목", "title", "예: 히코네가족 클럽카페");
+    const fUrl = guideLinkField("주소", "url", "예: https://open.kakao.com/o/goexmXRi");
+    const fNote = guideLinkField("한 줄 설명", "note", "예: 실시간 질문은 여기서 (비밀번호 1111)");
+    fUrl.input.inputMode = "url";
+
+    const hint = el("div", "pw-hint",
+      "http:// 또는 https:// 주소만 넣을 수 있어요. 스킴을 빼고 적으면 https:// 를 붙여 저장해요.");
+
+    const foot = el("div", "modal-foot");
+    const submit = el("button", "btn btn-primary", "추가");
+    submit.type = "submit";
+    foot.appendChild(submit);
+    modalForm.append(fTitle.wrap, fUrl.wrap, fNote.wrap, hint, foot);
+
+    modalForm.onsubmit = async function (e) {
+      e.preventDefault();
+      const title = (fTitle.input.value || "").trim();
+      const url = safeHttpUrl(fUrl.input.value);
+      const note = (fNote.input.value || "").trim();
+      if (!title) { showToast("제목을 적어 주세요."); fTitle.input.focus(); return; }
+      if (!url) { showToast("http:// 또는 https:// 주소를 적어 주세요."); fUrl.input.focus(); return; }
+
+      const row = cache.links.get(GUIDE_LINKS_ID) || {};
+      const items = guideLinkItems().concat([{ id: newId("lnk"), title: title, url: url, note: note }]);
+      try {
+        await putItem("links", { id: GUIDE_LINKS_ID, items: items, createdAt: row.createdAt || new Date().toISOString() });
+        modal.classList.remove("open");
+        showToast("링크를 추가했어요!");
+      } catch (err) {
+        showToast("저장하지 못했어요: " + err.message);
+      }
+      render();
+    };
+    modal.classList.add("open");
+  }
+
+  async function removeGuideLink(id) {
+    const row = cache.links.get(GUIDE_LINKS_ID) || {};
+    const items = guideLinkItems().filter(function (item) { return item.id !== id; });
+    try {
+      await putItem("links", { id: GUIDE_LINKS_ID, items: items, createdAt: row.createdAt || new Date().toISOString() });
+      showToast("링크를 지웠어요.");
+    } catch (err) {
+      showToast("지우지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  /* =========================================================
+     본문에 적힌 http(s) 주소를 누를 수 있는 링크로
+     — 글자 부분은 그대로 텍스트 노드로 넣어 마크업을 섞지 않는다
+     ========================================================= */
+  const TEXT_URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
+
+  function linkifyInto(parent, text) {
+    const src = String(text === undefined || text === null ? "" : text);
+    let last = 0;
+    let m;
+    TEXT_URL_RE.lastIndex = 0;
+    while ((m = TEXT_URL_RE.exec(src)) !== null) {
+      const raw = m[0];
+      if (m.index > last) parent.appendChild(document.createTextNode(src.slice(last, m.index)));
+
+      /* 문장 끝 구두점은 링크에서 떼어 글자로 남긴다 */
+      let url = raw;
+      let tail = "";
+      while (url.length && /[.,!?)\]}>'"”’]/.test(url.slice(-1))) {
+        tail = url.slice(-1) + tail;
+        url = url.slice(0, -1);
+      }
+
+      if (/^https?:\/\/.+/i.test(url)) {
+        const a = document.createElement("a");
+        a.className = "text-link";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = url;
+        parent.appendChild(a);
+      } else {
+        parent.appendChild(document.createTextNode(url));
+      }
+      if (tail) parent.appendChild(document.createTextNode(tail));
+      last = m.index + raw.length;
+    }
+    if (last < src.length) parent.appendChild(document.createTextNode(src.slice(last)));
+    return parent;
+  }
+
+  function linkified(tag, className, text) {
+    const node = el(tag, className);
+    linkifyInto(node, text);
+    return node;
   }
 
   function newbieHead(step, title) {
@@ -5329,7 +5622,7 @@
     if (post.createdAt) meta.appendChild(el("span", null, formatDate(post.createdAt)));
     card.appendChild(meta);
 
-    card.appendChild(el("div", "post-body", post.body));
+    card.appendChild(linkified("div", "post-body", post.body));
 
     if (typeof post.image === "string" && post.image.startsWith("data:image/")) {
       const figure = el("figure", "post-photo");
@@ -5366,7 +5659,7 @@
     comments.forEach(function (c, index) {
       const row = el("div", "comment-item");
       row.appendChild(el("span", "comment-author", c.author));
-      row.appendChild(el("span", null, c.text));
+      row.appendChild(linkified("span", null, c.text));
       const mine = isMyComment(kind, post.id, c.id);
       /* 내 댓글이거나 운영진 모드일 때만 × 를 만든다 */
       if (mine || isAdmin()) {
