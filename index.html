@@ -349,6 +349,7 @@
   /* ---------- 클럽카페 바로가기 (다이어리 스티커) ---------- */
   .tabs-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 14px;
@@ -418,6 +419,51 @@
     font-size: 10.5px;
     font-weight: 600;
     color: #b0838f;
+  }
+
+  /* ---------- 오픈채팅 바로가기 (클럽카페 옆 스티커) ---------- */
+  .jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    gap: 6px 18px;
+    min-width: 0;
+  }
+
+  /* 말풍선 스티커에 맞춘 따뜻한 노랑 갈색 라벨 */
+  .openchat-jump {
+    color: #9a7c34;
+  }
+
+  /* 라벨 아래 비밀번호 — 기존 '네이버 카페로 바로가기'와 같은 자리·크기 */
+  .openchat-pw {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0 0 1px;
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.25;
+    color: #b0906a;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    border-bottom: 1px dashed rgba(176, 144, 106, .55);
+    cursor: pointer;
+  }
+
+  .openchat-pw:hover,
+  .openchat-pw:focus-visible {
+    color: #8a6636;
+    border-bottom-color: #8a6636;
+  }
+
+  .openchat-pw:focus-visible {
+    outline: 2px solid #e8bf62;
+    outline-offset: 2px;
+    border-radius: 3px;
   }
 
   /* ---------- 색인 탭 ---------- */
@@ -2591,6 +2637,12 @@
 
     .cafe-jump-sub { display: none; }
 
+    /* 두 바로가기는 한 줄에 나란히, 아주 좁으면 두 줄로 */
+    .jump-links {
+      align-self: flex-start;
+      gap: 6px 14px;
+    }
+
     .event-panel { padding: 20px 15px 16px; }
 
     .raffle-winner { font-size: 15.5px; }
@@ -2682,14 +2734,25 @@
       </div>
 
       <div class="tabs-row">
-        <a class="cafe-jump" href="https://m.cafe.naver.com/ca-fe/hikone?tc=section_home_my_cafe"
-           target="_blank" rel="noopener noreferrer" title="히코네가족 네이버 클럽카페 바로가기 (새 창)">
-          <img class="cafe-jump-sticker" src="assets/cafe-icon-heart.png?v=heart1" alt="" width="58" height="58" decoding="async">
-          <span class="cafe-jump-txt">
-            <span class="cafe-jump-name">클럽카페 <span class="cafe-jump-arrow" aria-hidden="true">↗</span></span>
-            <span class="cafe-jump-sub">네이버 카페로 바로가기</span>
-          </span>
-        </a>
+        <div class="jump-links">
+          <a class="cafe-jump" href="https://m.cafe.naver.com/ca-fe/hikone?tc=section_home_my_cafe"
+             target="_blank" rel="noopener noreferrer" title="히코네가족 네이버 클럽카페 바로가기 (새 창)">
+            <img class="cafe-jump-sticker" src="assets/cafe-icon-heart.png?v=heart1" alt="" width="58" height="58" decoding="async">
+            <span class="cafe-jump-txt">
+              <span class="cafe-jump-name">클럽카페 <span class="cafe-jump-arrow" aria-hidden="true">↗</span></span>
+              <span class="cafe-jump-sub">네이버 카페로 바로가기</span>
+            </span>
+          </a>
+
+          <a class="cafe-jump openchat-jump" href="https://open.kakao.com/o/goexmXRi"
+             target="_blank" rel="noopener noreferrer" title="히코네가족 오픈채팅방 바로가기 (새 창)">
+            <img class="cafe-jump-sticker" src="assets/openchat-icon.png?v=chat1" alt="" width="58" height="58" decoding="async">
+            <span class="cafe-jump-txt">
+              <span class="cafe-jump-name">오픈채팅 <span class="cafe-jump-arrow" aria-hidden="true">↗</span></span>
+              <span class="openchat-pw" id="openchat-pw" role="button" tabindex="0" title="오픈채팅방 비밀번호 1111을 복사해요">비밀번호 1111</span>
+            </span>
+          </a>
+        </div>
 
         <nav class="nav-tabs" role="tablist" aria-label="게시판">
           <button class="nav-tab" data-tab="notice" role="tab" aria-selected="false">
@@ -3651,8 +3714,8 @@
   }
 
   /* 복사가 막힌 화면(미니앱·일부 브라우저)에서는 문구를 직접 긁어 복사하게 보여 준다 */
-  function openShareTextModal(text) {
-    modalTitle.textContent = "💌 초대 링크";
+  function openShareTextModal(text, title) {
+    modalTitle.textContent = title || "💌 초대 링크";
     modalForm.innerHTML = "";
     modalForm.appendChild(el("div", "pw-hint", "이 화면에서는 자동 복사가 안 돼요. 아래 문구를 길게 눌러 복사해 주세요."));
 
@@ -3679,6 +3742,30 @@
     setTimeout(function () {
       try { box.focus(); box.select(); } catch (e) { /* ignore */ }
     }, 80);
+  }
+
+  /* 💬 오픈채팅방 비밀번호 — 눌러서 복사. 복사가 막히면 모달로 숫자를 보여 준다.
+     버튼이 링크 안에 있어, 링크(카톡 새 창)로 넘어가지 않게 기본 동작을 막는다. */
+  function bindOpenChatPw() {
+    const pw = document.getElementById("openchat-pw");
+    if (!pw) return;
+    const PASSWORD = "1111";
+
+    function copyPw(ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      copyToClipboard(PASSWORD).then(function (ok) {
+        if (ok) showToast("비밀번호를 복사했어요");
+        else openShareTextModal(PASSWORD, "💬 오픈채팅 비밀번호");
+      });
+    }
+
+    pw.addEventListener("click", copyPw);
+    pw.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") copyPw(ev);
+    });
   }
 
   /* 비밀번호 창에 운영진 코드를 썼을 때 — 마스터 키로 통과시키고 모드도 켜 둔다 */
@@ -6158,6 +6245,8 @@
   }
 
   /* ---------- 초기화 ---------- */
+  bindOpenChatPw();
+
   document.querySelectorAll(".nav-tab").forEach(function (btn) {
     btn.addEventListener("click", function () {
       activeTab = btn.dataset.tab;
