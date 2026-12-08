@@ -2556,10 +2556,10 @@
 
   .poll-opt-row .btn { flex: 0 0 auto; }
 
-  /* ---------- 🌱 뉴비 가이드 ---------- */
+  /* ---------- 🌱 안내 (처음 온 클럽원용) ---------- */
   .newbie-wrap {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
     align-items: start;
     gap: 16px;
     min-width: 0;
@@ -2575,29 +2575,9 @@
     box-shadow: var(--shadow-card);
   }
 
-  /* 펼친 수첩 두 쪽처럼 — ①은 양쪽, ②는 왼쪽 기둥, ③④는 오른쪽에 위아래로 */
-  .newbie-card.is-hello { grid-column: 1 / -1; }
-
-  .newbie-card.is-howto {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-  }
-
-  .newbie-card.is-words {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  /* ④는 남는 높이만큼 늘려, 아래에 글을 적을 자리를 넉넉히 둔다 */
-  .newbie-card.is-notes {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    grid-column: 2;
-    grid-row: 3;
-  }
-
-  .newbie-card.is-notes .newbie-note { flex: 1 1 auto; }
+  /* 두 장을 한 줄에 나란히 — ①은 왼쪽 메모지, ②는 오른쪽 목록.
+     카드가 두 장뿐이라 행(grid-row)을 따로 잡지 않는다. */
+  .newbie-card.is-howto { grid-column: 2; }
 
   /* 첫 장은 다이어리에 붙여 둔 메모지처럼 */
   .newbie-card.is-hello {
@@ -2653,8 +2633,6 @@
     letter-spacing: .01em;
     color: var(--ink-strong);
   }
-
-  .newbie-edit { flex: 0 0 auto; margin-left: auto; }
 
   .newbie-lead {
     margin: 13px 0 0;
@@ -2784,58 +2762,6 @@
     border-radius: 4px;
   }
 
-  /* ---------- ③ 자주 쓰는 말 ---------- */
-  .newbie-words {
-    display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: baseline;
-    gap: 9px 14px;
-    margin: 10px 0 0;
-  }
-
-  .newbie-words dt {
-    font-family: var(--font-hand);
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: .01em;
-    color: #8a5f6c;
-  }
-
-  .newbie-words dd {
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--ink-soft);
-    overflow-wrap: anywhere;
-  }
-
-  /* ---------- ④ 운영진이 채우는 칸 ---------- */
-  .newbie-note {
-    margin: 11px 0 0;
-    padding: 15px 15px 13px;
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: var(--ink-soft);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    background: #fffdf7;
-    border: 1px dashed #e2d3b6;
-    border-radius: 10px;
-  }
-
-  .newbie-note.is-empty {
-    font-family: var(--font-hand);
-    font-size: 14.5px;
-    color: #b0a390;
-  }
-
-  .newbie-note-hint {
-    margin: 8px 0 0;
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: #b2a693;
-  }
-
   /* ---------- 모바일 ---------- */
   @media (max-width: 880px) {
     body { padding: 14px 12px 44px; }
@@ -2953,15 +2879,13 @@
     /* 1fr 의 자동 최소폭(min-content) 때문에 카드가 화면보다 넓어지던 문제 — 0 으로 고정 */
     .card-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
-    /* 좁은 폰에서는 카드를 위아래로 쌓고, 용어와 설명도 한 줄씩 */
+    /* 좁은 폰에서는 두 카드를 위아래로 쌓고, 용어와 설명도 한 줄씩 */
     .newbie-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
     .newbie-card.is-hello,
-    .newbie-card.is-howto,
-    .newbie-card.is-words,
-    .newbie-card.is-notes {
+    .newbie-card.is-howto {
       grid-column: auto;
-      grid-row: auto;
+      align-self: auto;
     }
 
     .newbie-list li { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 8px 0; }
@@ -3101,7 +3025,7 @@
           </button>
           <button class="nav-tab" data-tab="newbie" role="tab" aria-selected="false">
             <span class="tab-ico" aria-hidden="true">🌱</span>
-            <span class="tab-label">뉴비</span>
+            <span class="tab-label">안내</span>
           </button>
         </nav>
       </div>
@@ -3266,9 +3190,37 @@
   /* ---------- 상태 ---------- */
   /* stats 는 화면 목록에 절대 쓰지 않는 고정 통계 행(방문자 수)만 담는다.
      파티·공략·자유·공지·이벤트 렌더는 모두 listOf("party") 처럼 종류를 콕 집어 쓰므로 섞이지 않는다. */
-  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map(), newbie: new Map() };
+  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map() };
 
-  let activeTab = sessionStorage.getItem("hikone_tab") || "party";
+  /* 탭 식별자 — data-tab 값과 같다. '안내' 탭은 예전 이름 그대로 newbie 를 쓴다 */
+  const TAB_IDS = ["notice", "party", "guide", "free", "event", "newbie"];
+
+  /* 이 기기에서 처음 열었을 때만 '🌱 안내' 탭부터 보여 준다.
+     방문 통계 키(hikone_visited_date)와는 다른 키라서 통계에는 영향이 없다. */
+  const GUIDE_SEEN_KEY = "hikone_seen_guide";
+
+  function initialTab() {
+    /* 1) 링크로 특정 탭을 열었으면(?tab=party) 그 탭이 우선 */
+    let asked = "";
+    try { asked = new URLSearchParams(location.search).get("tab") || ""; } catch (e) { asked = ""; }
+    if (asked && TAB_IDS.indexOf(asked) >= 0) return asked;
+
+    /* 2) 같은 탭에서 보고 있던 탭은 그대로 */
+    const last = sessionStorage.getItem("hikone_tab");
+    if (last && TAB_IDS.indexOf(last) >= 0) return last;
+
+    /* 3) 처음 방문한 기기면 안내부터 */
+    try {
+      if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+        localStorage.setItem(GUIDE_SEEN_KEY, "1");
+        return "newbie";
+      }
+    } catch (e) { /* 저장이 막힌 기기면 파티모집부터 보여 준다 */ }
+
+    return "party";
+  }
+
+  let activeTab = initialTab();
   let partyFilter = sessionStorage.getItem("hikone_party_filter") || "전체";
   let partyStatus = sessionStorage.getItem("hikone_party_status") || "all";
   let partyDay = sessionStorage.getItem("hikone_party_day") || "";
@@ -5155,12 +5107,10 @@
   }
 
   /* =========================================================
-     🌱 뉴비 가이드 — 사이트 쓰는 법·용어·바로가기
+     🌱 안내 — 처음 온 클럽원에게 보여 주는 두 장
      ---------------------------------------------------------
      게임 공략은 적지 않는다. 여기서는 이 사이트에서 실제로 동작하는 것과
-     화면에 보이는 용어만 적고, ④ 카드는 운영진이 직접 채우는 빈 자리로 둔다. */
-  const NEWBIE_NOTES_ID = "newbie-notes";
-  const NEWBIE_NOTES_TITLE = "준비물 · 주의사항";
+     화면에 보이는 용어만 적는다. */
 
   /* 바로가기 주소는 상단 스티커와 같은 값을 쓴다 — 두 곳이 어긋나지 않게 */
   function jumpHref(selector) {
@@ -5172,8 +5122,6 @@
     const wrap = el("div", "newbie-wrap");
     wrap.appendChild(buildNewbieHello());
     wrap.appendChild(buildNewbieHowTo());
-    wrap.appendChild(buildNewbieWords());
-    wrap.appendChild(buildNewbieNotes());
     root.appendChild(wrap);
   }
 
@@ -5260,7 +5208,7 @@
       "맨 위 ", { em: "내 캐릭터" }, " 칸에 아이디를 적어 두면 신청 칸이 자동으로 채워져요."
     ]));
     list.appendChild(newbieRow("파티 참여", [
-      "마음에 드는 카드에서 ", { em: "참여 신청" }, "을 누르면 그 자리에서 명단에 올라가요. 빠질 때는 내 이름 옆 ", { em: "×" }, "를 누르세요."
+      "마음에 드는 파티에서 ", { em: "참여 신청" }, "을 누르면 그 자리에서 명단에 올라가요. 빠질 때는 내 이름 옆 ", { em: "×" }, "를 누르세요."
     ]));
     list.appendChild(newbieRow("대기자 등록", [
       "정원이 차면 신청 칸이 ", { em: "대기자 등록" }, "으로 바뀌어요. 자리가 나면 대기 1번부터 자동으로 명단에 올라가요."
@@ -5269,7 +5217,7 @@
       "마감된 파티는 명단이 그대로 남고 신청 칸만 잠겨요. 정원이 차면 ", { em: "정원 마감(자동)" }, "으로 바뀌어요."
     ]));
     list.appendChild(newbieRow("즐겨찾기", [
-      "카드의 ", { em: "⭐" }, "를 누르면 ", { em: "즐겨찾기" }, " 칩에서 모아 볼 수 있어요. 이 기기에 저장돼요."
+      "파티의 ", { em: "⭐" }, "를 누르면 ", { em: "즐겨찾기" }, " 칩에서 모아 볼 수 있어요. 이 기기에 저장돼요."
     ]));
     list.appendChild(newbieRow("초대 링크 공유", [
       { em: "💌 초대 링크 공유" }, "를 누르면 단톡방에 붙여 넣을 초대 문구가 복사돼요."
@@ -5280,97 +5228,6 @@
 
     card.appendChild(list);
     return card;
-  }
-
-  /* ③ 자주 쓰는 말 — 사이트 화면에 나오는 이름만 풀어 쓴다 */
-  function buildNewbieWords() {
-    const card = el("section", "newbie-card is-words");
-    card.appendChild(newbieHead("3", "자주 쓰는 말"));
-
-    const words = [
-      ["아일", "아페티리아 일반의 짧은 이름이에요."],
-      ["오방", "오를리 방어전의 짧은 이름이에요."],
-      ["파티장", "카드에 '파티장: 아이디'로 보이는, 그 파티를 연 사람이에요."],
-      ["대기자", "정원이 차서 순서를 기다리는 사람이에요. 자리가 나면 1번부터 자동으로 올라가요."]
-    ];
-
-    const dl = document.createElement("dl");
-    dl.className = "newbie-words";
-    words.forEach(function (pair) {
-      dl.appendChild(el("dt", null, pair[0]));
-      dl.appendChild(el("dd", null, pair[1]));
-    });
-    card.appendChild(dl);
-    return card;
-  }
-
-  /* ④ 운영진이 채우는 빈 카드 — 지금은 안내 문구만 둔다 */
-  function buildNewbieNotes() {
-    const card = el("section", "newbie-card is-notes");
-    const head = newbieHead("4", NEWBIE_NOTES_TITLE);
-
-    if (isAdmin()) {
-      const edit = el("button", "btn btn-secondary btn-sm newbie-edit", "✏️ 편집");
-      edit.type = "button";
-      edit.title = "이 카드에 보일 글을 적어요";
-      edit.addEventListener("click", openNewbieNotesModal);
-      head.appendChild(edit);
-    }
-    card.appendChild(head);
-
-    const saved = cache.newbie.get(NEWBIE_NOTES_ID) || null;
-    const body = saved && typeof saved.body === "string" ? saved.body.trim() : "";
-
-    card.appendChild(el("div", "newbie-note" + (body ? "" : " is-empty"),
-      body || "운영진이 채워 주세요."));
-
-    if (!body && isAdmin()) {
-      card.appendChild(el("p", "newbie-note-hint",
-        "오른쪽 위 ✏️ 편집을 누르면 이 카드에 보일 글을 적을 수 있어요."));
-    } else if (body && saved.updatedAt) {
-      card.appendChild(el("p", "newbie-note-hint", "마지막 수정 " + formatDate(saved.updatedAt)));
-    }
-    return card;
-  }
-
-  function openNewbieNotesModal() {
-    modalTitle.textContent = "🌱 " + NEWBIE_NOTES_TITLE;
-    modalForm.innerHTML = "";
-
-    const saved = cache.newbie.get(NEWBIE_NOTES_ID) || null;
-    const fBody = createTextareaField("이 카드에 보일 내용", "body",
-      "예: 고체연·고방마 챙기기, 초행 환영, 늦으면 미리 말하기 …");
-    fBody.textarea.rows = 8;
-    if (saved && saved.body) fBody.textarea.value = saved.body;
-
-    const hint = el("div", "pw-hint",
-      "여기 적은 내용이 뉴비 가이드 탭 ④ 카드에 그대로 보여요. 비우고 저장하면 '운영진이 채워 주세요'로 돌아가요.");
-
-    const foot = el("div", "modal-foot");
-    const submit = el("button", "btn btn-primary", "저장");
-    submit.type = "submit";
-    foot.appendChild(submit);
-
-    modalForm.append(fBody.wrap, hint, foot);
-    modalForm.onsubmit = async function (e) {
-      e.preventDefault();
-      const body = fBody.textarea.value.trim();
-      const record = {
-        id: NEWBIE_NOTES_ID,
-        title: NEWBIE_NOTES_TITLE,
-        body: body,
-        createdAt: (saved && saved.createdAt) || new Date().toISOString()
-      };
-      try {
-        await putItem("newbie", record);
-        modal.classList.remove("open");
-        showToast(body ? "뉴비 가이드에 남겼어요!" : "메모를 비웠어요.");
-      } catch (err) {
-        showToast("저장하지 못했어요: " + err.message);
-      }
-      render();
-    };
-    modal.classList.add("open");
   }
 
   /* 댓글 × 버튼 → 내가 쓴 댓글이거나 운영진 모드일 때 바로 정리 */
