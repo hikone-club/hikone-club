@@ -2557,13 +2557,17 @@
   .poll-opt-row .btn { flex: 0 0 auto; }
 
   /* ---------- 🌱 안내 (처음 온 클럽원용) ---------- */
+  /* ①은 위쪽 전체 폭 띠, 그 아래 ②는 왼쪽 기둥 · 링크는 오른쪽 */
   .newbie-wrap {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
     align-items: start;
     gap: 16px;
     min-width: 0;
   }
+
+  /* 링크 카드가 없을 때(일반 클럽원)는 ②가 한 줄을 다 쓴다 */
+  .newbie-wrap.no-links { grid-template-columns: minmax(0, 1fr); }
 
   .newbie-card {
     position: relative;
@@ -2579,11 +2583,15 @@
      왼쪽에 제목·환영 문구, 오른쪽에 바로가기 두 장을 나란히 둔다. */
   .newbie-card.is-hello {
     padding: 14px 18px 15px;
+    grid-column: 1 / -1;
     background:
       linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, 0)),
       var(--sticky);
     border-color: #eeddb8;
   }
+
+  /* ② 이 사이트 쓰는 법 — 왼쪽 열 */
+  .newbie-card.is-howto { grid-column: 1; }
 
   .newbie-hello-row {
     display: flex;
@@ -2723,11 +2731,9 @@
   }
 
   /* ---------- ② 쓰는 법 ---------- */
-  /* 일곱 줄이 세로로 길어지지 않게 넓은 화면에서는 두 열로 나눈다 */
   .newbie-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 30px;
+    display: flex;
+    flex-direction: column;
     margin: 10px 0 0;
     padding: 0;
     list-style: none;
@@ -2745,11 +2751,18 @@
     color: var(--ink-soft);
   }
 
-  /* 두 열의 첫 줄은 위쪽 점선을 빼고, 마지막 항목은 한 줄을 다 쓴다 */
-  .newbie-list li:first-child,
-  .newbie-list li:nth-child(2) { border-top: 0; padding-top: 1px; }
+  .newbie-list li:first-child { border-top: 0; padding-top: 1px; }
 
-  .newbie-list li:last-child { grid-column: 1 / -1; }
+  /* 링크 카드가 없어 ②가 한 줄을 다 쓸 때는 두 열로 나눠 줄 길이를 줄인다 */
+  .newbie-wrap.no-links .newbie-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
+  }
+
+  .newbie-wrap.no-links .newbie-list li:nth-child(2) { border-top: 0; padding-top: 1px; }
+
+  .newbie-wrap.no-links .newbie-list li:last-child { grid-column: 1 / -1; }
 
   .newbie-list b {
     font-family: var(--font-hand);
@@ -2788,7 +2801,7 @@
 
   .guide-links {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     margin: 12px 0 0;
     padding: 0;
@@ -2846,6 +2859,9 @@
   }
 
   .guide-link-del { flex: 0 0 auto; align-self: flex-start; }
+
+  /* 링크 카드는 오른쪽 열 */
+  .newbie-card.is-links { grid-column: 2; }
 
   /* 본문·댓글 속 주소 링크 */
   a.text-link {
@@ -2984,13 +3000,16 @@
 
     .newbie-lead { font-size: 16px; }
 
-    .newbie-list { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+    /* 좁은 폰에서는 ① → ② → 링크 순서로 한 줄씩 쌓는다 */
+    .newbie-wrap { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+    .newbie-card.is-hello,
+    .newbie-card.is-howto,
+    .newbie-card.is-links { grid-column: auto; }
+
+    .newbie-wrap.no-links .newbie-list { display: flex; }
 
     .newbie-list li { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 8px 0; }
-
-    .newbie-list li:nth-child(2) { border-top: 1px dashed var(--rule-dash); padding-top: 8px; }
-
-    .newbie-list li:last-child { grid-column: auto; }
 
     /* 링크 목록도 좁은 화면에서는 한 줄씩 */
     .guide-links { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -5237,6 +5256,7 @@
     wrap.appendChild(buildNewbieHowTo());
     const linksCard = buildGuideLinks();
     if (linksCard) wrap.appendChild(linksCard);
+    else wrap.classList.add("no-links");   /* 링크 카드가 없으면 ②가 한 줄을 다 쓴다 */
     root.appendChild(wrap);
   }
 
