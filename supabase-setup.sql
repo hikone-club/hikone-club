@@ -12,7 +12,7 @@ create table if not exists public.club_items (
   updated_at timestamptz not null default now()
 );
 
--- kind 값: 'party' | 'guide' | 'free'
+-- kind 값: 'party' | 'guide' | 'free' | 'notice' | 'poll' | 'raffle' | 'stats'(방문자 수 통계 행 site-stats-visits)
 
 create index if not exists club_items_kind_idx
   on public.club_items (kind);
