@@ -901,6 +901,12 @@
     border-color: #f2d3db;
   }
 
+  .day-count.ended {
+    color: #857b6d;
+    background: #efeae1;
+    border-color: #ded6c8;
+  }
+
   .day-count.none {
     min-width: 14px;
     padding: 0;
@@ -914,6 +920,13 @@
     background: #fdf0f2;
     border-color: #ecc7d0;
     color: #a4586b;
+  }
+
+  /* 오늘 칸이라도 그 날이 전부 지난 파티면 회색으로 */
+  .day-cell.today .day-count.ended {
+    background: #f4efe6;
+    border-color: #ddd3c4;
+    color: #857b6d;
   }
 
 
@@ -967,6 +980,8 @@
 
   .week-legend i.urgent { background: #dda95e; }
   .week-legend i.full { background: #cf8a97; }
+  .week-legend i.ended { background: #b7ad9e; }
+  .week-legend .legend-ended { color: #8b8172; }
 
   .week-legend em { font-style: normal; color: #6f8f7a; font-weight: 700; }
 
@@ -1073,6 +1088,27 @@
     background: repeating-linear-gradient(105deg, rgba(184, 175, 210, .58) 0 7px, rgba(255, 255, 255, .5) 7px 14px);
     transform: translateX(-50%) rotate(-.8deg);
   }
+
+  /* ⏰ 시작 시각이 지난 파티 — 카드 전체를 흑백으로 톤 다운.
+     opacity 로 흐리게 하되, 글씨가 흐려지지 않도록 안쪽 글자색을 조금 진하게 잡아 둔다. */
+  .card.is-ended {
+    filter: grayscale(1);
+    opacity: .8;
+    transition: opacity .15s ease;
+  }
+
+  .card.is-ended:hover,
+  .card.is-ended:focus-within { opacity: .88; }
+
+  .card.is-ended .card-title { color: #3d342c; }
+  .card.is-ended .card-meta { color: #6c6254; }
+  .card.is-ended .card-note { color: #5c5446; }
+  /* 흐린 카드 안에서도 '종료' 배지·안내·명단 글씨는 읽히게 조금 진하게 */
+  .card.is-ended .badge-ended { color: #554c40; }
+  .card.is-ended .roster-slot .slot-name { color: #4d4539; }
+  .card.is-ended .roster-head span { color: #5f574a; }
+  .card.is-ended .slot-empty { color: #9c9081; }
+  .card.is-ended .card-tools .btn { color: #5b5346; }
 
   .card-head {
     display: flex;
@@ -1404,6 +1440,24 @@
     border-radius: 8px;
   }
 
+  /* ⏰ 시작 시각이 지나 모집이 끝난 파티 — 신청 칸 대신 작은 회색 안내 */
+  .join-ended {
+    margin-top: 12px;
+    padding: 8px 10px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -.01em;
+    text-align: center;
+    color: #8d8377;
+    background: #f5f2eb;
+    border: 1px dashed #e0d8c9;
+    border-radius: 8px;
+  }
+
+  .card.is-ended .join-ended { color: #5e5549; }
+
   /* =========================================================
      파티 카드 — ⭐ 즐겨찾기 · 상태 배지 · ⏳ 대기자 · 🔁 도구 모음
      ========================================================= */
@@ -1421,6 +1475,13 @@
     color: #a4586b;
     background: #fbe7ec;
     border-color: #f2d3db;
+  }
+
+  /* ⏰ 시작 시각이 지나 자동으로 끝난 파티 — 기존 배지 톤에 맞춘 중립 회색 */
+  .badge-ended {
+    color: #8d8377;
+    background: #eee7dc;
+    border-color: #ddd3c4;
   }
 
   .fav-btn {
@@ -4020,6 +4081,17 @@
     return pad2(h) + ":" + m[2];
   }
 
+  /* date + time 을 한국 시간(KST) 기준 실제 시각(ms)으로 바꿔 준다.
+     기기 시간대와 상관없이 계산하도록 UTC 로 조립한다 (KST = UTC+9).
+     날짜나 시간이 비어 있으면 null — 그런 파티는 자동 종료 대상이 아니다. */
+  function partyStartsAtMs(party) {
+    const d = dateOfYmd(party && party.date);
+    const t = cleanTime(party && party.time);
+    if (!d || !t) return null;
+    const hm = t.split(":");
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), Number(hm[0]) - 9, Number(hm[1]));
+  }
+
   /* 카드·공유에 쓰는 한 줄 일정 — 날짜가 있으면 "12/15 (화) 20:00" */
   function partyWhen(party) {
     const d = dateOfYmd(party.date);
@@ -4033,23 +4105,36 @@
     const waitlist = Array.isArray(party.waitlist) ? party.waitlist : [];
     const max = Math.max(2, Number(party.maxMembers) || 2);
     const seatsLeft = Math.max(0, max - members.length);
+    const startsAt = partyStartsAtMs(party);
     return {
       members: members,
       waitlist: waitlist,
       max: max,
       seatsLeft: seatsLeft,
       isFull: seatsLeft === 0,
-      isClosed: Boolean(party.closed)
+      isClosed: Boolean(party.closed),
+      startsAt: startsAt,
+      /* 시작 시각(정각)이 지나면 종료 — 유예 없음. 날짜·시간이 비면 영원히 false */
+      isEnded: startsAt !== null && Date.now() >= startsAt
     };
   }
 
-  /* 상태 배지: 수동 마감 > 정원 마감(자동) > 마감 임박 > 모집중 */
+  /* 상태 배지: 수동 마감 > 종료(시작 시각 지남) > 정원 마감(자동) > 마감 임박 > 모집중
+     이미 마감한 파티는 마감 배지를 유지하고, 혼자 봐도 헷갈리는 '정원 마감'은
+     시간이 지나면 종료로 바꾼다(지난 파티를 아직 열려 있는 것처럼 보이지 않게). */
   function partyStatusOf(party) {
     const info = partyInfo(party);
     if (info.isClosed) return { cls: "badge-closed", icon: "🔒", text: "모집 마감" };
+    if (info.isEnded) return { cls: "badge-ended", icon: "⏰", text: "종료" };
     if (info.isFull) return { cls: "badge-auto", icon: "🔒", text: "정원 마감(자동)" };
     if (info.seatsLeft === 1) return { cls: "badge-urgent", icon: "🔥", text: "마감 임박 · 1자리" };
     return { cls: "badge-open", icon: "🟢", text: "모집중 · " + info.seatsLeft + "자리 남음" };
+  }
+
+  /* 아직 신청을 받는 파티인가 — 마감 · 정원 마감 · 시간 지남은 모두 '모집중'이 아니다 */
+  function isPartyOpen(party) {
+    const info = partyInfo(party);
+    return !info.isClosed && !info.isFull && !info.isEnded;
   }
 
   /* 이번 주 일요일~토요일 (offset 주만큼 이동) */
@@ -4300,10 +4385,7 @@
   function updateCounts() {
     document.getElementById("count-notice").textContent = String(listOf("notice").length);
     document.getElementById("count-party").textContent = String(
-      listOf("party").filter(function (p) {
-        const info = partyInfo(p);
-        return !info.isClosed && !info.isFull;
-      }).length
+      listOf("party").filter(isPartyOpen).length
     );
     document.getElementById("count-guide").textContent = String(listOf("guide").length);
     document.getElementById("count-free").textContent = String(listOf("free").length);
@@ -4313,6 +4395,25 @@
         return Boolean(r.drawn) === false && (r.winners || []).length === 0;
       }).length
     );
+  }
+
+  /* 시작 시각 경계 — 화면을 켜 둔 채 정각이 지나도 새로고침 없이 종료로 바뀌게.
+     지금 보이는 파티들의 '종료 여부'가 달라졌을 때만 다시 그린다. */
+  let lastEndedKey = null;
+
+  function endedKey() {
+    return listOf("party").map(function (p) {
+      const startsAt = partyStartsAtMs(p);
+      return p.id + (startsAt === null ? ":x" : partyInfo(p).isEnded ? ":1" : ":0");
+    }).sort().join("|");
+  }
+
+  function syncEndedBoundary() {
+    if (!renderedOnce) return;
+    const key = endedKey();
+    if (key === lastEndedKey) return;
+    if (isEditing()) { pendingRender = true; return; }
+    render();
   }
 
   function render() {
@@ -4333,6 +4434,7 @@
     else renderEventTab(main);
 
     syncVisitNote();
+    lastEndedKey = endedKey();
   }
 
   function renderPartyTab(root) {
@@ -4370,10 +4472,7 @@
 
     const head = el("div", "overview-head");
     head.appendChild(el("h2", "overview-title", "파티 현황"));
-    const openTotal = contentParties.filter(function (p) {
-      const info = partyInfo(p);
-      return !info.isClosed && !info.isFull;
-    }).length;
+    const openTotal = contentParties.filter(isPartyOpen).length;
     const sub = el("span", "overview-sub");
     sub.appendChild(el("b", null, contentParties.length + "개"));
     sub.appendChild(document.createTextNode(" · 모집중 " + openTotal));
@@ -4384,10 +4483,7 @@
     const scope = contentParties.filter(function (p) {
       return !partyDay || String(p.date || "") === partyDay;
     });
-    const openCount = scope.filter(function (p) {
-      const info = partyInfo(p);
-      return !info.isClosed && !info.isFull;
-    }).length;
+    const openCount = scope.filter(isPartyOpen).length;
     const favCount = scope.filter(function (p) { return isFavParty(p.id); }).length;
 
     const filterRow = el("div", "filter-row");
@@ -4477,7 +4573,8 @@
       const slot = perDay[key] || { total: 0, open: 0, urgent: 0, full: 0 };
       slot.total += 1;
       const info = partyInfo(p);
-      if (info.isClosed) slot.closed = (slot.closed || 0) + 1;
+      if (info.isEnded) slot.ended = (slot.ended || 0) + 1;
+      else if (info.isClosed) slot.closed = (slot.closed || 0) + 1;
       else if (info.isFull) slot.full += 1;
       else if (info.seatsLeft === 1) slot.urgent += 1;
       else slot.open += 1;
@@ -4509,7 +4606,8 @@
       if (count > 0) {
         if (stat.open > 0) tone = "";
         else if (stat.urgent > 0) tone = " urgent";
-        else tone = " full";
+        else if (stat.full > 0) tone = " full";
+        else tone = " ended";
       }
       const badge = el("span", "day-count" + (count === 0 ? " none" : tone), count === 0 ? "–" : count + "팟");
       badge.setAttribute("aria-hidden", "true");
@@ -4528,10 +4626,12 @@
     let legendOpen = 0;
     let legendUrgent = 0;
     let legendFull = 0;
+    let legendEnded = 0;
     let undated = 0;
     contentParties.forEach(function (p) {
       if (!dateOfYmd(p.date)) undated += 1;
       const info = partyInfo(p);
+      if (info.isEnded) { legendEnded += 1; return; }
       if (info.isClosed) return;
       if (info.isFull) legendFull += 1;
       else if (info.seatsLeft === 1) legendUrgent += 1;
@@ -4552,6 +4652,12 @@
     l3.appendChild(el("i", "full"));
     l3.appendChild(document.createTextNode(" 정원 마감 " + legendFull));
     legend.appendChild(l3);
+    if (legendEnded > 0) {
+      const l4 = el("span", "legend-ended");
+      l4.appendChild(el("i", "ended"));
+      l4.appendChild(document.createTextNode(" 종료 " + legendEnded));
+      legend.appendChild(l4);
+    }
     if (undated > 0) {
       legend.appendChild(el("span", "legend-undated", "날짜 미정 " + undated + "개는 달력에 안 보여요"));
     }
@@ -4562,10 +4668,14 @@
     /* ---------- ② 목록 ---------- */
     const parties = contentParties.filter(function (p) {
       if (partyDay && String(p.date || "") !== partyDay) return false;
-      const info = partyInfo(p);
-      if (partyStatus === "open" && (info.isClosed || info.isFull)) return false;
+      if (partyStatus === "open" && !isPartyOpen(p)) return false;
       if (partyStatus === "fav" && !isFavParty(p.id)) return false;
       return true;
+    });
+
+    /* 시간이 지난 파티는 '전체' 목록 뒤로 — 같은 상태끼리는 지금 순서 그대로 */
+    parties.sort(function (a, b) {
+      return (partyInfo(a).isEnded ? 1 : 0) - (partyInfo(b).isEnded ? 1 : 0);
     });
 
     const bar = el("div", "section-bar");
@@ -4619,9 +4729,10 @@
   }
 
   function buildPartyCard(party) {
-    const card = el("article", "card");
     const info = partyInfo(party);
     const status = partyStatusOf(party);
+    /* 시작 시각이 지난 파티는 카드 전체를 흑백으로 */
+    const card = el("article", "card" + (info.isEnded ? " is-ended" : ""));
 
     /* 상태 배지 — 자동 표시 */
     const head = el("div", "card-head");
@@ -4713,43 +4824,44 @@
       card.appendChild(el("div", "roster-hint", "아직 신청자가 없어요. 첫 번째로 들어가 보세요!"));
     }
 
-    /* 신청 자리 — 정원이 차면 ⏳ 대기자 등록으로 바뀐다 */
-    if (!info.isClosed) {
-      if (info.isFull) {
-        card.appendChild(buildWaitPanel(party, true));
-      } else {
-        const joinRow = el("form", "join-row");
-        const idInput = el("input", "input-inline");
-        idInput.type = "text";
-        idInput.placeholder = "캐릭터 아이디";
-        idInput.maxLength = 20;
-        idInput.value = myId;
-
-        const joinBtn = el("button", "btn btn-sm btn-primary", "참여 신청");
-        joinBtn.type = "submit";
-
-        joinRow.addEventListener("submit", function (e) {
-          e.preventDefault();
-          const charId = (idInput.value || "").trim();
-          if (!charId) {
-            showToast("캐릭터 아이디를 입력해 주세요!");
-            idInput.focus();
-            return;
-          }
-          if (!getMyId()) {
-            myIdInput.value = charId;
-            sessionStorage.setItem("hikone_my_id", charId);
-          }
-          joinParty(party, charId);
-        });
-
-        joinRow.appendChild(idInput);
-        joinRow.appendChild(joinBtn);
-        card.appendChild(joinRow);
-      }
-    } else {
+    /* 신청 자리 — 정원이 차면 ⏳ 대기자 등록, 시작 시각이 지나면 신청 잠금 */
+    if (info.isClosed) {
       card.appendChild(el("div", "join-full", "파티장이 모집을 마감했어요"));
       if (info.waitlist.length) card.appendChild(buildWaitPanel(party, false));
+    } else if (info.isEnded) {
+      card.appendChild(el("div", "join-ended", "모집이 끝났어요 · 명단은 그대로 남아 있어요"));
+      if (info.waitlist.length) card.appendChild(buildWaitPanel(party, false));
+    } else if (info.isFull) {
+      card.appendChild(buildWaitPanel(party, true));
+    } else {
+      const joinRow = el("form", "join-row");
+      const idInput = el("input", "input-inline");
+      idInput.type = "text";
+      idInput.placeholder = "캐릭터 아이디";
+      idInput.maxLength = 20;
+      idInput.value = myId;
+
+      const joinBtn = el("button", "btn btn-sm btn-primary", "참여 신청");
+      joinBtn.type = "submit";
+
+      joinRow.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const charId = (idInput.value || "").trim();
+        if (!charId) {
+          showToast("캐릭터 아이디를 입력해 주세요!");
+          idInput.focus();
+          return;
+        }
+        if (!getMyId()) {
+          myIdInput.value = charId;
+          sessionStorage.setItem("hikone_my_id", charId);
+        }
+        joinParty(party, charId);
+      });
+
+      joinRow.appendChild(idInput);
+      joinRow.appendChild(joinBtn);
+      card.appendChild(joinRow);
     }
 
     /* 💌 초대 링크 공유 */
@@ -4894,12 +5006,17 @@
       panel.appendChild(list);
     }
 
-    panel.appendChild(el("p", "wait-note", "자리가 비면 대기 1번부터 자동으로 명단에 올라가요."));
+    if (allowJoin) panel.appendChild(el("p", "wait-note", "자리가 비면 대기 1번부터 자동으로 명단에 올라가요."));
     return panel;
   }
 
   async function joinParty(party, charId) {
     const members = party.members || [];
+    if (partyInfo(party).isEnded) {
+      showToast("⏰ 파티 시작 시각이 지나 모집이 끝났어요.");
+      render();
+      return;
+    }
     if (members.some(function (m) { return m.id === charId; })) {
       showToast(charId + "님은 이미 명단에 있어요!");
       return;
@@ -4924,6 +5041,11 @@
 
   async function joinWaitlist(party, charId) {
     const members = party.members || [];
+    if (partyInfo(party).isEnded) {
+      showToast("⏰ 파티 시작 시각이 지나 모집이 끝났어요.");
+      render();
+      return;
+    }
     if (members.some(function (m) { return m.id === charId; })) {
       showToast(charId + "님은 이미 명단에 있어요!");
       return;
@@ -4965,6 +5087,7 @@
   function promoteWaitlist(party) {
     const promoted = [];
     if (party.closed) return promoted;
+    if (partyInfo(party).isEnded) return promoted;
 
     const members = Array.isArray(party.members) ? party.members : [];
     const waitlist = Array.isArray(party.waitlist) ? party.waitlist.slice() : [];
@@ -5566,7 +5689,7 @@
       "정원이 차면 신청 칸이 ", { em: "대기자 등록" }, "으로 바뀌어요. 자리가 나면 대기 1번부터 자동으로 명단에 올라가요."
     ]));
     list.appendChild(newbieRow("모집 마감", [
-      "마감된 파티는 명단이 그대로 남고 신청 칸만 잠겨요. 정원이 차면 ", { em: "정원 마감(자동)" }, "으로 바뀌어요."
+      "마감된 파티는 명단이 그대로 남고 신청 칸만 잠겨요. 정원이 차면 ", { em: "정원 마감(자동)" }, "으로, 시작 시각이 지나면 ", { em: "⏰ 종료" }, "로 바뀌어요."
     ]));
     list.appendChild(newbieRow("즐겨찾기", [
       "파티의 ", { em: "⭐" }, "를 누르면 ", { em: "즐겨찾기" }, " 칩에서 모아 볼 수 있어요. 이 기기에 저장돼요."
@@ -6664,7 +6787,8 @@
     const fTimeLabel = createInputField("일정 메모 (선택)", "timeLabel", "text", editing ? (party.timeLabel || "") : "",
       "예: 인원 차면 출발 / 화요일 고정");
     const dateHint = el("div", "pw-hint",
-      "날짜를 적으면 이번 주 달력에 표시되고, 초대 문구에도 일정이 담겨요. 비워 두면 '일정 미정'으로 올라가요.");
+      "날짜를 적으면 이번 주 달력에 표시되고, 초대 문구에도 일정이 담겨요. 비워 두면 '일정 미정'으로 올라가요. " +
+      "시작 시각이 지나면 자동으로 ⏰ 종료로 바뀌고 '모집중만'에서 빠져요(시간을 비우면 자동 종료 없음).");
     const fCreator = createInputField("파티장 아이디", "creator", "text",
       editing ? (party.creator || "") : getMyId(), "본인 캐릭터 아이디");
 
@@ -7019,6 +7143,7 @@
 
   (function init() {
     syncAdminUI();
+    setInterval(syncEndedBoundary, 15000);
     if (DB_ON) {
       syncBar.classList.remove("is-hidden");
       setSyncState("off", "DB 연결됨 · 불러오는 중…");
