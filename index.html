@@ -377,10 +377,11 @@
     transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease;
   }
 
-  .nav-tab:nth-child(1) { --tab-accent: #d69aa8; }
-  .nav-tab:nth-child(2) { --tab-accent: #8fae97; }
-  .nav-tab:nth-child(3) { --tab-accent: #9d92c2; }
-  .nav-tab:nth-child(4) { --tab-accent: #d9a35f; }
+  .nav-tab:nth-child(1) { --tab-accent: #d9a35f; }
+  .nav-tab:nth-child(2) { --tab-accent: #d69aa8; }
+  .nav-tab:nth-child(3) { --tab-accent: #8fae97; }
+  .nav-tab:nth-child(4) { --tab-accent: #9d92c2; }
+  .nav-tab:nth-child(5) { --tab-accent: #c99578; }
 
   .nav-tab::before {
     content: "";
@@ -1331,6 +1332,142 @@
     border-color: #f0d8dd;
   }
 
+  /* =========================================================
+     📢 공지 게시판
+     ========================================================= */
+  .notice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .notice-card {
+    position: relative;
+    padding: 18px 18px 14px;
+    background: var(--paper);
+    border: 1px solid #eadfcb;
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .notice-card.pinned {
+    background: #fffdf5;
+    border-color: #ecd9ad;
+  }
+
+  .notice-card.pinned::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #e2b96b;
+  }
+
+  .notice-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .notice-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: #96702a;
+    background: #fcf1d8;
+    border: 1px solid #eddbb4;
+    border-radius: 999px;
+  }
+
+  .notice-title {
+    margin: 8px 0 6px;
+    font-family: var(--font-hand);
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: .01em;
+    color: var(--ink-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .notice-body {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #6f6559;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .notice-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: #a99d89;
+  }
+
+  .notice-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--rule-soft);
+  }
+
+  /* 파티 탭 맨 위에 뜨는 고정 공지 한 줄 */
+  .notice-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    font: inherit;
+    text-align: left;
+    color: #8a6b2b;
+    background: #fdf7e4;
+    border: 1px solid #ecd9ad;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .notice-banner:hover { background: #fdf3d9; border-color: #e3cb95; }
+
+  .notice-banner .pin { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+
+  .notice-banner .txt {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-hand);
+    font-size: 14.5px;
+    font-weight: 400;
+    color: #8a6b2b;
+  }
+
+  .notice-banner .more { flex: 0 0 auto; font-size: 11px; color: #b09a70; }
+
   /* ---------- 공략 · 자유 글 ---------- */
   .post-body {
     margin: 10px 0 12px;
@@ -2040,23 +2177,23 @@
       font-size: 16px;
     }
 
-    /* 4개 탭이 390px에서도 가로 스크롤 없이 한 줄에 들어가도록 균등 그리드 */
+    /* 5개 탭이 좁은 폰에서도 가로 스크롤 없이 한 줄에 들어가도록 균등 그리드 */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
       margin: 20px 0 12px;
     }
 
     .nav-tab {
       min-width: 0;
       justify-content: center;
-      gap: 4px;
-      padding: 9px 3px;
-      font-size: 12.5px;
+      gap: 3px;
+      padding: 9px 2px;
+      font-size: 11.8px;
     }
 
-    .tab-ico { font-size: 12.5px; }
+    .tab-ico { font-size: 11.8px; }
 
     .tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
@@ -2095,8 +2232,8 @@
   }
 
   @media (max-width: 380px) {
-    .nav-tab { font-size: 11.5px; gap: 3px; padding: 9px 2px; }
-    .tab-ico { font-size: 11.5px; }
+    .nav-tab { font-size: 10.6px; gap: 2px; padding: 9px 1px; }
+    .tab-ico { font-size: 10.6px; }
     .club-name { font-size: 24px; }
     .card-title { font-size: 17.5px; }
     .event-panel-title { font-size: 19px; }
@@ -2152,6 +2289,11 @@
       </div>
 
       <nav class="nav-tabs" role="tablist" aria-label="게시판">
+        <button class="nav-tab" data-tab="notice" role="tab" aria-selected="false">
+          <span class="tab-ico" aria-hidden="true">📢</span>
+          <span class="tab-label">공지</span>
+          <span class="tab-count" id="count-notice">0</span>
+        </button>
         <button class="nav-tab active" data-tab="party" role="tab" aria-selected="true">
           <span class="tab-ico" aria-hidden="true">⚔️</span>
           <span class="tab-label">파티모집</span>
@@ -2331,7 +2473,7 @@
   ];
 
   /* ---------- 상태 ---------- */
-  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map() };
+  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map() };
 
   let activeTab = sessionStorage.getItem("hikone_tab") || "party";
   let partyFilter = sessionStorage.getItem("hikone_party_filter") || "전체";
@@ -2965,6 +3107,7 @@
 
   /* ---------- 렌더 ---------- */
   function updateCounts() {
+    document.getElementById("count-notice").textContent = String(listOf("notice").length);
     document.getElementById("count-party").textContent = String(
       listOf("party").filter(function (p) {
         const info = partyInfo(p);
@@ -2991,7 +3134,8 @@
 
     const main = document.getElementById("main-content");
     main.innerHTML = "";
-    if (activeTab === "party") renderPartyTab(main);
+    if      (activeTab === "notice") renderNoticeTab(main);
+    else if (activeTab === "party") renderPartyTab(main);
     else if (activeTab === "guide") renderGuideTab(main);
     else if (activeTab === "free") renderFreeTab(main);
     else renderEventTab(main);
@@ -3006,6 +3150,25 @@
     const todayYmd = ymdOf(now);
     const todayName = WEEKDAY_KO[now.getDay()];
     const dayFilterDate = dateOfYmd(partyDay);
+
+    /* 📌 고정 공지는 파티 탭 맨 위에도 한 줄로 보여 준다 */
+    const pinnedNotices = listOf("notice").filter(function (n) { return n.pinned; });
+    if (pinnedNotices.length) {
+      const banner = el("button", "notice-banner");
+      banner.type = "button";
+      banner.title = "📢 공지 탭에서 전체 보기";
+      banner.appendChild(el("span", "pin", "📌"));
+      banner.appendChild(el("span", "txt", pinnedNotices[0].title || "공지"));
+      banner.appendChild(el("span", "more",
+        pinnedNotices.length > 1 ? "외 " + (pinnedNotices.length - 1) + "개 · 공지 보기" : "공지 보기"));
+      banner.addEventListener("click", function () {
+        activeTab = "notice";
+        sessionStorage.setItem("hikone_tab", activeTab);
+        confirmDeleteId = null;
+        render();
+      });
+      root.appendChild(banner);
+    }
 
     /* ---------- ① 모집 현황 요약 바 ---------- */
     const overview = el("section", "overview");
@@ -3591,6 +3754,167 @@
       showToast("저장하지 못했어요: " + err.message);
     }
     render();
+  }
+
+  /* ---------- 📢 공지 ---------- */
+  function renderNoticeTab(root) {
+    const admin = isAdmin();
+    const notices = listOf("notice").slice().sort(function (a, b) {
+      const pa = a.pinned ? 1 : 0;
+      const pb = b.pinned ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+    });
+
+    const bar = el("div", "section-bar");
+    const caption = el("span", "list-caption");
+    caption.appendChild(el("b", null, notices.length + "개"));
+    caption.appendChild(document.createTextNode("의 공지"));
+    bar.appendChild(caption);
+
+    if (admin) {
+      const addBtn = el("button", "btn btn-primary", "+ 공지 올리기");
+      addBtn.type = "button";
+      addBtn.addEventListener("click", openNoticeModal);
+      bar.appendChild(addBtn);
+    }
+    root.appendChild(bar);
+
+    if (notices.length === 0) {
+      root.appendChild(el("div", "empty-state", admin
+        ? "아직 등록된 공지가 없어요. '+ 공지 올리기'로 첫 공지를 올려 보세요!"
+        : "아직 등록된 공지가 없어요. 운영진 모드를 켜고 첫 공지를 올려 보세요!"));
+      return;
+    }
+
+    const list = el("div", "notice-list");
+    notices.forEach(function (notice) { list.appendChild(buildNoticeCard(notice, admin)); });
+    root.appendChild(list);
+  }
+
+  function buildNoticeCard(notice, admin) {
+    const card = el("article", "notice-card" + (notice.pinned ? " pinned" : ""));
+
+    const head = el("div", "notice-head");
+    const badges = el("div", "notice-badges");
+    if (notice.pinned) {
+      const pin = el("span", "pin-badge", "📌 고정");
+      pin.title = "맨 위에 고정된 공지";
+      badges.appendChild(pin);
+    }
+    badges.appendChild(el("span", "badge badge-content", "공지"));
+    head.appendChild(badges);
+    card.appendChild(head);
+
+    card.appendChild(el("h3", "notice-title", notice.title || "제목 없는 공지"));
+    if (notice.body) card.appendChild(el("div", "notice-body", notice.body));
+
+    const meta = el("div", "notice-meta");
+    meta.appendChild(el("span", null, (notice.author || "운영진") + " · " + formatDate(notice.createdAt)));
+    card.appendChild(meta);
+
+    if (!admin) return card;
+
+    const actions = el("div", "notice-actions");
+
+    const pinBtn = el("button", "btn btn-secondary btn-sm", notice.pinned ? "📌 고정 해제" : "📌 맨 위 고정");
+    pinBtn.type = "button";
+    pinBtn.addEventListener("click", async function () {
+      notice.pinned = !notice.pinned;
+      try {
+        await putItem("notice", notice);
+        showToast(notice.pinned ? "📌 맨 위에 고정했어요." : "고정을 풀었어요.");
+      } catch (err) {
+        showToast("저장하지 못했어요: " + err.message);
+      }
+      render();
+    });
+    actions.appendChild(pinBtn);
+
+    const isConfirming = confirmDeleteId === notice.id;
+    const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
+    delBtn.type = "button";
+    delBtn.addEventListener("click", async function () {
+      if (confirmDeleteId !== notice.id) {
+        confirmDeleteId = notice.id;
+        render();
+        return;
+      }
+      confirmDeleteId = null;
+      try {
+        await removeItem("notice", notice.id);
+        forgetMyItem(notice.id);
+        showToast("공지를 삭제했어요.");
+      } catch (err) {
+        showToast("삭제하지 못했어요: " + err.message);
+      }
+      render();
+    });
+    actions.appendChild(delBtn);
+
+    card.appendChild(actions);
+    return card;
+  }
+
+  function openNoticeModal() {
+    if (!isAdmin()) {
+      showToast("공지는 운영진만 올릴 수 있어요.");
+      render();
+      return;
+    }
+    modalTitle.textContent = "📢 새 공지 올리기";
+    modalForm.innerHTML = "";
+
+    const fTitle = createInputField("공지 제목", "title", "text", "", "예: 이번 주 파티 일정 안내");
+    fTitle.input.maxLength = 60;
+    const fBody = createTextareaField("공지 내용", "body", "클럽원에게 알릴 내용을 적어 주세요.");
+
+    const fPin = el("div", "field");
+    const pinRow = el("label", "check-row");
+    const pinCheck = document.createElement("input");
+    pinCheck.type = "checkbox";
+    pinRow.appendChild(pinCheck);
+    pinRow.appendChild(el("span", null, "📌 맨 위에 고정하기 (파티 탭 상단에도 보여요)"));
+    fPin.appendChild(pinRow);
+
+    const foot = el("div", "modal-foot");
+    const submit = el("button", "btn btn-primary", "공지 올리기");
+    submit.type = "submit";
+    foot.appendChild(submit);
+
+    modalForm.append(fTitle.wrap, fBody.wrap, fPin, foot);
+    modalForm.onsubmit = async function (e) {
+      e.preventDefault();
+      const title = fTitle.input.value.trim();
+      const body = fBody.textarea.value.trim();
+      if (!title) {
+        showToast("공지 제목을 적어 주세요.");
+        fTitle.input.focus();
+        return;
+      }
+      if (!body) {
+        showToast("공지 내용을 적어 주세요.");
+        fBody.textarea.focus();
+        return;
+      }
+      const notice = {
+        id: newId("n"),
+        title: title,
+        body: body,
+        pinned: pinCheck.checked,
+        author: getMyId() || "운영진",
+        createdAt: new Date().toISOString()
+      };
+      try {
+        await putItem("notice", notice);
+        modal.classList.remove("open");
+        showToast("📢 공지를 올렸어요!");
+      } catch (err) {
+        showToast("공지를 올리지 못했어요: " + err.message);
+      }
+      render();
+    };
+    modal.classList.add("open");
   }
 
   function renderGuideTab(root) {
