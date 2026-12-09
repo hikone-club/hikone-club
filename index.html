@@ -36,21 +36,40 @@
 <script>
   /* 계절 표시(html[data-season])를 첫 그림 전에 정해 둔다 — 첫 화면부터 맞는 계절 입자가 뜨도록.
      값 계산은 본문 스크립트가 한 번 더 하므로, 여기서는 '깜빡임 방지'만 한다.
-     · 한국 시간 기준 12~2 겨울 / 3~5 봄 / 6~8 여름 / 9~11 가을
-     · 운영진 모드(hikone_admin)가 켜져 있고 미리보기를 골라 두었으면 그 계절 */
+     · 한국 시간 기준 12~2 겨울 / 3~5 봄 / 6~8 여름 / 9~11 가을 (운영진 모드와 무관하게 항상 자동) */
   (function () {
     try {
       var month = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCMonth() + 1;
       var season = (month === 12 || month <= 2) ? "winter"
                  : (month <= 5) ? "spring"
                  : (month <= 8) ? "summer" : "autumn";
-      var pick = localStorage.getItem("hikone_season_preview") || "";
-      if (sessionStorage.getItem("hikone_admin") === "1" &&
-          /^(spring|summer|autumn|winter)$/.test(pick)) {
-        season = pick;
-      }
       document.documentElement.setAttribute("data-season", season);
     } catch (e) { /* 저장소가 막힌 환경 — 본문 스크립트가 다시 맞춘다 */ }
+  })();
+</script>
+<script>
+  /* 📔 수첩 표지 인트로를 이번 화면에 띄울지 첫 그림 전에 정한다.
+     · 모바일 폭(≤900px)에서만 — 넓은 화면(PC)은 CSS 가 display:none 이라 한 프레임도 안 그려진다
+     · 한 방문에 한 번만(sessionStorage) — 같은 세션의 새로고침·탭 이동에는 다시 뜨지 않는다
+     · ?tab=... 공유 링크로 특정 탭을 바로 열 때는 건너뛴다
+     · '동작 줄이기(prefers-reduced-motion)'를 켠 기기에서는 건너뛴다
+     조건이 하나라도 어긋나면 ci-on 을 붙이지 않는다(표지가 처음부터 보이지 않음). */
+  (function () {
+    var root = document.documentElement;
+    function off() { try { root.classList.remove("ci-on"); } catch (e) { } }
+    try {
+      root.classList.add("ci-on");
+      if (!window.matchMedia || !window.matchMedia("(max-width: 900px)").matches) { off(); return; }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { off(); return; }
+      try {
+        if (new URLSearchParams(location.search).has("tab")) { off(); return; }
+      } catch (e) { /* 옛 브라우저 — 쿼리를 못 읽으면 표지를 띄운다 */ }
+      if (sessionStorage.getItem("hikone_cover_seen")) { off(); return; }
+      sessionStorage.setItem("hikone_cover_seen", "1");
+    } catch (e) {
+      /* 저장소가 막힌 기기 — '한 번만'을 지킬 수 없으니 표지를 띄우지 않는다 */
+      off();
+    }
   })();
 </script>
 <style>
@@ -2389,76 +2408,8 @@
     margin: 0;
   }
 
-  /* 🍂 운영진 전용 — 계절 미리보기 (일반 클럽원 화면에는 보이지 않는다) */
-  .season-preview {
-    width: min(270px, 100%);
-    margin: 10px auto 2px;
-    padding: 8px 10px 9px;
-    font-family: var(--font-body);
-    text-align: left;
-    background: var(--sticky);
-    border: 1px dashed #e6d6b6;
-    border-radius: 8px;
-  }
-
-  .season-preview-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .season-preview-title {
-    font-size: 11.5px;
-    letter-spacing: .02em;
-    color: #8a6b2b;
-  }
-
-  .season-preview-now {
-    font-size: 10.5px;
-    color: #b3a184;
-  }
-
-  .season-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
-  }
-
-  .season-chip {
-    flex: 0 0 auto;
-    padding: 2px 8px 3px;
-    font: inherit;
-    font-family: var(--font-body);
-    font-size: 11.5px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #85796a;
-    background: #fffdf6;
-    border: 1px solid #e8dcc6;
-    border-radius: 999px;
-    cursor: pointer;
-    appearance: none;
-    transition: color .15s ease, background .15s ease, border-color .15s ease;
-  }
-
-  .season-chip:hover {
-    color: #7a6440;
-    background: #fdf3dd;
-    border-color: #dcc9a5;
-  }
-
-  .season-chip.on {
-    color: #7a5d20;
-    font-weight: 700;
-    background: var(--butter-soft);
-    border-color: #e2c891;
-  }
-
   @media (max-width: 880px) {
     .mascot-wrap { margin: 0 0 0 8px; }
-    .season-preview { width: min(250px, 100%); }
   }
 
   /* =========================================================
@@ -3674,9 +3625,201 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
   }
+
+  /* =========================================================
+     📔 수첩 표지 인트로 (모바일 전용 · 한 방문에 한 번)
+     ---------------------------------------------------------
+     · head 스크립트가 <html> 에 ci-on 을 붙였을 때만 보인다.
+       (모바일 폭 · 이번 세션 첫 진입 · ?tab= 없음 · 동작 줄이기 아님)
+     · 넓은 화면(PC)에서는 display:none 이라 단 한 프레임도 그려지지 않는다.
+     · pointer-events:none — 인트로가 클릭을 가로막지 않는다.
+     · 열림 애니메이션이 끝나면 본문 스크립트가 DOM 에서 지운다.
+     ========================================================= */
+  @keyframes ciOpen {
+    0%   { transform: rotateY(0deg);   animation-timing-function: cubic-bezier(.4,0,.7,.4); }
+    5%   { transform: rotateY(2.6deg); animation-timing-function: cubic-bezier(.42,.02,.58,.98); }
+    62%  { transform: rotateY(62deg);  animation-timing-function: cubic-bezier(.55,.1,.6,1); }
+    88%  { transform: rotateY(95deg);  animation-timing-function: linear; }
+    100% { transform: rotateY(112deg); }
+  }
+  @keyframes ciFade {
+    0%, 80% { opacity: 1; }
+    97%     { opacity: 0; }
+    100%    { opacity: 0; }
+  }
+
+  #cover-intro { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #cover-intro { display: none !important; }
+  }
+
+  @media (max-width: 900px) {
+    html.ci-on #cover-intro {
+      display: block; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+      perspective: 1550px; perspective-origin: 58% 46%;
+      animation: ciFade 1.5s linear both; animation-play-state: paused;
+    }
+    html.ci-on #cover-intro .ci-cover {
+      position: absolute; inset: 0; transform-origin: 0% 50%; transform-style: preserve-3d;
+      will-change: transform;
+      animation: ciOpen 1.5s cubic-bezier(.5,.02,.42,1) both; animation-play-state: paused;
+    }
+    /* 글꼴(Jua)이 준비된 뒤(최대 0.35초) ci-go 가 붙으면 그때부터 열린다 */
+    html.ci-on #cover-intro.ci-go { animation-play-state: running; }
+    html.ci-on #cover-intro.ci-go .ci-cover { animation-play-state: running; }
+
+    #cover-intro .ci-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    #cover-intro .ci-front {
+      background-color: #fdf6e6;
+      background-image:
+        radial-gradient(ellipse at 52% 38%, rgba(255,255,255,.85), rgba(255,255,255,0) 62%),
+        repeating-linear-gradient(0deg, rgba(122,99,73,.075) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(122,99,73,.075) 0 1px, transparent 1px 28px);
+      box-shadow: inset 0 0 120px rgba(150,122,88,.18);
+      filter: drop-shadow(-22px 16px 38px rgba(88,68,44,.38));
+    }
+    #cover-intro .ci-front:after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at 8% 50%, rgba(120,92,60,.16), rgba(120,92,60,0) 38%); }
+    /* 표지 테두리 */
+    #cover-intro .ci-frame { position: absolute; inset: 20px; border: 2px solid rgba(160,132,98,.5); border-radius: 14px; pointer-events: none; }
+    #cover-intro .ci-frame:after { content: ""; position: absolute; inset: 9px; border: 1px dashed rgba(170,142,106,.45); border-radius: 9px; }
+    /* 6공 스파인 */
+    #cover-intro .ci-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 76px;
+      background: linear-gradient(90deg, rgba(196,171,138,.42), rgba(214,192,162,.12) 62%, rgba(214,192,162,0));
+      border-right: 1px dashed rgba(160,132,98,.35); }
+    #cover-intro .ci-hole { position: absolute; left: 24px; width: 26px; height: 26px; border-radius: 50%;
+      background: #f6edda; border: 3px solid #cbb695; box-shadow: inset 0 2px 4px rgba(120,92,60,.35), 0 1px 0 rgba(255,255,255,.7); }
+    /* 리본 */
+    #cover-intro .ci-ribbon { position: absolute; top: 0; left: 74%; width: 58px; height: 34%;
+      background: linear-gradient(180deg,#f8c3ce,#efa6b8 55%,#e492a8);
+      clip-path: polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
+      box-shadow: 4px 0 10px rgba(160,110,120,.18), inset -6px 0 10px rgba(255,255,255,.45), inset 6px 0 10px rgba(180,120,135,.18); }
+    #cover-intro .ci-ribbon-2 { position: absolute; top: 0; left: calc(74% + 62px); width: 22px; height: 28%;
+      background: linear-gradient(180deg,#fbd4dc,#f0b3c2); opacity: .75;
+      clip-path: polygon(0 0,100% 0,100% 100%,50% 88%,0 100%); }
+    /* 스티커 */
+    #cover-intro .ci-sticker { position: absolute; display: flex; align-items: center; justify-content: center;
+      background: #fffdf6; border-radius: 50%; box-shadow: 0 6px 14px rgba(140,115,85,.22), inset 0 0 0 3px #fff;
+      font-size: 34px; line-height: 1; }
+    #cover-intro .st-1 { width: 86px; height: 86px; top: 12%; right: 9%; transform: rotate(11deg); background: #fde7ee; }
+    #cover-intro .st-2 { width: 78px; height: 78px; bottom: 15%; right: 13%; transform: rotate(-8deg); background: #e8f2e2; }
+    #cover-intro .st-3 { width: 66px; height: 66px; bottom: 20%; left: 12%; transform: rotate(7deg); background: #eaf0fa; font-size: 26px; }
+    /* 가운데 */
+    #cover-intro .ci-center { position: absolute; inset: 0; padding-left: 76px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; }
+    #cover-intro .ci-mascot { width: 104px; height: 104px; object-fit: contain; transform: rotate(-6deg);
+      filter: drop-shadow(0 8px 12px rgba(140,115,85,.28)); margin-bottom: 6px; }
+    #cover-intro .ci-kicker { font-family: "Pretendard", system-ui, sans-serif; font-size: 13px; letter-spacing: 3.2px; color: #b39c80; font-weight: 600; }
+    #cover-intro .ci-title { font-family: "Jua", "Pretendard", sans-serif; font-weight: 400; margin: 8px 0 2px;
+      font-size: clamp(54px,7.2vw,92px); color: #5d4838; letter-spacing: 2px; line-height: 1.06;
+      text-shadow: 0 2px 0 rgba(255,255,255,.85), 0 8px 18px rgba(140,115,85,.18); }
+    #cover-intro .ci-sub { font-family: "Pretendard", system-ui, sans-serif; font-size: 12px; letter-spacing: 7px; color: #c4ac8e; margin-top: 6px; }
+    #cover-intro .ci-rule { width: 150px; height: 0; border-top: 2px dashed rgba(170,142,106,.55); margin: 20px 0 16px; position: relative; }
+    #cover-intro .ci-rule:before, #cover-intro .ci-rule:after { content: ""; position: absolute; top: -5px; width: 8px; height: 8px;
+      border-radius: 50%; background: rgba(190,160,124,.6); }
+    #cover-intro .ci-rule:before { left: -4px; }
+    #cover-intro .ci-rule:after { right: -4px; }
+    #cover-intro .ci-hint { font-family: "Pretendard", system-ui, sans-serif; font-size: 13px; color: #a8917a;
+      border: 1px solid rgba(180,152,118,.55); border-radius: 999px; padding: 7px 18px 8px; background: rgba(255,255,255,.55);
+      box-shadow: 0 2px 6px rgba(150,122,88,.12); }
+    #cover-intro .ci-foot { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center;
+      font-family: "Pretendard", system-ui, sans-serif; font-size: 11.5px; letter-spacing: 2.4px; color: #b8a284; }
+    /* 뒤표지(속표지) */
+    #cover-intro .ci-back { transform: rotateY(180deg);
+      background-color: #f4e9d2;
+      background-image: radial-gradient(ellipse at 60% 45%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%),
+        repeating-linear-gradient(0deg, rgba(122,99,73,.05) 0 1px, transparent 1px 28px);
+      box-shadow: inset 0 0 100px rgba(150,122,88,.22); }
+    #cover-intro .ci-back-in { position: absolute; inset: 20px; border: 2px solid rgba(160,132,98,.32); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; }
+    #cover-intro .ci-back-in span { font-family: "Jua", sans-serif; font-size: 26px; color: rgba(140,113,80,.32); letter-spacing: 6px; }
+  }
+
+  @media (max-width: 560px) {
+    #cover-intro .ci-spine { width: 48px; }
+    #cover-intro .ci-hole { left: 14px; width: 20px; height: 20px; border-width: 2.5px; }
+    #cover-intro .ci-center { padding-left: 48px; }
+    #cover-intro .ci-ribbon { left: 70%; width: 44px; }
+    #cover-intro .ci-ribbon-2 { left: calc(70% + 48px); width: 18px; }
+    #cover-intro .ci-mascot { width: 78px; height: 78px; }
+    #cover-intro .st-1 { width: 64px; height: 64px; font-size: 26px; top: 10%; right: 7%; }
+    #cover-intro .st-2 { display: none; }
+    #cover-intro .st-3 { width: 52px; height: 52px; font-size: 20px; bottom: 16%; left: 8%; }
+    #cover-intro .ci-kicker { font-size: 11px; letter-spacing: 2.4px; }
+    #cover-intro .ci-sub { font-size: 10px; letter-spacing: 5px; }
+    #cover-intro .ci-rule { width: 110px; margin: 16px 0 12px; }
+    #cover-intro .ci-hint { font-size: 12px; padding: 6px 14px 7px; }
+    #cover-intro .ci-foot { font-size: 10px; letter-spacing: 1.8px; bottom: 37px; }
+  }
 </style>
 </head>
 <body>
+<!-- 📔 수첩 표지 인트로 — 모바일에서 한 방문에 한 번만, 열리고 나면 지워진다 (CSS·스크립트는 head/끝 참고) -->
+<div id="cover-intro" aria-hidden="true">
+  <div class="ci-cover">
+    <div class="ci-face ci-front">
+      <div class="ci-frame"></div>
+      <div class="ci-spine">
+        <div class="ci-hole" style="top:12%"></div><div class="ci-hole" style="top:27%"></div>
+        <div class="ci-hole" style="top:42%"></div><div class="ci-hole" style="top:57%"></div>
+        <div class="ci-hole" style="top:72%"></div><div class="ci-hole" style="top:87%"></div>
+      </div>
+      <div class="ci-ribbon"></div>
+      <div class="ci-ribbon-2"></div>
+      <div class="ci-sticker st-1">🎀</div>
+      <div class="ci-sticker st-2">🌿</div>
+      <div class="ci-sticker st-3">⭐</div>
+      <div class="ci-center">
+        <img class="ci-mascot" src="assets/leaf-chick.png?v=leaf2" alt="" draggable="false">
+        <div class="ci-kicker">테일즈위버 · 하이아칸</div>
+        <h1 class="ci-title">히코네가족</h1>
+        <div class="ci-sub">CLUB DIARY</div>
+        <div class="ci-rule"></div>
+        <div class="ci-hint">▸ 덮개를 열면 시작돼요</div>
+      </div>
+      <div class="ci-foot">SINCE 2026 · 오늘도 즐테하세요☆</div>
+    </div>
+    <div class="ci-face ci-back"><div class="ci-back-in"><span>히코네가족</span></div></div>
+  </div>
+</div>
+<script>
+  /* 📔 표지 인트로 — 덮개가 열리는 1.5초가 끝나면 DOM 에서 지운다.
+     head 스크립트가 ci-on 을 붙이지 않았으면(넓은 화면·새로고침·공유 링크 등) 표지는 즉시 지운다. */
+  (function () {
+    var root = document.documentElement;
+    var el = document.getElementById("cover-intro");
+    if (!el) return;
+    if (!root.classList.contains("ci-on")) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      return;
+    }
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      try { root.classList.remove("ci-on"); } catch (e) { }
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      el.classList.add("ci-go");
+      setTimeout(finish, 1600); /* 애니메이션 1.5초 + 여유 */
+    }
+    /* 제목 글꼴(Jua)이 첫 화면에서 바뀌지 않게 — 최대 0.35초만 기다린다 */
+    var kick = setTimeout(start, 350);
+    try {
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load("400 84px Jua", "히코네가족").then(function () {
+          clearTimeout(kick); start();
+        }, function () { /* 글꼴을 못 불러오면 위 타이머가 시작한다 */ });
+      }
+    } catch (e) { /* 글꼴 API 가 없으면 위 타이머가 시작한다 */ }
+    setTimeout(finish, 3500); /* 어떤 이유로든 애니메이션이 안 끝나도 표지가 남지 않게 */
+  })();
+</script>
 <div class="desk">
   <div class="notebook">
     <div class="binder" aria-hidden="true">
@@ -3814,19 +3957,6 @@
         <p>하이아칸 서버 · 히코네가족</p>
         <p class="foot-note-sub">오늘도 즐테하세요☆</p>
         <div class="visit-note is-hidden" id="visit-note" aria-live="polite"></div>
-        <div class="season-preview is-hidden" id="season-preview">
-          <div class="season-preview-head">
-            <span class="season-preview-title">🍃 계절 미리보기</span>
-            <span class="season-preview-now" id="season-preview-now"></span>
-          </div>
-          <div class="season-chips" role="group" aria-label="계절 미리보기">
-            <button class="season-chip" type="button" data-season-pick="auto" aria-pressed="false">자동</button>
-            <button class="season-chip" type="button" data-season-pick="spring" aria-pressed="false">🌸 봄</button>
-            <button class="season-chip" type="button" data-season-pick="summer" aria-pressed="false">☀️ 여름</button>
-            <button class="season-chip" type="button" data-season-pick="autumn" aria-pressed="false">🍂 가을</button>
-            <button class="season-chip" type="button" data-season-pick="winter" aria-pressed="false">❄️ 겨울</button>
-          </div>
-        </div>
         <p class="foot-admin">
           <button class="admin-btn" id="admin-btn" type="button" aria-pressed="false">🔑 운영진</button>
         </p>
@@ -4439,7 +4569,6 @@
     } catch (e) { /* 저장이 막힌 환경이면 이번 화면에서만 동작 */ }
     syncAdminUI();
     syncVisitNote();
-    applySeason(false);   /* 운영진이 되면 계절 미리보기 칸이 나타나고, 끄면 자동(실제 계절)로 돌아간다 */
   }
 
   /* ---------- 👀 일별 방문자 수 (운영진 전용 표시) ----------
@@ -8121,22 +8250,16 @@
   /* =========================================================
      🍂 계절 분위기 — 12~2 겨울 · 3~5 봄 · 6~8 여름 · 9~11 가을
      ---------------------------------------------------------
-     · 한국 시간(KST) 날짜로 계절을 고른다.
-     · 운영진 모드에서만 '계절 미리보기'가 보이고, 고른 계절은 이 기기의
-       localStorage(hikone_season_preview)에 남는다. 운영진 모드를 끄면
-       곷바로 자동(실제 계절)으로 돌아가므로, 다른 클럽원이 엉둥한 계절을
-       보는 일은 없다.
+     · 한국 시간(KST) 날짜로 계절을 고른다(항상 자동 · 운영진 모드와 무관).
      · 효과는 캔버스 하나에 그린다. 파티클 수를 제한하고, 탭이 가려지면
        멈추며, 움직임 줄이기 설정이면 아예 그리지 않는다.
      ========================================================= */
-  const SEASON_PREVIEW_KEY = "hikone_season_preview";
   const SEASON_INFO = {
     spring: { label: "봄", icon: "🌸" },
     summer: { label: "여름", icon: "☀️" },
     autumn: { label: "가을", icon: "🍂" },
     winter: { label: "겨울", icon: "❄️" }
   };
-  let seasonPickMemory = null;   /* 저장소가 막힌 기기에서도 이번 화면에서는 골라 둔 계절을 쓴다 */
 
   function kstMonthNumber(dateObj) {
     const d = dateObj ? new Date(dateObj.getTime()) : new Date();
@@ -8153,19 +8276,6 @@
 
   function autoSeason() {
     return seasonOfMonth(kstMonthNumber(new Date()));
-  }
-
-  function savedSeasonPreview() {
-    let v;
-    if (seasonPickMemory !== null) v = seasonPickMemory;
-    else {
-      try { v = String(localStorage.getItem(SEASON_PREVIEW_KEY) || ""); } catch (e) { v = ""; }
-    }
-    return SEASON_INFO[v] ? v : "";
-  }
-
-  function currentSeason() {
-    return (isAdmin() ? savedSeasonPreview() : "") || autoSeason();
   }
 
   /* ---------- 캔버스 파티클 (눈 · 벚꽃잎 · 반딧불 · 낙엽) ---------- */
@@ -8503,55 +8613,14 @@
     return { setSeason: setSeason, resize: resize, stop: stop };
   })();
 
-  /* ---------- 계절 미리보기 — 운영진 전용 (footer) ---------- */
-  const seasonPreviewBox = document.getElementById("season-preview");
-  const seasonPreviewNow = document.getElementById("season-preview-now");
-  const seasonChips = seasonPreviewBox
-    ? Array.prototype.slice.call(seasonPreviewBox.querySelectorAll("[data-season-pick]"))
-    : [];
-
-  function syncSeasonPreview() {
-    if (!seasonPreviewBox) return;
-    const admin = isAdmin();
-    seasonPreviewBox.classList.toggle("is-hidden", !admin);
-    if (!admin) return;
-    const pick = savedSeasonPreview();
-    const now = currentSeason();
-    if (seasonPreviewNow) {
-      seasonPreviewNow.textContent =
-        (pick ? "미리보기" : "자동") + " · " + SEASON_INFO[now].icon + " " + SEASON_INFO[now].label;
-    }
-    seasonChips.forEach(function (btn) {
-      const on = btn.getAttribute("data-season-pick") === (pick || "auto");
-      btn.classList.toggle("on", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-
-  function applySeason(withToast) {
-    const s = currentSeason();
+  /* ---------- 계절 적용 — 실제 날짜의 계절을 html[data-season] 과 파티클에 반영 ---------- */
+  function applySeason() {
+    const s = autoSeason();
     document.documentElement.setAttribute("data-season", s);
     seasonEffect.setSeason(s);
-    syncSeasonPreview();
-    if (withToast && SEASON_INFO[s]) {
-      showToast(SEASON_INFO[s].icon + " " + SEASON_INFO[s].label + " 분위기로 바뀌었어요");
-    }
   }
 
-  seasonChips.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const v = btn.getAttribute("data-season-pick");
-      const pick = (v && v !== "auto") ? v : "";
-      seasonPickMemory = pick;
-      try {
-        if (pick) localStorage.setItem(SEASON_PREVIEW_KEY, pick);
-        else localStorage.removeItem(SEASON_PREVIEW_KEY);
-      } catch (e) { /* 저장이 막힌 기기면 이번 화면에서만 */ }
-      applySeason(true);
-    });
-  });
-
-  applySeason(false);
+  applySeason();
 
 })();
 
