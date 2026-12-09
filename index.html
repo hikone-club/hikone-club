@@ -3075,6 +3075,152 @@
   a.text-link:hover,
   a.text-link:focus-visible { color: #a9637a; }
 
+  /* ---------- 🎵 BGM 미니 플레이어 ---------- */
+  /* 탭 컨텐츠(#main-content) 바깥에 두어 탭을 바꿔도 재생이 이어진다.
+     6공 파스텔 다이어리 톤: 크림 종이 바탕 + 점선 대신 얇은 테두리 + 둥근 알약 */
+  .bgm-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 14px 0 -4px;
+    min-width: 0;
+  }
+
+  .bgm-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 5px 9px 5px 6px;
+    background: linear-gradient(180deg, #fffcf3, #fdf2dd);
+    border: 1px solid #ecd9b6;
+    border-radius: 999px;
+    box-shadow: 0 10px 18px -18px rgba(96, 76, 52, .8), inset 0 1px 0 #fff;
+  }
+
+  .bgm-disc {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    font-family: var(--font-hand);
+    font-size: 13px;
+    line-height: 1;
+    color: #fffdf6;
+    background: radial-gradient(circle at 34% 28%, #dda7b2, #c98595);
+    border-radius: 50%;
+    box-shadow: inset 0 -2px 4px rgba(120, 60, 74, .3);
+  }
+
+  .bgm-disc.is-spinning { animation: bgm-spin 3.4s linear infinite; }
+
+  @keyframes bgm-spin { to { transform: rotate(360deg); } }
+
+  .bgm-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 3px 10px 4px;
+    font-family: var(--font-hand);
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #a9637a;
+    background: #fffdf8;
+    border: 1px solid #eccfd6;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, border-color .16s ease;
+  }
+
+  .bgm-play:hover { background: var(--rose-soft); }
+
+  .bgm-play.is-on {
+    color: #fffdf8;
+    background: #c98595;
+    border-color: #c98595;
+  }
+
+  .bgm-play-ico {
+    font-size: 9.5px;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .bgm-now {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .bgm-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-hand);
+    font-size: 14.5px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #6b5744;
+  }
+
+  .bgm-sub {
+    flex: 0 0 auto;
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #b2a693;
+    white-space: nowrap;
+  }
+
+  .bgm-next {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 10.5px;
+    line-height: 1;
+    color: #8a7a62;
+    background: #fbf3e2;
+    border: 1px solid #eaddc4;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background .16s ease, transform .16s ease;
+  }
+
+  .bgm-next:hover { background: #f6ead2; }
+  .bgm-next:active { transform: scale(.94); }
+
+  .bgm-bar.is-failed .bgm-disc { background: radial-gradient(circle at 34% 28%, #d9c3ad, #c2b09b); }
+  .bgm-bar.is-failed .bgm-sub { color: #c08d8d; }
+
+  /* 유튜브 플레이어는 화면에 보이지 않게만 둔다.
+     display:none 이면 모바일 브라우저가 재생을 막는 경우가 있어 1px + 투명으로 숨긴다. */
+  .bgm-hidden-player {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: .01;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .bgm-hidden-player iframe {
+    width: 220px;
+    height: 130px;
+    border: 0;
+  }
+
   /* ---------- 모바일 ---------- */
   @media (max-width: 880px) {
     body { padding: 14px 12px 44px; }
@@ -3249,6 +3395,19 @@
 
     .card-tools .btn { font-size: 13px; }
 
+    /* BGM 바: 폰에서는 폭을 꽉 채우고 곡명이 남는 자리를 차지한다 */
+    .bgm-row { justify-content: stretch; margin: 12px 0 0; }
+
+    .bgm-bar { display: flex; width: 100%; gap: 6px; padding: 5px 7px 5px 5px; }
+
+    .bgm-now { flex: 1 1 auto; }
+
+    .bgm-play { padding: 3px 8px 4px; font-size: 12.5px; }
+
+    .bgm-title { font-size: 14px; }
+
+    .bgm-sub { font-size: 10px; }
+
     .modal-body { padding: 22px 16px 16px; }
   }
 
@@ -3259,6 +3418,10 @@
     .club-name { font-size: 24px; }
     .card-title { font-size: 17.5px; }
     .event-panel-title { font-size: 19px; }
+    .bgm-play { padding: 3px 6px 4px; font-size: 12px; }
+    .bgm-title { font-size: 13px; }
+    .bgm-sub { display: none; }
+
     .wait-tag { display: none; }
   }
 
@@ -3302,6 +3465,25 @@
           <span class="my-id-hint" id="my-id-hint">입력해 두면 원터치 신청</span>
         </div>
       </header>
+
+      <!-- 🎵 BGM 미니 플레이어 — 탭 컨텐츠 바깥에 두어 탭을 바꿔도 재생이 이어진다 -->
+      <div class="bgm-row">
+        <div class="bgm-bar" id="bgm-bar" role="group" aria-label="BGM 미니 플레이어">
+          <span class="bgm-disc" id="bgm-disc" aria-hidden="true">♪</span>
+          <button class="bgm-play" id="bgm-play" type="button" aria-pressed="false" aria-label="BGM 재생">
+            <span class="bgm-play-ico" id="bgm-play-ico" aria-hidden="true">▶</span>
+            <span class="bgm-play-txt" id="bgm-play-txt">BGM</span>
+          </button>
+          <span class="bgm-now">
+            <span class="bgm-title" id="bgm-title">Reminiscence</span>
+            <span class="bgm-sub" id="bgm-sub">1 / 2</span>
+          </span>
+          <button class="bgm-next" id="bgm-next" type="button" aria-label="다음 곡" title="다음 곡">⏭</button>
+        </div>
+      </div>
+
+      <!-- 유튜브 IFrame 플레이어 자리 (1px·투명 — display:none 금지) -->
+      <div class="bgm-hidden-player" id="bgm-hidden-player" aria-hidden="true"><div id="bgm-player-slot"></div></div>
 
       <p class="club-tagline">누구나 자유롭게 파티 모집하고 참여해요</p>
 
@@ -7669,6 +7851,263 @@
      안드로이드 크롬에서 '앱 설치'가 가능하도록 등록만 한다.
      캐시는 하지 않으므로(sw.js pass-through) 업데이트가 바로 반영된다.
      실패해도 사이트는 그대로 동작한다. */
+  /* =========================================================
+     🎵 BGM 미니 플레이어 (YouTube IFrame Player API)
+     ---------------------------------------------------------
+     · 탭 컨텐츠(#main-content) 바깥의 .bgm-bar 하나만 다룬다.
+       탭을 바꿔도 이 스크립트는 다시 실행되지 않으므로 소리가 이어진다.
+     · 자동 재생 없음 — '▶ BGM'을 누를 때 유튜브 플레이어가 재생을 시작한다.
+     · 한 곡이 끝나면(ENDED) 자동으로 다음 곡으로 넘어가 두 곡을 순환한다.
+     · 유튜브가 막히거나 오프라인이어도 페이지의 다른 기능은 건드리지 않는다.
+     ========================================================= */
+  (function () {
+    "use strict";
+
+    const BGM_TRACKS = [
+      { title: "Reminiscence", videoId: "mlFDY5TMgeg" },
+      { title: "Indelight", videoId: "EW8unikAdyU" },
+      { title: "열지 않았던 작은 상자", videoId: "xf1LiJIHtNc" }
+    ];
+    const BGM_IDX_KEY = "hikone_bgm_idx";
+
+    const bar = document.getElementById("bgm-bar");
+    const disc = document.getElementById("bgm-disc");
+    const playBtn = document.getElementById("bgm-play");
+    const playIco = document.getElementById("bgm-play-ico");
+    const playTxt = document.getElementById("bgm-play-txt");
+    const titleEl = document.getElementById("bgm-title");
+    const subEl = document.getElementById("bgm-sub");
+    const nextBtn = document.getElementById("bgm-next");
+    if (!bar || !disc || !playBtn || !playIco || !playTxt || !titleEl || !subEl || !nextBtn) return;
+
+    let bgmIdx = 0;
+    try {
+      const savedIdx = parseInt(sessionStorage.getItem(BGM_IDX_KEY), 10);
+      if (savedIdx >= 0 && savedIdx < BGM_TRACKS.length) bgmIdx = savedIdx;
+    } catch (e) { /* 저장이 막힌 기기면 첫 곡부터 */ }
+
+    let player = null;
+    let playerReady = false;
+    let apiState = "idle";   /* idle | loading | ready | failed */
+    let apiWaiters = [];
+    let wantPlay = false;    /* 사용자가 재생을 원하는 상태 */
+    let playing = false;     /* 실제로 소리가 나는 중 */
+    let opening = false;     /* 플레이어를 처음 켜는 중 */
+    let failing = false;     /* 이 곡을 재생할 수 없음 */
+
+    const NEXT = function (i) { return BGM_TRACKS[(i + BGM_TRACKS.length) % BGM_TRACKS.length]; };
+
+    function renderBgm() {
+      const track = BGM_TRACKS[bgmIdx];
+      titleEl.textContent = track.title;
+      if (opening) {
+        playIco.textContent = "…";
+        playTxt.textContent = "여는 중";
+      } else if (playing) {
+        playIco.textContent = "❚❚";
+        playTxt.textContent = "일시정지";
+      } else {
+        playIco.textContent = "▶";
+        playTxt.textContent = "BGM";
+      }
+      playBtn.classList.toggle("is-on", playing && !opening);
+      playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+      playBtn.setAttribute("aria-label", playing ? track.title + " 일시정지" : "BGM 재생");
+      disc.classList.toggle("is-spinning", playing);
+      bar.classList.toggle("is-failed", failing);
+      subEl.textContent = failing ? "재생 불가" : (bgmIdx + 1) + " / " + BGM_TRACKS.length;
+      nextBtn.title = "다음 곡 · " + NEXT(bgmIdx + 1).title;
+      nextBtn.setAttribute("aria-label", "다음 곡: " + NEXT(bgmIdx + 1).title);
+    }
+
+    function saveBgmIdx() {
+      try { sessionStorage.setItem(BGM_IDX_KEY, String(bgmIdx)); } catch (e) { /* ignore */ }
+    }
+
+    function flushApiWaiters(err) {
+      const list = apiWaiters.slice();
+      apiWaiters.length = 0;
+      list.forEach(function (fn) { try { fn(err); } catch (e) { /* ignore */ } });
+    }
+
+    /* 유튜브 IFrame API 는 한 번만 불러온다 (여러 번 불러도 콜백은 모두 받는다) */
+    function loadYouTubeApi(cb) {
+      if (window.YT && typeof window.YT.Player === "function") { cb(null); return; }
+      if (apiState === "failed") { cb(new Error("api-failed")); return; }
+      apiWaiters.push(cb);
+      if (apiState === "loading") return;
+      apiState = "loading";
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prevReady === "function") { try { prevReady(); } catch (e) { /* ignore */ } }
+        apiState = "ready";
+        flushApiWaiters(null);
+      };
+      try {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        tag.onerror = function () {
+          apiState = "failed";
+          flushApiWaiters(new Error("api-failed"));
+        };
+        document.head.appendChild(tag);
+      } catch (e) {
+        apiState = "failed";
+        flushApiWaiters(e);
+      }
+    }
+
+    function ensurePlayer(cb) {
+      if (player) { cb(null); return; }
+      loadYouTubeApi(function (err) {
+        if (err || !window.YT || typeof window.YT.Player !== "function") {
+          cb(err || new Error("api-failed"));
+          return;
+        }
+        const slot = document.getElementById("bgm-player-slot");
+        if (!slot) { cb(new Error("no-slot")); return; }
+        try {
+          player = new window.YT.Player(slot, {
+            width: 220,
+            height: 130,
+            videoId: BGM_TRACKS[bgmIdx].videoId,
+            playerVars: {
+              autoplay: 0,
+              controls: 0,
+              disablekb: 1,
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1
+            },
+            events: {
+              onReady: function () {
+                playerReady = true;
+                cb(null);
+              },
+              onStateChange: onBgmState,
+              onError: onBgmError
+            }
+          });
+        } catch (e) {
+          player = null;
+          cb(e);
+        }
+      });
+    }
+
+    function onBgmState(ev) {
+      const S = window.YT && window.YT.PlayerState;
+      if (!S || !ev) return;
+      if (ev.data === S.PLAYING) {
+        playing = true;
+        opening = false;
+        failing = false;
+        renderBgm();
+      } else if (ev.data === S.BUFFERING) {
+        playing = true;
+        renderBgm();
+      } else if (ev.data === S.PAUSED) {
+        playing = false;
+        opening = false;
+        renderBgm();
+      } else if (ev.data === S.ENDED) {
+        playing = false;
+        /* 한 곡이 끝나면 다음 곡으로 — 두 곡을 계속 돌려 듣는다 */
+        switchTrack(bgmIdx + 1, true);
+      }
+    }
+
+    function onBgmError() {
+      playing = false;
+      opening = false;
+      wantPlay = false;
+      failing = true;
+      renderBgm();
+    }
+
+    function switchTrack(nextIdx, autoplay) {
+      bgmIdx = ((nextIdx % BGM_TRACKS.length) + BGM_TRACKS.length) % BGM_TRACKS.length;
+      failing = false;
+      saveBgmIdx();
+      const track = BGM_TRACKS[bgmIdx];
+      if (player && typeof player.loadVideoById === "function") {
+        try {
+          if (autoplay) {
+            wantPlay = true;
+            player.loadVideoById(track.videoId);
+          } else {
+            wantPlay = false;
+            playing = false;
+            if (typeof player.cueVideoById === "function") player.cueVideoById(track.videoId);
+          }
+        } catch (e) { /* 플레이어가 아직 준비되지 않았으면 표시만 바꾼다 */ }
+      }
+      renderBgm();
+    }
+
+    function togglePlay() {
+      if (apiState === "failed" && !player) apiState = "idle"; /* 다시 한 번 시도 */
+
+      if (!player) {
+        if (opening) return;
+        opening = true;
+        failing = false;
+        renderBgm();
+        const guard = setTimeout(function () {
+          if (opening) { opening = false; failing = true; playing = false; renderBgm(); }
+        }, 15000);
+        ensurePlayer(function (err) {
+          clearTimeout(guard);
+          opening = false;
+          if (err) { playing = false; failing = true; renderBgm(); return; }
+          wantPlay = true;
+          try { player.playVideo(); } catch (e) { failing = true; }
+          renderBgm();
+        });
+        return;
+      }
+
+      if (playing) {
+        wantPlay = false;
+        playing = false;
+        try { player.pauseVideo(); } catch (e) { /* ignore */ }
+        renderBgm();
+      } else {
+        wantPlay = true;
+        failing = false;
+        try { player.playVideo(); } catch (e) { failing = true; }
+        renderBgm();
+      }
+    }
+
+    playBtn.addEventListener("click", function () {
+      try { togglePlay(); } catch (e) { /* BGM 이 실패해도 페이지는 그대로 */ }
+    });
+
+    nextBtn.addEventListener("click", function () {
+      try { switchTrack(bgmIdx + 1, playing || wantPlay); } catch (e) { /* ignore */ }
+    });
+
+    renderBgm();
+
+    /* 페이지 로딩이 끝난 뒤 조용히 플레이어만 준비해 둔다 (소리는 사용자가 누를 때부터) */
+    function bootBgmPlayer() {
+      try {
+        ensurePlayer(function (err) {
+          if (err) { /* 유튜브가 막힌 환경 — 재생 버튼을 누르면 다시 시도한다 */ return; }
+          renderBgm();
+        });
+      } catch (e) { /* ignore */ }
+    }
+
+    if (document.readyState === "complete") {
+      setTimeout(bootBgmPlayer, 400);
+    } else {
+      window.addEventListener("load", function () { setTimeout(bootBgmPlayer, 400); });
+    }
+  })();
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js?v=club2").catch(function () {});
