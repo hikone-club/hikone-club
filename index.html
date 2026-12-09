@@ -3640,10 +3640,10 @@
   }
 
   /* =========================================================
-     📔 수첩 표지 인트로 (모바일 전용 · 한 방문에 한 번)
+     📔 수첩 표지 인트로 (모바일 전용 · 하루 한 번)
      ---------------------------------------------------------
      · head 스크립트가 <html> 에 ci-on 을 붙였을 때만 보인다.
-       (모바일 폭 · 이번 세션 첫 진입 · ?tab= 없음 · 동작 줄이기 아님)
+       (모바일 폭 · 오늘 처음 진입 · ?tab= 없음 · 동작 줄이기 아님)
      · 넓은 화면(PC)에서는 display:none 이라 단 한 프레임도 그려지지 않는다.
      · 표지를 눌러야 열린다 — 그 전에는 표지가 뒤 페이지 클릭을 막는다(pointer-events:auto).
      · 열림 애니메이션(1.5초)이 끝나면 본문 스크립트가 DOM 에서 지운다.
@@ -3733,8 +3733,8 @@
     #cover-intro .st-1 { width: 86px; height: 86px; top: 12%; right: 9%; transform: rotate(11deg); background: #fde7ee; }
     #cover-intro .st-2 { width: 78px; height: 78px; bottom: 15%; right: 13%; transform: rotate(-8deg); background: #e8f2e2; }
     #cover-intro .st-3 { width: 66px; height: 66px; bottom: 20%; left: 12%; transform: rotate(7deg); background: #eaf0fa; font-size: 26px; }
-    /* 가운데 */
-    #cover-intro .ci-center { position: absolute; inset: 0; padding-left: 76px; display: flex; flex-direction: column;
+    /* 가운데 — 스파인 폭의 절반(76/2=38px)만큼 왼쪽으로: 스파인을 포함한 표지 전체에서 좌우가 대칭으로 보이게 */
+    #cover-intro .ci-center { position: absolute; inset: 0; padding-left: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center;
       transform-origin: 52% 50%; animation: ciBreathe 3.6s ease-in-out infinite; }
     #cover-intro .ci-mascot { width: 104px; height: 104px; object-fit: contain; transform: rotate(-6deg);
@@ -3775,7 +3775,7 @@
   @media (max-width: 560px) {
     #cover-intro .ci-spine { width: 48px; }
     #cover-intro .ci-hole { left: 14px; width: 20px; height: 20px; border-width: 2.5px; }
-    #cover-intro .ci-center { padding-left: 48px; }
+    #cover-intro .ci-center { padding-left: 0; /* 스파인 48px 의 절반(24px)만큼 왼쪽으로 */ }
     #cover-intro .ci-ribbon { left: 70%; width: 44px; }
     #cover-intro .ci-ribbon-2 { left: calc(70% + 48px); width: 18px; }
     #cover-intro .ci-mascot { width: 78px; height: 78px; }
