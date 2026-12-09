@@ -33,6 +33,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>
+  /* 계절 표시(html[data-season])를 첫 그림 전에 정해 둔다 — 산타 모자·계절 빛깔이 늦게 튀어나오지 않도록.
+     값 계산은 본문 스크립트가 한 번 더 하므로, 여기서는 '깜빡임 방지'만 한다.
+     · 한국 시간 기준 12~2 겨울 / 3~5 봄 / 6~8 여름 / 9~11 가을
+     · 운영진 모드(hikone_admin)가 켜져 있고 미리보기를 골라 두었으면 그 계절 */
+  (function () {
+    try {
+      var month = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCMonth() + 1;
+      var season = (month === 12 || month <= 2) ? "winter"
+                 : (month <= 5) ? "spring"
+                 : (month <= 8) ? "summer" : "autumn";
+      var pick = localStorage.getItem("hikone_season_preview") || "";
+      if (sessionStorage.getItem("hikone_admin") === "1" &&
+          /^(spring|summer|autumn|winter)$/.test(pick)) {
+        season = pick;
+      }
+      document.documentElement.setAttribute("data-season", season);
+    } catch (e) { /* 저장소가 막힌 환경 — 본문 스크립트가 다시 맞춘다 */ }
+  })();
+</script>
 <style>
   /* =========================================================
      히코네가족 · 아기자기 다이어리 (6공 수첩) 테마
@@ -2338,6 +2358,155 @@
   }
 
   /* =========================================================
+     🍂 계절 분위기 — 12~2 겨울 · 3~5 봄 · 6~8 여름 · 9~11 가을
+     ---------------------------------------------------------
+     · 책상(종이 뒤)에는 계절 빛깔을 옅게 깔고,
+       눈·꽃잎·낙엽·반딧불은 작은 캔버스 하나로 화면에 흩날린다.
+     · 캔버스는 화면에 고정되고 클릭을 가로채지 않는다. 창·토스트 아래,
+       종이 위에 뜨되 글자를 가리지 않도록 작고 옅게만 그린다.
+     · 움직임 줄이기(prefers-reduced-motion)면 아예 그리지 않는다.
+     ========================================================= */
+  .season-glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .9s ease;
+  }
+
+  html[data-season="winter"] .season-glow {
+    background: radial-gradient(1100px 520px at 50% -6%, rgba(211, 231, 247, .78), rgba(211, 231, 247, 0) 72%);
+    opacity: 1;
+  }
+
+  html[data-season="spring"] .season-glow {
+    background: radial-gradient(1100px 520px at 50% -6%, rgba(250, 214, 226, .6), rgba(250, 214, 226, 0) 72%);
+    opacity: 1;
+  }
+
+  html[data-season="summer"] .season-glow {
+    background: radial-gradient(1100px 520px at 50% -6%, rgba(206, 236, 210, .55), rgba(206, 236, 210, 0) 72%);
+    opacity: 1;
+  }
+
+  html[data-season="autumn"] .season-glow {
+    background: radial-gradient(1100px 520px at 50% -6%, rgba(246, 213, 166, .58), rgba(246, 213, 166, 0) 72%);
+    opacity: 1;
+  }
+
+  .season-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;            /* 종이 위, 창(z 50)·토스트(z 80) 아래 */
+    pointer-events: none;
+  }
+
+  /* 🎅 겨울 — 마스코트 머리에 얹는 산타 모자 (그림은 그대로 두고 CSS·SVG로만 얹는다) */
+  .mascot-wrap {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    align-self: center;
+    margin: 0 0 0 10px;
+    line-height: 0;
+  }
+
+  .mascot-wrap .sticker-dog {
+    margin: 0;
+  }
+
+  .santa-hat {
+    position: absolute;
+    left: 62%;
+    top: -9%;
+    width: 54%;
+    height: auto;
+    display: none;
+    transform: translateX(-50%) rotate(-7deg);
+    filter: drop-shadow(0 1.5px 1.5px rgba(110, 84, 60, .3));
+    pointer-events: none;
+  }
+
+  html[data-season="winter"] .santa-hat {
+    display: block;
+  }
+
+  /* 🍂 운영진 전용 — 계절 미리보기 (일반 클럽원 화면에는 보이지 않는다) */
+  .season-preview {
+    width: min(270px, 100%);
+    margin: 10px auto 2px;
+    padding: 8px 10px 9px;
+    font-family: var(--font-body);
+    text-align: left;
+    background: var(--sticky);
+    border: 1px dashed #e6d6b6;
+    border-radius: 8px;
+  }
+
+  .season-preview-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .season-preview-title {
+    font-size: 11.5px;
+    letter-spacing: .02em;
+    color: #8a6b2b;
+  }
+
+  .season-preview-now {
+    font-size: 10.5px;
+    color: #b3a184;
+  }
+
+  .season-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .season-chip {
+    flex: 0 0 auto;
+    padding: 2px 8px 3px;
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #85796a;
+    background: #fffdf6;
+    border: 1px solid #e8dcc6;
+    border-radius: 999px;
+    cursor: pointer;
+    appearance: none;
+    transition: color .15s ease, background .15s ease, border-color .15s ease;
+  }
+
+  .season-chip:hover {
+    color: #7a6440;
+    background: #fdf3dd;
+    border-color: #dcc9a5;
+  }
+
+  .season-chip.on {
+    color: #7a5d20;
+    font-weight: 700;
+    background: var(--butter-soft);
+    border-color: #e2c891;
+  }
+
+  @media (max-width: 880px) {
+    .mascot-wrap { margin: 0 0 0 8px; }
+    .season-preview { width: min(250px, 100%); }
+  }
+
+  /* =========================================================
      🎁 이벤트 탭 — 모집형 추첨 이벤트 · 간단 투표
      ========================================================= */
   .event-wrap {
@@ -3553,6 +3722,7 @@
 </style>
 </head>
 <body>
+<div class="season-glow" aria-hidden="true"></div>
 <div class="desk">
   <div class="notebook">
     <div class="binder" aria-hidden="true">
@@ -3566,7 +3736,22 @@
           <span class="server-badge">하이아칸</span>
           <span class="plate-dot" aria-hidden="true">·</span>
           <h1 class="club-name">히코네가족</h1>
-          <img class="sticker-dog" src="assets/leaf-chick.png?v=leaf2" alt="히코네가족 마스코트">
+          <span class="mascot-wrap">
+            <img class="sticker-dog" src="assets/leaf-chick.png?v=leaf2" alt="히코네가족 마스코트">
+            <svg class="santa-hat" viewBox="0 0 64 48" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="santa-red" x1="0" y1="0" x2=".45" y2="1">
+                  <stop offset="0" stop-color="#e0837b"/>
+                  <stop offset=".55" stop-color="#d06a63"/>
+                  <stop offset="1" stop-color="#c05b58"/>
+                </linearGradient>
+              </defs>
+              <path d="M8 36 C11 19 27 6 47 7 C52 13 55 25 56 36 Z" fill="url(#santa-red)"/>
+              <path d="M12.5 32 C15 20.5 25.5 11.5 38 10.5" fill="none" stroke="rgba(255, 250, 240, .38)" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="2" y="30" width="60" height="13" rx="6.5" fill="#fffdf8" stroke="#ecdfcd" stroke-width="1"/>
+              <circle cx="46.5" cy="6.5" r="6.2" fill="#fffdf8" stroke="#ecdfcd" stroke-width="1"/>
+            </svg>
+          </span>
           <span class="sticker sticker-star" aria-hidden="true">
             <svg viewBox="0 0 40 40" role="presentation">
               <path d="M20 3.5l4.6 10.2 11.1 1.3-8.3 7.6 2.3 11-9.7-5.5-9.7 5.5 2.3-11L4.3 15l11.1-1.3z"
@@ -3688,6 +3873,19 @@
         <p>하이아칸 서버 · 히코네가족</p>
         <p class="foot-note-sub">오늘도 즐테하세요☆</p>
         <div class="visit-note is-hidden" id="visit-note" aria-live="polite"></div>
+        <div class="season-preview is-hidden" id="season-preview">
+          <div class="season-preview-head">
+            <span class="season-preview-title">🍂 계절 미리보기</span>
+            <span class="season-preview-now" id="season-preview-now"></span>
+          </div>
+          <div class="season-chips" role="group" aria-label="계절 미리보기">
+            <button class="season-chip" type="button" data-season-pick="auto" aria-pressed="false">자동</button>
+            <button class="season-chip" type="button" data-season-pick="spring" aria-pressed="false">🌸 봄</button>
+            <button class="season-chip" type="button" data-season-pick="summer" aria-pressed="false">☀️ 여름</button>
+            <button class="season-chip" type="button" data-season-pick="autumn" aria-pressed="false">🍂 가을</button>
+            <button class="season-chip" type="button" data-season-pick="winter" aria-pressed="false">❄️ 겨울</button>
+          </div>
+        </div>
         <p class="foot-admin">
           <button class="admin-btn" id="admin-btn" type="button" aria-pressed="false">🔑 운영진</button>
         </p>
@@ -3695,6 +3893,8 @@
     </div>
   </div>
 </div>
+
+<canvas class="season-layer" id="season-layer" aria-hidden="true"></canvas>
 
 <div class="modal-backdrop" id="modal">
   <div class="modal-sheet" role="dialog" aria-modal="true">
@@ -4298,6 +4498,7 @@
     } catch (e) { /* 저장이 막힌 환경이면 이번 화면에서만 동작 */ }
     syncAdminUI();
     syncVisitNote();
+    applySeason(false);   /* 운영진이 되면 계절 미리보기 칸이 나타나고, 끄면 자동(실제 계절)로 돌아간다 */
   }
 
   /* ---------- 👀 일별 방문자 수 (운영진 전용 표시) ----------
@@ -7975,6 +8176,409 @@
       refresh(true).then(function () { recordVisit(); });
     }
   })();
+
+  /* =========================================================
+     🍂 계절 분위기 — 12~2 겨울 · 3~5 봄 · 6~8 여름 · 9~11 가을
+     ---------------------------------------------------------
+     · 한국 시간(KST) 날짜로 계절을 고른다.
+     · 운영진 모드에서만 '계절 미리보기'가 보이고, 고른 계절은 이 기기의
+       localStorage(hikone_season_preview)에 남는다. 운영진 모드를 끄면
+       곷바로 자동(실제 계절)으로 돌아가므로, 다른 클럽원이 엉둥한 계절을
+       보는 일은 없다.
+     · 효과는 캔버스 하나에 그린다. 파티클 수를 제한하고, 탭이 가려지면
+       멈추며, 움직임 줄이기 설정이면 아예 그리지 않는다.
+     ========================================================= */
+  const SEASON_PREVIEW_KEY = "hikone_season_preview";
+  const SEASON_INFO = {
+    spring: { label: "봄", icon: "🌸" },
+    summer: { label: "여름", icon: "☀️" },
+    autumn: { label: "가을", icon: "🍂" },
+    winter: { label: "겨울", icon: "❄️" }
+  };
+  let seasonPickMemory = null;   /* 저장소가 막힌 기기에서도 이번 화면에서는 골라 둔 계절을 쓴다 */
+
+  function kstMonthNumber(dateObj) {
+    const d = dateObj ? new Date(dateObj.getTime()) : new Date();
+    const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    return kst.getUTCMonth() + 1;
+  }
+
+  function seasonOfMonth(m) {
+    if (m === 12 || m <= 2) return "winter";
+    if (m <= 5) return "spring";
+    if (m <= 8) return "summer";
+    return "autumn";
+  }
+
+  function autoSeason() {
+    return seasonOfMonth(kstMonthNumber(new Date()));
+  }
+
+  function savedSeasonPreview() {
+    let v;
+    if (seasonPickMemory !== null) v = seasonPickMemory;
+    else {
+      try { v = String(localStorage.getItem(SEASON_PREVIEW_KEY) || ""); } catch (e) { v = ""; }
+    }
+    return SEASON_INFO[v] ? v : "";
+  }
+
+  function currentSeason() {
+    return (isAdmin() ? savedSeasonPreview() : "") || autoSeason();
+  }
+
+  /* ---------- 캔버스 파티클 (눈 · 벚꽃잎 · 반딧불 · 낙엽) ---------- */
+  const seasonEffect = (function () {
+    const canvas = document.getElementById("season-layer");
+    const ctx = (canvas && canvas.getContext) ? canvas.getContext("2d") : null;
+    const reduceMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    let season = "winter";
+    let parts = [];
+    let W = 0, H = 0, dpr = 1, T = 0;
+    let lastW = 0, lastH = 0;
+    let raf = 0, lastFrame = 0, running = false;
+    let spriteSnow = null, spriteGlow = null, spriteAqua = null;
+
+    function prefersReduced() {
+      return Boolean(reduceMq && reduceMq.matches);
+    }
+
+    /* 부드러운 가장자리 그림을 한 번만 만들어 두고 계속 재사용한다 (매 프레임 그라데이션 생성 X) */
+    function makeSprite(stops) {
+      const s = document.createElement("canvas");
+      s.width = 64;
+      s.height = 64;
+      const c = s.getContext("2d");
+      const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      stops.forEach(function (st) { g.addColorStop(st[0], st[1]); });
+      c.fillStyle = g;
+      c.fillRect(0, 0, 64, 64);
+      return s;
+    }
+
+    function ensureSprites() {
+      if (!spriteSnow) {
+        spriteSnow = makeSprite([
+          [0, "rgba(255, 255, 255, 1)"],
+          [.4, "rgba(255, 255, 255, .98)"],
+          [.66, "rgba(226, 240, 252, .8)"],
+          [.85, "rgba(188, 214, 240, .38)"],
+          [1, "rgba(188, 214, 240, 0)"]
+        ]);
+      }
+      if (!spriteGlow) {
+        spriteGlow = makeSprite([
+          [0, "rgba(255, 255, 210, 1)"],
+          [.2, "rgba(236, 252, 170, .95)"],
+          [.48, "rgba(196, 236, 132, .58)"],
+          [.75, "rgba(176, 224, 118, .18)"],
+          [1, "rgba(176, 224, 118, 0)"]
+        ]);
+      }
+      if (!spriteAqua) {
+        spriteAqua = makeSprite([
+          [0, "rgba(250, 255, 255, 1)"],
+          [.2, "rgba(214, 245, 250, .95)"],
+          [.48, "rgba(158, 220, 236, .55)"],
+          [.75, "rgba(140, 208, 228, .17)"],
+          [1, "rgba(140, 208, 228, 0)"]
+        ]);
+      }
+    }
+
+    /* 휴대폼은 더 적게 — 스크롤·탭 전환에서 눈에 띄지 않을 만큼만 */
+    function countFor(w) {
+      if (season === "winter") return w < 600 ? 32 : (w < 1000 ? 50 : 64);
+      if (season === "spring") return w < 600 ? 22 : (w < 1000 ? 34 : 44);
+      if (season === "summer") return w < 600 ? 18 : (w < 1000 ? 26 : 34);
+      return w < 600 ? 16 : (w < 1000 ? 24 : 30);
+    }
+
+    function makePart(anywhere) {
+      const p = {
+        x: Math.random() * W,
+        y: anywhere ? Math.random() * H : -30 - Math.random() * 80,
+        vx: 0, vy: 0, r: 2,
+        rot: Math.random() * 6.283,
+        spin: 0,
+        sway: 0, swayFreq: .5,
+        phase: Math.random() * 6.283,
+        alpha: .8,
+        tone: "",
+        kind: ""
+      };
+      if (season === "winter") {
+        p.r = 1.8 + Math.random() * 2.6;
+        p.vx = -5 + Math.random() * 10;
+        p.vy = 16 + Math.random() * 26;
+        p.sway = 6 + Math.random() * 14;
+        p.swayFreq = .35 + Math.random() * .6;
+        p.alpha = .6 + Math.random() * .4;
+      } else if (season === "spring") {
+        p.r = 3.8 + Math.random() * 2.6;
+        p.vx = -12 + Math.random() * 22;
+        p.vy = 20 + Math.random() * 26;
+        p.sway = 16 + Math.random() * 20;
+        p.swayFreq = .35 + Math.random() * .5;
+        p.spin = (Math.random() - .5) * 2.4;
+        p.alpha = .6 + Math.random() * .4;
+        p.tone = Math.random() < .5 ? "a" : "b";
+      } else if (season === "summer") {
+        p.kind = Math.random() < .62 ? "fly" : "spark";
+        p.r = 1.6 + Math.random() * 2.4;
+        p.vx = -7 + Math.random() * 14;
+        p.vy = -(5 + Math.random() * 12);          /* 반딧불은 천천히 떠오른다 */
+        p.sway = 10 + Math.random() * 16;
+        p.swayFreq = .3 + Math.random() * .5;
+        p.alpha = .55 + Math.random() * .45;
+        p.tone = Math.random() < .62 ? "a" : "b";   /* a: 반딧불(연두) · b: 물빛(하늘색) */
+        if (!anywhere) p.y = H + 30 + Math.random() * 60;
+      } else {
+        p.r = 4.6 + Math.random() * 3.6;
+        p.vx = -16 + Math.random() * 18;
+        p.vy = 22 + Math.random() * 28;
+        p.sway = 18 + Math.random() * 22;
+        p.swayFreq = .4 + Math.random() * .55;
+        p.spin = (Math.random() - .5) * 2.8;
+        p.alpha = .55 + Math.random() * .4;
+        p.tone = ["#d79a54", "#c4835a", "#e0b46a", "#b9764f"][Math.floor(Math.random() * 4)];
+      }
+      return p;
+    }
+
+    function build() {
+      const n = countFor(W || window.innerWidth);
+      parts = [];
+      for (let i = 0; i < n; i++) parts.push(makePart(true));
+    }
+
+    /* 꿏잎·낙엽 모양 — 끝이 뾰족한 잎사귀 */
+    function petalPath(c, r) {
+      c.beginPath();
+      c.moveTo(0, -r);
+      c.bezierCurveTo(r * .95, -r * .5, r * .7, r * .7, 0, r);
+      c.bezierCurveTo(-r * .7, r * .7, -r * .95, -r * .5, 0, -r);
+    }
+
+    function drawOne(p) {
+      ctx.globalAlpha = p.alpha;
+      if (season === "winter") {
+        const d = p.r * 3.4;
+        ctx.drawImage(spriteSnow, p.x - d / 2, p.y - d / 2, d, d);
+      } else if (season === "spring") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.tone === "a" ? "#f7c3d3" : "#fbd8e2";
+        petalPath(ctx, p.r);
+        ctx.fill();
+        ctx.globalAlpha = p.alpha * .5;
+        ctx.strokeStyle = "#e8a4ba";
+        ctx.lineWidth = .7;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * .8);
+        ctx.quadraticCurveTo(p.r * .18, 0, 0, p.r * .8);
+        ctx.stroke();
+        ctx.restore();
+      } else if (season === "summer") {
+        const blink = .55 + .45 * Math.sin(T * 1.7 + p.phase);
+        if (p.kind === "spark") {
+          const s = p.r * 2.4;
+          ctx.globalAlpha = p.alpha * blink * .9;
+          ctx.strokeStyle = "rgba(196, 230, 248, .95)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x - s, p.y);
+          ctx.lineTo(p.x + s, p.y);
+          ctx.moveTo(p.x, p.y - s);
+          ctx.lineTo(p.x, p.y + s);
+          ctx.stroke();
+        } else {
+          const g = p.r * 8.5;
+          const glow = p.tone === "b" ? spriteAqua : spriteGlow;
+          ctx.globalAlpha = p.alpha * blink;
+          ctx.drawImage(glow, p.x - g / 2, p.y - g / 2, g, g);
+          ctx.globalAlpha = Math.min(1, p.alpha * blink * 1.35);
+          ctx.fillStyle = p.tone === "b" ? "#f4fdff" : "#fffbd0";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(.9, p.r * .8), 0, 6.283);
+          ctx.fill();
+        }
+      } else {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.tone;
+        petalPath(ctx, p.r);
+        ctx.fill();
+        ctx.globalAlpha = p.alpha * .55;
+        ctx.strokeStyle = "#8c5a3a";
+        ctx.lineWidth = .8;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * .75);
+        ctx.lineTo(0, p.r * .75);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function recycle(p) {
+      p.x = Math.random() * W;
+      p.phase = Math.random() * 6.283;
+      if (season === "summer") p.y = H + 20 + Math.random() * 50;
+      else p.y = -20 - Math.random() * 60;
+      if (season === "spring") {
+        p.rot = Math.random() * 6.283;
+      } else if (season === "autumn") {
+        p.rot = Math.random() * 6.283;
+        p.tone = ["#d79a54", "#c4835a", "#e0b46a", "#b9764f"][Math.floor(Math.random() * 4)];
+      }
+    }
+
+    function frame(now) {
+      if (!running) return;
+      raf = window.requestAnimationFrame(frame);
+      const dt = lastFrame ? Math.min(.05, (now - lastFrame) / 1000) : .016;
+      lastFrame = now;
+      T += dt;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.phase += p.swayFreq * dt;
+        p.rot += p.spin * dt;
+        p.x += (p.vx + Math.sin(p.phase) * p.sway) * dt;
+        p.y += p.vy * dt;
+        if (season === "summer") {
+          if (p.y < -40) recycle(p);
+        } else if (p.y > H + 40) {
+          recycle(p);
+        }
+        if (p.x < -70) p.x = W + 40;
+        else if (p.x > W + 70) p.x = -40;
+        drawOne(p);
+      }
+    }
+
+    function start() {
+      if (!ctx || running || prefersReduced()) return;
+      if (document.visibilityState === "hidden") return;   /* 가려진 탭에서는 그리지 않는다 */
+      running = true;
+      lastFrame = 0;
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      running = false;
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      lastFrame = 0;
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+      }
+    }
+
+    function resize(force) {
+      if (!ctx) return;
+      const w = Math.max(0, window.innerWidth || 0);
+      const h = Math.max(0, window.innerHeight || 0);
+      /* 폰 주소창이 움직인 정도는 그냥 둔다 — 파티클이 튀지 않게 */
+      if (!force && w === lastW && Math.abs(h - lastH) < 100) return;
+      lastW = w;
+      lastH = h;
+      W = w;
+      H = h;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ensureSprites();
+      build();
+    }
+
+    function setSeason(next) {
+      if (!next || !SEASON_INFO[next]) return;
+      const changed = next !== season;
+      season = next;
+      if (!ctx) return;
+      if (changed) resize(true);
+      if (prefersReduced()) stop();
+      else start();
+    }
+
+    /* 움직임 줄이기 설정이 바뀌거나 탭이 가려지면 바로 따른다 */
+    if (reduceMq) {
+      const onReduceChange = function () { if (prefersReduced()) stop(); else start(); };
+      if (reduceMq.addEventListener) reduceMq.addEventListener("change", onReduceChange);
+      else if (reduceMq.addListener) reduceMq.addListener(onReduceChange);
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") stop();
+      else start();
+    });
+    let seasonResizeTimer = 0;
+    window.addEventListener("resize", function () {
+      if (!ctx) return;
+      clearTimeout(seasonResizeTimer);
+      seasonResizeTimer = setTimeout(function () { if (!prefersReduced()) resize(false); }, 200);
+    });
+    if (ctx) resize(true);
+
+    return { setSeason: setSeason, resize: resize, stop: stop };
+  })();
+
+  /* ---------- 계절 미리보기 — 운영진 전용 (footer) ---------- */
+  const seasonPreviewBox = document.getElementById("season-preview");
+  const seasonPreviewNow = document.getElementById("season-preview-now");
+  const seasonChips = seasonPreviewBox
+    ? Array.prototype.slice.call(seasonPreviewBox.querySelectorAll("[data-season-pick]"))
+    : [];
+
+  function syncSeasonPreview() {
+    if (!seasonPreviewBox) return;
+    const admin = isAdmin();
+    seasonPreviewBox.classList.toggle("is-hidden", !admin);
+    if (!admin) return;
+    const pick = savedSeasonPreview();
+    const now = currentSeason();
+    if (seasonPreviewNow) {
+      seasonPreviewNow.textContent =
+        (pick ? "미리보기" : "자동") + " · " + SEASON_INFO[now].icon + " " + SEASON_INFO[now].label;
+    }
+    seasonChips.forEach(function (btn) {
+      const on = btn.getAttribute("data-season-pick") === (pick || "auto");
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function applySeason(withToast) {
+    const s = currentSeason();
+    document.documentElement.setAttribute("data-season", s);
+    seasonEffect.setSeason(s);
+    syncSeasonPreview();
+    if (withToast && SEASON_INFO[s]) {
+      showToast(SEASON_INFO[s].icon + " " + SEASON_INFO[s].label + " 분위기로 바뀌었어요");
+    }
+  }
+
+  seasonChips.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const v = btn.getAttribute("data-season-pick");
+      const pick = (v && v !== "auto") ? v : "";
+      seasonPickMemory = pick;
+      try {
+        if (pick) localStorage.setItem(SEASON_PREVIEW_KEY, pick);
+        else localStorage.removeItem(SEASON_PREVIEW_KEY);
+      } catch (e) { /* 저장이 막힌 기기면 이번 화면에서만 */ }
+      applySeason(true);
+    });
+  });
+
+  applySeason(false);
+
 })();
 
   /* =========================================================
