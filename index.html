@@ -3826,6 +3826,23 @@
     return (myIdInput.value || "").trim();
   }
 
+  /* 아이디 없이 글·댓글이 "클럽원"으로 올라가지 않게 — 안내하고 상단 칸을 열어 준다 */
+  const NEED_MY_ID_MSG = "상단 '내 캐릭터' 아이디를 먼저 입력해 주세요.";
+
+  function focusMyIdInput() {
+    if (!myIdUnlocked) { myIdUnlocked = true; renderMyId(); }
+    try { myIdInput.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { /* ignore */ }
+    try { myIdInput.focus({ preventScroll: true }); } catch (e) {
+      try { myIdInput.focus(); } catch (e2) { /* ignore */ }
+    }
+    try { myIdInput.select(); } catch (e) { /* ignore */ }
+  }
+
+  function askMyId() {
+    showToast(NEED_MY_ID_MSG);
+    focusMyIdInput();
+  }
+
   /* 값이 있으면 입력칸 대신 고정된 표시 + ✏️ 수정 */
   function renderMyId() {
     const v = getMyId();
@@ -5586,6 +5603,7 @@
       render();
       return;
     }
+    if (!getMyId()) { askMyId(); return; }   /* 작성자를 "운영진"으로 대신 쓰지 않는다 */
     modalTitle.textContent = "📢 새 공지 올리기";
     modalForm.innerHTML = "";
 
@@ -5621,12 +5639,17 @@
         fBody.textarea.focus();
         return;
       }
+      const author = getMyId();
+      if (!author) {
+        askMyId();
+        return;
+      }
       const notice = {
         id: newId("n"),
         title: title,
         body: body,
         pinned: pinCheck.checked,
-        author: getMyId() || "운영진",
+        author: author,
         createdAt: new Date().toISOString()
       };
       try {
@@ -6079,7 +6102,7 @@
       { em: "💌 초대 링크 공유" }, "를 누르면 단톡방에 붙여 넣을 초대 문구가 복사돼요."
     ]));
     list.appendChild(newbieRow("글 · 댓글", [
-      "공략·자유 탭에서 로그인 없이 글을 쓰고 댓글을 남길 수 있어요. 내가 쓴 글은 ", { em: "삭제" }, "로 정리할 수 있어요."
+      "공략·자유 탭에서 로그인 없이 글을 쓰고 댓글을 남길 수 있어요. ", { em: "내 캐릭터" }, " 아이디를 적어야 글이 올라가요. 내가 쓴 글은 ", { em: "삭제" }, "로 정리할 수 있어요."
     ]));
     list.appendChild(newbieHomeRow());
 
@@ -6211,7 +6234,11 @@
       e.preventDefault();
       const text = (cInput.value || "").trim();
       if (!text) return;
-      const author = getMyId() || "클럽원";
+      const author = getMyId();
+      if (!author) {
+        askMyId();   /* 상단 아이디 없이는 댓글을 저장하지 않는다 */
+        return;
+      }
       const comment = { id: newId("c"), author: author, text: text, createdAt: new Date().toISOString() };
       post.comments = comments.concat([comment]);
       rememberMyComment(kind, post.id, comment.id);
@@ -6738,6 +6765,7 @@
       return;
     }
     const editing = Boolean(record);
+    if (!editing && !getMyId()) { askMyId(); return; }   /* 연 사람을 "클럽원"으로 대신 쓰지 않는다 */
     modalTitle.textContent = editing ? "추첨 이벤트 수정" : "새 추첨 이벤트 열기";
     modalForm.innerHTML = "";
 
@@ -6816,7 +6844,7 @@
         entries: [],
         winners: [],
         drawn: false,
-        creator: getMyId() || "클럽원",
+        creator: getMyId(),
         createdAt: new Date().toISOString()
       };
       target.title = title;
@@ -7064,6 +7092,7 @@
   }
 
   function openPollModal() {
+    if (!getMyId()) { askMyId(); return; }   /* 연 사람을 "클럽원"으로 대신 쓰지 않는다 */
     modalTitle.textContent = "새 투표 만들기";
     modalForm.innerHTML = "";
 
@@ -7165,6 +7194,11 @@
         showToast("선택지를 2개 이상 적어 주세요.");
         return;
       }
+      const creator = getMyId();
+      if (!creator) {
+        askMyId();
+        return;
+      }
       const poll = {
         id: newId("v"),
         title: title,
@@ -7174,7 +7208,7 @@
         multiple: multiCheck.checked,
         password: fPw.input.value.trim(),
         closed: false,
-        creator: getMyId() || "클럽원",
+        creator: creator,
         createdAt: new Date().toISOString()
       };
       rememberMyItem(poll.id);   /* 저장이 실패해도 이 기기에서 연 사람은 정리할 수 있게 */
@@ -7234,7 +7268,7 @@
       "날짜를 적으면 이번 주 달력에 표시되고, 초대 문구에도 일정이 담겨요. 비워 두면 '일정 미정'으로 올라가요. " +
       "시작 시각이 지나면 자동으로 ⏰ 종료로 바뀌고 '모집중만'에서 빠져요(시간을 비우면 자동 종료 없음).");
     const fCreator = createInputField("파티장 아이디", "creator", "text",
-      editing ? (party.creator || "") : getMyId(), "본인 캐릭터 아이디");
+      editing ? (party.creator === "클럽원" ? "" : (party.creator || "")) : getMyId(), "본인 캐릭터 아이디");
 
     const fPw = createInputField(
       editing ? "파티장 비밀번호 (바꿀 때만 입력)" : "파티장 비밀번호 (선택)",
@@ -7270,7 +7304,13 @@
     modalForm.onsubmit = async function (e) {
       e.preventDefault();
       const title = fTitle.input.value.trim() || (fType.select.value + " 파티");
-      const creator = fCreator.input.value.trim() || "클럽원";
+      const creator = fCreator.input.value.trim();
+      if (!creator) {
+        showToast(NEED_MY_ID_MSG);
+        fCreator.input.focus();
+        return;
+      }
+      if (!getMyId()) rememberMyId(creator);   /* 파티장 아이디를 상단에도 기억 */
       const maxMembers = Math.max(2, Math.min(16, parseInt(fMax.input.value, 10) || 8));
       const pw = fPw.input.value.trim();
 
@@ -7319,7 +7359,7 @@
         closed: false,
         creator: creator,
         password: pw,
-        members: creator !== "클럽원" ? [{ id: creator, joinedAt: new Date().toISOString() }] : [],
+        members: [{ id: creator, joinedAt: new Date().toISOString() }],
         waitlist: [],
         createdAt: new Date().toISOString()
       };
@@ -7358,11 +7398,18 @@
         showToast("제목과 내용을 입력해 주세요.");
         return;
       }
+      const author = fAuthor.input.value.trim() || getMyId();
+      if (!author) {
+        showToast(NEED_MY_ID_MSG);
+        fAuthor.input.focus();
+        return;
+      }
+      if (!getMyId()) rememberMyId(author);   /* 모달에서 적은 아이디를 상단에도 기억 */
       const post = {
         id: newId("g"),
         category: fCat.select.value,
         title: fTitle.input.value.trim(),
-        author: fAuthor.input.value.trim() || "클럽원",
+        author: author,
         body: fBody.textarea.value.trim(),
         createdAt: new Date().toISOString(),
         comments: []
@@ -7402,11 +7449,18 @@
         showToast("제목과 내용을 입력해 주세요.");
         return;
       }
+      const author = fAuthor.input.value.trim() || getMyId();
+      if (!author) {
+        showToast(NEED_MY_ID_MSG);
+        fAuthor.input.focus();
+        return;
+      }
+      if (!getMyId()) rememberMyId(author);   /* 모달에서 적은 아이디를 상단에도 기억 */
       const post = {
         id: newId("f"),
         tag: fTag.select.value,
         title: fTitle.input.value.trim(),
-        author: fAuthor.input.value.trim() || "클럽원",
+        author: author,
         body: fBody.textarea.value.trim(),
         createdAt: new Date().toISOString(),
         likes: 0,
