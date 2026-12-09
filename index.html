@@ -50,13 +50,23 @@
 <script>
   /* 📔 수첩 표지 인트로를 이번 화면에 띄울지 첫 그림 전에 정한다.
      · 모바일 폭(≤900px)에서만 — 넓은 화면(PC)은 CSS 가 display:none 이라 한 프레임도 안 그려진다
-     · 한 방문에 한 번만(sessionStorage) — 같은 세션의 새로고침·탭 이동에는 다시 뜨지 않는다
+     · 하루에 한 번(localStorage · 한국 시간) — 마지막으로 표지를 본 KST 날짜(hikone_cover_date)가
+       오늘과 같으면 건너뛴다. 홈 화면 아이콘으로 열 때마다 새 세션이 생기므로 sessionStorage 로는
+       매번 떴다(2026-12-10 연지 지적). 표지를 띄우는 이 시점에 오늘 날짜로 적어 두어,
+       누르지 않고 닫아도 그날은 다시 뜨지 않는다.
      · ?tab=... 공유 링크로 특정 탭을 바로 열 때는 건너뛴다
      · '동작 줄이기(prefers-reduced-motion)'를 켠 기기에서는 건너뛴다
      조건이 하나라도 어긋나면 ci-on 을 붙이지 않는다(표지가 처음부터 보이지 않음). */
   (function () {
     var root = document.documentElement;
     function off() { try { root.classList.remove("ci-on"); } catch (e) { } }
+    /* 기기 시간대와 상관없이 한국 시간의 오늘 날짜(YYYY-MM-DD) — 방문 통계(kstYmd)와 같은 기준 */
+    function kstToday() {
+      var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      if (isNaN(kst.getTime())) return "";
+      function p2(n) { return (n < 10 ? "0" : "") + n; }
+      return kst.getUTCFullYear() + "-" + p2(kst.getUTCMonth() + 1) + "-" + p2(kst.getUTCDate());
+    }
     try {
       root.classList.add("ci-on");
       if (!window.matchMedia || !window.matchMedia("(max-width: 900px)").matches) { off(); return; }
@@ -64,10 +74,13 @@
       try {
         if (new URLSearchParams(location.search).has("tab")) { off(); return; }
       } catch (e) { /* 옛 브라우저 — 쿼리를 못 읽으면 표지를 띄운다 */ }
-      if (sessionStorage.getItem("hikone_cover_seen")) { off(); return; }
-      sessionStorage.setItem("hikone_cover_seen", "1");
+      var today = kstToday();
+      if (!today) { off(); return; }
+      if (localStorage.getItem("hikone_cover_date") === today) { off(); return; }
+      localStorage.setItem("hikone_cover_date", today);
+      try { sessionStorage.removeItem("hikone_cover_seen"); } catch (e) { /* 옛 키 정리 — 실패해도 무관 */ }
     } catch (e) {
-      /* 저장소가 막힌 기기 — '한 번만'을 지킬 수 없으니 표지를 띄우지 않는다 */
+      /* 저장소가 막힌 기기 — '하루 한 번'을 지킬 수 없으니 표지를 띄우지 않는다 */
       off();
     }
   })();
@@ -3778,7 +3791,7 @@
 </style>
 </head>
 <body>
-<!-- 📔 수첩 표지 인트로 — 모바일에서 한 방문에 한 번만, 누르면 열리고 나서 지워진다 (CSS·스크립트는 head/끝 참고) -->
+<!-- 📔 수첩 표지 인트로 — 모바일에서 하루에 한 번(한국 시간), 누르면 열리고 나서 지워진다 (CSS·스크립트는 head/끝 참고) -->
 <div id="cover-intro">
   <div class="ci-cover">
     <div class="ci-face ci-front">
@@ -3808,7 +3821,7 @@
 </div>
 <script>
   /* 📔 표지 인트로 — 사용자가 표지를 누를 때까지 그대로 머물다가, 누르면 1.5초 동안 덮개가 열리고 DOM 에서 지운다.
-     head 스크립트가 ci-on 을 붙이지 않았으면(넓은 화면·새로고침·공유 링크 등) 표지는 즉시 지운다.
+     head 스크립트가 ci-on 을 붙이지 않았으면(넓은 화면·오늘 이미 봄·공유 링크 등) 표지는 즉시 지운다.
      표지가 떠 있는 동안은 뒤 페이지를 막고(pointer-events), 열리고 나면 사라진다. */
   (function () {
     var root = document.documentElement;
