@@ -8044,6 +8044,22 @@
         } catch (e) { /* 플레이어가 아직 준비되지 않았으면 표시만 바꾼다 */ }
       }
       renderBgm();
+      setTimeout(syncBgmFromPlayer, 1500);
+    }
+
+    /* 상태 이벤트를 한 번 놓치더라도 화면이 실제 플레이어와 어긋나지 않게 한 번 더 맞춘다 */
+    function syncBgmFromPlayer() {
+      if (!player || typeof player.getPlayerState !== "function") return;
+      try {
+        const S = window.YT && window.YT.PlayerState;
+        if (!S) return;
+        const st = player.getPlayerState();
+        if (st === S.PLAYING || st === S.BUFFERING) {
+          if (!playing) { playing = true; renderBgm(); }
+        } else if (st === S.PAUSED || st === S.CUED || st === S.UNSTARTED) {
+          if (playing) { playing = false; renderBgm(); }
+        }
+      } catch (e) { /* ignore */ }
     }
 
     function togglePlay() {
@@ -8062,8 +8078,10 @@
           opening = false;
           if (err) { playing = false; failing = true; renderBgm(); return; }
           wantPlay = true;
-          try { player.playVideo(); } catch (e) { failing = true; }
+          playing = true;
+          try { player.playVideo(); } catch (e) { playing = false; failing = true; }
           renderBgm();
+          setTimeout(syncBgmFromPlayer, 1200);
         });
         return;
       }
@@ -8076,9 +8094,11 @@
       } else {
         wantPlay = true;
         failing = false;
-        try { player.playVideo(); } catch (e) { failing = true; }
+        playing = true; /* 누르자마자 반응 — 잠시 뒤 실제 상태로 다시 맞춘다 */
         renderBgm();
+        try { player.playVideo(); } catch (e) { playing = false; failing = true; renderBgm(); }
       }
+      setTimeout(syncBgmFromPlayer, 1200);
     }
 
     playBtn.addEventListener("click", function () {
