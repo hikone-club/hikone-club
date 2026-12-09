@@ -3632,9 +3632,23 @@
      · head 스크립트가 <html> 에 ci-on 을 붙였을 때만 보인다.
        (모바일 폭 · 이번 세션 첫 진입 · ?tab= 없음 · 동작 줄이기 아님)
      · 넓은 화면(PC)에서는 display:none 이라 단 한 프레임도 그려지지 않는다.
-     · pointer-events:none — 인트로가 클릭을 가로막지 않는다.
-     · 열림 애니메이션이 끝나면 본문 스크립트가 DOM 에서 지운다.
+     · 표지를 눌러야 열린다 — 그 전에는 표지가 뒤 페이지 클릭을 막는다(pointer-events:auto).
+     · 열림 애니메이션(1.5초)이 끝나면 본문 스크립트가 DOM 에서 지운다.
      ========================================================= */
+  /* 누르기 전 — 표지가 아주 미세하게 숨 쉬고, 안내 알약이 깜박이며 "눌러라"를 알린다 */
+  @keyframes ciBreathe {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.015); }
+  }
+  @keyframes ciHint {
+    0%, 100% { box-shadow: 0 2px 6px rgba(150,122,88,.12), 0 0 0 0 rgba(226,143,164,0); }
+    50%      { box-shadow: 0 4px 12px rgba(150,122,88,.2), 0 0 0 8px rgba(226,143,164,.13); }
+  }
+  @keyframes ciArrow {
+    0%, 100% { transform: translateX(0); }
+    50%      { transform: translateX(3px); }
+  }
+  /* 누르면 1.5초 동안 왼쪽 스파인을 축으로 덮개가 열린다 */
   @keyframes ciOpen {
     0%   { transform: rotateY(0deg);   animation-timing-function: cubic-bezier(.4,0,.7,.4); }
     5%   { transform: rotateY(2.6deg); animation-timing-function: cubic-bezier(.42,.02,.58,.98); }
@@ -3656,7 +3670,8 @@
 
   @media (max-width: 900px) {
     html.ci-on #cover-intro {
-      display: block; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+      display: block; position: fixed; inset: 0; z-index: 2147483000;
+      pointer-events: auto; cursor: pointer; /* 표지를 눌러야 열린다 — 그 전에는 뒤 페이지가 눌리지 않는다 */
       perspective: 1550px; perspective-origin: 58% 46%;
       animation: ciFade 1.5s linear both; animation-play-state: paused;
     }
@@ -3665,7 +3680,7 @@
       will-change: transform;
       animation: ciOpen 1.5s cubic-bezier(.5,.02,.42,1) both; animation-play-state: paused;
     }
-    /* 글꼴(Jua)이 준비된 뒤(최대 0.35초) ci-go 가 붙으면 그때부터 열린다 */
+    /* 표지를 누르면(ci-go) 그때부터 열린다 — 1.5초 */
     html.ci-on #cover-intro.ci-go { animation-play-state: running; }
     html.ci-on #cover-intro.ci-go .ci-cover { animation-play-state: running; }
 
@@ -3707,7 +3722,8 @@
     #cover-intro .st-3 { width: 66px; height: 66px; bottom: 20%; left: 12%; transform: rotate(7deg); background: #eaf0fa; font-size: 26px; }
     /* 가운데 */
     #cover-intro .ci-center { position: absolute; inset: 0; padding-left: 76px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; }
+      align-items: center; justify-content: center; text-align: center;
+      transform-origin: 52% 50%; animation: ciBreathe 3.6s ease-in-out infinite; }
     #cover-intro .ci-mascot { width: 104px; height: 104px; object-fit: contain; transform: rotate(-6deg);
       filter: drop-shadow(0 8px 12px rgba(140,115,85,.28)); margin-bottom: 6px; }
     #cover-intro .ci-kicker { font-family: "Pretendard", system-ui, sans-serif; font-size: 13px; letter-spacing: 3.2px; color: #b39c80; font-weight: 600; }
@@ -3720,9 +3736,16 @@
       border-radius: 50%; background: rgba(190,160,124,.6); }
     #cover-intro .ci-rule:before { left: -4px; }
     #cover-intro .ci-rule:after { right: -4px; }
+    /* "눌러라" 안내 — 실제 버튼이라 키보드(Enter/Space)로도 열린다 */
     #cover-intro .ci-hint { font-family: "Pretendard", system-ui, sans-serif; font-size: 13px; color: #a8917a;
       border: 1px solid rgba(180,152,118,.55); border-radius: 999px; padding: 7px 18px 8px; background: rgba(255,255,255,.55);
-      box-shadow: 0 2px 6px rgba(150,122,88,.12); }
+      box-shadow: 0 2px 6px rgba(150,122,88,.12); animation: ciHint 2.4s ease-in-out infinite;
+      cursor: pointer; -webkit-tap-highlight-color: transparent; appearance: none; -webkit-appearance: none; line-height: 1.35; }
+    #cover-intro .ci-hint:focus-visible { outline: 3px solid rgba(226,143,164,.7); outline-offset: 3px; }
+    #cover-intro .ci-hint .ci-ar { display: inline-block; animation: ciArrow 1.6s ease-in-out infinite; }
+    /* 열리기 시작하면 숨쉬기·깜박임은 멈춘다 */
+    html.ci-on #cover-intro.ci-go .ci-center { animation: none; }
+    html.ci-on #cover-intro.ci-go .ci-hint { animation: none; }
     #cover-intro .ci-foot { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center;
       font-family: "Pretendard", system-ui, sans-serif; font-size: 11.5px; letter-spacing: 2.4px; color: #b8a284; }
     /* 뒤표지(속표지) */
@@ -3755,8 +3778,8 @@
 </style>
 </head>
 <body>
-<!-- 📔 수첩 표지 인트로 — 모바일에서 한 방문에 한 번만, 열리고 나면 지워진다 (CSS·스크립트는 head/끝 참고) -->
-<div id="cover-intro" aria-hidden="true">
+<!-- 📔 수첩 표지 인트로 — 모바일에서 한 방문에 한 번만, 누르면 열리고 나서 지워진다 (CSS·스크립트는 head/끝 참고) -->
+<div id="cover-intro">
   <div class="ci-cover">
     <div class="ci-face ci-front">
       <div class="ci-frame"></div>
@@ -3776,7 +3799,7 @@
         <h1 class="ci-title">히코네가족</h1>
         <div class="ci-sub">CLUB DIARY</div>
         <div class="ci-rule"></div>
-        <div class="ci-hint">▸ 덮개를 열면 시작돼요</div>
+        <button class="ci-hint" type="button"><span class="ci-ar">▸</span> 덮개를 열면 시작돼요</button>
       </div>
       <div class="ci-foot">SINCE 2026 · 오늘도 즐테하세요☆</div>
     </div>
@@ -3784,8 +3807,9 @@
   </div>
 </div>
 <script>
-  /* 📔 표지 인트로 — 덮개가 열리는 1.5초가 끝나면 DOM 에서 지운다.
-     head 스크립트가 ci-on 을 붙이지 않았으면(넓은 화면·새로고침·공유 링크 등) 표지는 즉시 지운다. */
+  /* 📔 표지 인트로 — 사용자가 표지를 누를 때까지 그대로 머물다가, 누르면 1.5초 동안 덮개가 열리고 DOM 에서 지운다.
+     head 스크립트가 ci-on 을 붙이지 않았으면(넓은 화면·새로고침·공유 링크 등) 표지는 즉시 지운다.
+     표지가 떠 있는 동안은 뒤 페이지를 막고(pointer-events), 열리고 나면 사라진다. */
   (function () {
     var root = document.documentElement;
     var el = document.getElementById("cover-intro");
@@ -3801,23 +3825,28 @@
       try { root.classList.remove("ci-on"); } catch (e) { }
       if (el.parentNode) el.parentNode.removeChild(el);
     }
-    var started = false;
-    function start() {
-      if (started) return;
-      started = true;
+    /* 표지 전체(어디를 눌러도)와 가운데 안내 버튼이 같은 open() 으로 이어진다.
+       가운데 알약은 진짜 <button> 이라 탭 키로 짚고 Enter/Space 로도 열 수 있다. */
+    var opened = false;
+    function open() {
+      if (opened || done) return;
+      opened = true;
       el.classList.add("ci-go");
-      setTimeout(finish, 1600); /* 애니메이션 1.5초 + 여유 */
+      setTimeout(finish, 1700); /* 애니메이션 1.5초 + 여유 */
+      setTimeout(finish, 5000); /* 혹시 애니메이션이 안 끝나도 표지가 남지 않게 */
     }
-    /* 제목 글꼴(Jua)이 첫 화면에서 바뀌지 않게 — 최대 0.35초만 기다린다 */
-    var kick = setTimeout(start, 350);
+    el.addEventListener("click", open);
+    /* 좁은 화면을 벗어나는 순간(회전·창 크기 변경)에는 CSS 가 표지를 감추므로 DOM 에서도 정리한다 */
     try {
-      if (document.fonts && document.fonts.load) {
-        document.fonts.load("400 84px Jua", "히코네가족").then(function () {
-          clearTimeout(kick); start();
-        }, function () { /* 글꼴을 못 불러오면 위 타이머가 시작한다 */ });
-      }
-    } catch (e) { /* 글꼴 API 가 없으면 위 타이머가 시작한다 */ }
-    setTimeout(finish, 3500); /* 어떤 이유로든 애니메이션이 안 끝나도 표지가 남지 않게 */
+      var mq = window.matchMedia("(max-width: 900px)");
+      var onMq = function () { if (!mq.matches) finish(); };
+      if (mq.addEventListener) mq.addEventListener("change", onMq);
+      else if (mq.addListener) mq.addListener(onMq);
+    } catch (e) { /* 옛 브라우저 — 그냥 둔다 */ }
+    /* 제목 글꼴(Jua)을 미리 불러 와 기다리는 동안 글씨가 바뀌지 않게 한다 */
+    try {
+      if (document.fonts && document.fonts.load) document.fonts.load("400 84px Jua", "히코네가족");
+    } catch (e) { /* 글꼴 API 가 없으면 그냥 둔다 */ }
   })();
 </script>
 <div class="desk">
