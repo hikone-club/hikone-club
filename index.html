@@ -3999,7 +3999,42 @@
     return Math.max(0, Number(daily && daily[ymd]) || 0);
   }
 
-  /* 페이지를 열 때 한 번, 오늘 처음인 기기만 카운트한다 */
+  /* 저장 직전에 DB의 방문 통계 행을 직접 읽어 온다.
+     - 성공: { row: <data 객체> } (행이 아직 없으면 { row: null })
+     - 실패: null — 네트워크 오류, HTTP 200 아님, JSON 파싱 실패,
+       모양이 예상과 다름. 이때는 부르는 쪽에서 절대 저장하지 않는다. */
+  async function fetchVisitRowFresh() {
+    try {
+      const res = await fetch(
+        apiUrl("/rest/v1/" + TABLE + "?id=eq." + encodeURIComponent(VISIT_ROW_ID) + "&select=*"),
+        {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + SUPABASE_ANON_KEY
+          }
+        }
+      );
+      if (!res || res.status !== 200) return null;
+      const text = await res.text();
+      if (!text) return null;
+      let rows;
+      try { rows = JSON.parse(text); } catch (e) { return null; }
+      if (!Array.isArray(rows)) return null;
+      if (!rows.length) return { row: null };
+      let data = rows[0] && rows[0].data;
+      if (typeof data === "string") {
+        try { data = JSON.parse(data); } catch (e) { return null; }
+      }
+      if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+      return { row: data };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* 페이지를 열 때 한 번, 오늘 처음인 기기만 카운트한다.
+     DB 모드에서는 저장하기 직전에 DB 행을 한 번 더 읽어 그 값에 +1 한다.
+     (캐시가 비어 있어도 최신 DB 값을 덮어쓰지 않게 하는 안전장치.) */
   async function recordVisit() {
     if (visitTried) return;
     visitTried = true;
@@ -4009,10 +4044,18 @@
       if (localStorage.getItem(VISIT_DAY_KEY) === today) return;
     } catch (e) { /* 기록이 막힌 기기면 이번 한 번만 센다 */ }
     try {
-      const stats = visitStats();
+      let base = null;
+      if (DB_ON) {
+        const fresh = await fetchVisitRowFresh();
+        if (!fresh) return; /* DB를 확인하지 못하면 아무것도 쓰지 않는다 */
+        base = fresh.row;   /* 최신 DB 행 기준 (행이 없으면 새로 만든다) */
+      } else {
+        base = visitStats().row;
+      }
+      const baseDaily = (base && base.daily && typeof base.daily === "object" && !Array.isArray(base.daily)) ? base.daily : {};
       const daily = {};
-      Object.keys(stats.daily).forEach(function (k) { daily[k] = dayCount(stats.daily, k); });
-      daily[today] = dayCount(stats.daily, today) + 1;
+      Object.keys(baseDaily).forEach(function (k) { daily[k] = dayCount(baseDaily, k); });
+      daily[today] = dayCount(baseDaily, today) + 1;
       /* 오래된 날짜는 조금씩 지워 행이 마디없이 커지지 않게 한다 (누적 total 은 그대로) */
       const floor = kstYmd(new Date(Date.now() - VISIT_KEEP_DAYS * 86400000));
       if (floor) {
@@ -4021,8 +4064,8 @@
       const payload = {
         id: VISIT_ROW_ID,
         daily: daily,
-        total: stats.total + 1,
-        createdAt: (stats.row && stats.row.createdAt) || new Date().toISOString()
+        total: Math.max(0, Number(base && base.total) || 0) + 1,
+        createdAt: (base && base.createdAt) || new Date().toISOString()
       };
       await putItem("stats", payload);
       try { localStorage.setItem(VISIT_DAY_KEY, today); } catch (e) { /* ignore */ }
@@ -4655,12 +4698,14 @@
       }
       if (DB_ON) setSyncState("ok", "DB 연결됨 · " + clock() + " 동기화");
       syncVisitNote();
+      return true;
     } catch (e) {
       if (DB_ON) setSyncState("err", "동기화 실패 · " + e.message);
       if (!renderedOnce) {
         renderedOnce = true;
         render();
       }
+      return false;
     }
   }
 
@@ -7549,9 +7594,10 @@
       setSyncState("off", "DB 연결됨 · 불러오는 중…");
       const syncBtn = document.getElementById("sync-btn");
       syncBtn.addEventListener("click", function () { refresh(false); });
-      refresh(true).then(function () {
+      refresh(true).then(function (ok) {
         setInterval(function () { refresh(true); }, SYNC_INTERVAL_MS);
-        recordVisit();
+        /* 불러오기에 성공했을 때만 방문을 센다 — 실패한 빈 상태로 덮어쓰지 않도록 */
+        if (ok === true) recordVisit();
       });
     } else {
       seedPreviewOnce();
