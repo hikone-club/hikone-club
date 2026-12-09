@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script>
-  /* 계절 표시(html[data-season])를 첫 그림 전에 정해 둔다 — 계절 빛깔이 늦게 튀어나오지 않도록.
+  /* 계절 표시(html[data-season])를 첫 그림 전에 정해 둔다 — 첫 화면부터 맞는 계절 입자가 뜨도록.
      값 계산은 본문 스크립트가 한 번 더 하므로, 여기서는 '깜빡임 방지'만 한다.
      · 한국 시간 기준 12~2 겨울 / 3~5 봄 / 6~8 여름 / 9~11 가을
      · 운영진 모드(hikone_admin)가 켜져 있고 미리보기를 골라 두었으면 그 계절 */
@@ -2360,41 +2360,11 @@
   /* =========================================================
      🍂 계절 분위기 — 12~2 겨울 · 3~5 봄 · 6~8 여름 · 9~11 가을
      ---------------------------------------------------------
-     · 책상(종이 뒤)에는 계절 빛깔을 옅게 깔고,
-       눈·꽃잎·낙엽·반딧불은 작은 캔버스 하나로 화면에 흩날린다.
-     · 캔버스는 화면에 고정되고 클릭을 가로채지 않는다. 창·토스트 아래,
-       종이 위에 뜨되 글자를 가리지 않도록 작고 옅게만 그린다.
+     · 눈·꽃잎·낙엽·반딧불은 작은 캔버스 하나로 화면에 흩날린다.
+     · 캔버스는 화면에 고정되고 클릭을 가로채지 않는다. 수첩 종이 '뒤'에
+       깔려 바탕 여백에서만 보이고, 글·카드 위로는 올라오지 않는다.
      · 움직임 줄이기(prefers-reduced-motion)면 아예 그리지 않는다.
      ========================================================= */
-  .season-glow {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .9s ease;
-  }
-
-  html[data-season="winter"] .season-glow {
-    background: radial-gradient(1100px 520px at 50% -6%, rgba(211, 231, 247, .78), rgba(211, 231, 247, 0) 72%);
-    opacity: 1;
-  }
-
-  html[data-season="spring"] .season-glow {
-    background: radial-gradient(1100px 520px at 50% -6%, rgba(250, 214, 226, .6), rgba(250, 214, 226, 0) 72%);
-    opacity: 1;
-  }
-
-  html[data-season="summer"] .season-glow {
-    background: radial-gradient(1100px 520px at 50% -6%, rgba(206, 236, 210, .55), rgba(206, 236, 210, 0) 72%);
-    opacity: 1;
-  }
-
-  html[data-season="autumn"] .season-glow {
-    background: radial-gradient(1100px 520px at 50% -6%, rgba(246, 213, 166, .58), rgba(246, 213, 166, 0) 72%);
-    opacity: 1;
-  }
-
   .season-layer {
     position: fixed;
     inset: 0;
@@ -3707,7 +3677,6 @@
 </style>
 </head>
 <body>
-<div class="season-glow" aria-hidden="true"></div>
 <div class="desk">
   <div class="notebook">
     <div class="binder" aria-hidden="true">
