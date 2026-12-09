@@ -3215,27 +3215,28 @@
   .bgm-next:hover { background: #f6ead2; }
   .bgm-next:active { transform: scale(.94); }
 
-  /* 🔁 한 곡 반복 — 켜지면 로즈색으로 채워 한눈에 보이게 */
+  /* 🔁 한 곡 반복 — '반복' 글자 없이 아이콘만.
+     ⏭ 과 같은 26px 원형 버튼으로 맞춰 바의 리듬이 흐트러지지 않게 한다.
+     꺼짐은 바 톤 그대로의 흐린 크림, 켜짐은 로즈색 바탕에 흰 아이콘 */
   .bgm-repeat {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
     flex: 0 0 auto;
-    padding: 3px 8px 4px;
-    font-family: var(--font-hand);
-    font-size: 12.5px;
-    font-weight: 400;
-    line-height: 1.35;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    line-height: 1;
     color: #8a7a62;
     background: #fbf3e2;
     border: 1px solid #eaddc4;
-    border-radius: 999px;
+    border-radius: 50%;
     cursor: pointer;
     transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
   }
 
   .bgm-repeat:hover { background: #f6ead2; }
   .bgm-repeat:active { transform: scale(.94); }
+  .bgm-repeat:focus-visible { outline: 2px solid #c98595; outline-offset: 1px; }
 
   .bgm-repeat.is-on {
     color: #fffdf8;
@@ -3244,7 +3245,13 @@
     box-shadow: inset 0 -2px 4px rgba(120, 60, 74, .28);
   }
 
-  .bgm-repeat-ico { font-size: 11px; line-height: 1; }
+  .bgm-repeat.is-on:hover { background: #bd7686; }
+
+  .bgm-repeat-ico {
+    display: block;
+    width: 13.5px;
+    height: 13.5px;
+  }
 
   /* 곡 목록 — 좁은 화면에서 넘치지 않게 바 아래에 카드로 펼친다 */
   .bgm-picker {
@@ -3523,8 +3530,6 @@
 
     .bgm-sub { font-size: 10px; }
 
-    .bgm-repeat { padding: 3px 7px 4px; font-size: 12px; }
-
     .modal-body { padding: 22px 16px 16px; }
   }
 
@@ -3538,8 +3543,6 @@
     .bgm-play { padding: 3px 6px 4px; font-size: 12px; }
     .bgm-title { font-size: 13px; }
     .bgm-sub { display: none; }
-    .bgm-repeat { padding: 3px 6px 4px; }
-    .bgm-repeat-txt { display: none; }
 
     .wait-tag { display: none; }
   }
@@ -3598,8 +3601,12 @@
             <span class="bgm-sub" id="bgm-sub">1 / 3</span>
           </button>
           <button class="bgm-repeat" id="bgm-repeat" type="button" aria-pressed="false" aria-label="한 곡 반복 켜기" title="한 곡 반복">
-            <span class="bgm-repeat-ico" aria-hidden="true">🔁</span>
-            <span class="bgm-repeat-txt" id="bgm-repeat-txt">반복</span>
+            <svg class="bgm-repeat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <polyline points="17 1.5 21 5.5 17 9.5" />
+              <path d="M3 11.5V9.5a4 4 0 0 1 4-4h14" />
+              <polyline points="7 22.5 3 18.5 7 14.5" />
+              <path d="M21 12.5v2a4 4 0 0 1-4 4H3" />
+            </svg>
           </button>
           <button class="bgm-next" id="bgm-next" type="button" aria-label="다음 곡" title="다음 곡">⏭</button>
         </div>
