@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script>
-  /* 계절 표시(html[data-season])를 첫 그림 전에 정해 둔다 — 산타 모자·계절 빛깔이 늦게 튀어나오지 않도록.
+  /* 계절 표시(html[data-season])를 첫 그림 전에 정해 둔다 — 계절 빛깔이 늦게 튀어나오지 않도록.
      값 계산은 본문 스크립트가 한 번 더 하므로, 여기서는 '깜빡임 방지'만 한다.
      · 한국 시간 기준 12~2 겨울 / 3~5 봄 / 6~8 여름 / 9~11 가을
      · 운영진 모드(hikone_admin)가 켜져 있고 미리보기를 골라 두었으면 그 계절 */
@@ -2405,7 +2405,7 @@
     pointer-events: none;
   }
 
-  /* 🎅 겨울 — 마스코트 머리에 얹는 산타 모자 (그림은 그대로 두고 CSS·SVG로만 얹는다) */
+  /* 마스코트 자리 (그림만 둔다) */
   .mascot-wrap {
     position: relative;
     display: inline-block;
@@ -2417,23 +2417,6 @@
 
   .mascot-wrap .sticker-dog {
     margin: 0;
-  }
-
-  .santa-hat {
-    position: absolute;
-    left: 56%;             /* 젤리삐 머리 한가운데 */
-    top: -23%;             /* 챙 아랫면이 머리 꼭대기에 살짝 얹히는 높이 */
-    width: 55%;            /* 챙 폭 = 머리 폭의 약 79% */
-    height: auto;
-    display: none;
-    transform: translateX(-50%);
-    transform-origin: 50% 100%;
-    filter: drop-shadow(0 1.5px 1.5px rgba(110, 84, 60, .28));
-    pointer-events: none;
-  }
-
-  html[data-season="winter"] .santa-hat {
-    display: block;
   }
 
   /* 🍂 운영진 전용 — 계절 미리보기 (일반 클럽원 화면에는 보이지 않는다) */
@@ -3740,19 +3723,6 @@
           <h1 class="club-name">히코네가족</h1>
           <span class="mascot-wrap">
             <img class="sticker-dog" src="assets/leaf-chick.png?v=leaf2" alt="히코네가족 마스코트">
-            <svg class="santa-hat" viewBox="0 0 64 62" aria-hidden="true" focusable="false">
-              <defs>
-                <linearGradient id="santa-red" x1="0" y1="0" x2=".45" y2="1">
-                  <stop offset="0" stop-color="#e0837b"/>
-                  <stop offset=".55" stop-color="#d06a63"/>
-                  <stop offset="1" stop-color="#c05b58"/>
-                </linearGradient>
-              </defs>
-              <path d="M6 45 C8 27 17 13.5 31 8.5 C39 5.6 47 8 51.5 14 C55.2 19.5 57.4 32 58 45 Z" fill="url(#santa-red)"/>
-              <path d="M11.5 40 C13.5 24.5 22 14.5 34 11" fill="none" stroke="rgba(255, 250, 240, .34)" stroke-width="3" stroke-linecap="round"/>
-              <rect x="1.5" y="43" width="61" height="14" rx="7" fill="#fffdf8" stroke="#ecdfcd" stroke-width="1"/>
-              <circle cx="53" cy="10.5" r="6.6" fill="#fffdf8" stroke="#ecdfcd" stroke-width="1"/>
-            </svg>
           </span>
           <span class="sticker sticker-star" aria-hidden="true">
             <svg viewBox="0 0 40 40" role="presentation">
