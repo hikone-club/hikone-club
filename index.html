@@ -3368,6 +3368,156 @@
 
   .bgm-opt.is-current .bgm-opt-tick { opacity: 1; }
 
+  /* 🔊 볼륨 — 바의 반복·다음 곡 사이 원형 스피커 단추.
+     누르면 단추 바로 아래로 작은 슬라이더(볼륨·%)가 뜨고, 바깥을 누르면 닫힌다. */
+  .bgm-vol-anchor {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+  }
+
+  .bgm-vol-btn {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    line-height: 1;
+    color: #8a7a62;
+    background: #fbf3e2;
+    border: 1px solid #eaddc4;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+  }
+
+  .bgm-vol-btn:hover { background: #f6ead2; }
+  .bgm-vol-btn:active { transform: scale(.94); }
+  .bgm-vol-btn:focus-visible { outline: 2px solid #c98595; outline-offset: 1px; }
+  .bgm-vol-btn[aria-expanded="true"] { background: #f4e5c8; border-color: #e6d2ad; }
+  .bgm-vol-btn.is-muted { color: #c08d8d; }
+
+  .bgm-vol-ico {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+  .bgm-vol-btn .bgm-vol-ico-off { display: none; }
+  .bgm-vol-btn.is-muted .bgm-vol-ico-on { display: none; }
+  .bgm-vol-btn.is-muted .bgm-vol-ico-off { display: block; }
+
+  /* 볼륨 팝오버 — 단추 아래, 오른쪽을 맞춰 화면 밖으로 삐져나가지 않게 */
+  .bgm-vol-pop {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: -4px;
+    z-index: 60;
+    width: 186px;
+    padding: 9px 11px 10px;
+    background: linear-gradient(180deg, #fffcf3, #fdf2dd);
+    border: 1px solid #ecd9b6;
+    border-radius: 14px;
+    box-shadow: 0 16px 26px -20px rgba(96, 76, 52, .95), inset 0 1px 0 #fff;
+  }
+
+  .bgm-vol-pop[hidden] { display: none; }
+
+  /* 단추 쪽으로 향하는 작은 꼬리 */
+  .bgm-vol-pop::before {
+    content: "";
+    position: absolute;
+    top: -5.5px;
+    right: 11px;
+    width: 9px;
+    height: 9px;
+    background: #fffcf3;
+    border-top: 1px solid #ecd9b6;
+    border-left: 1px solid #ecd9b6;
+    border-radius: 2px 0 0 0;
+    transform: rotate(45deg);
+  }
+
+  .bgm-vol-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .bgm-vol-label {
+    font-family: var(--font-hand);
+    font-size: 12.5px;
+    line-height: 1.2;
+    color: #a08a72;
+  }
+
+  .bgm-vol-num {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: #a9637a;
+  }
+
+  .bgm-vol-range {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .bgm-vol-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #c98595 var(--vol, 60%), #efe3cd var(--vol, 60%));
+    box-shadow: inset 0 1px 1px rgba(120, 96, 66, .16);
+  }
+
+  .bgm-vol-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border: 2px solid #c98595;
+    border-radius: 50%;
+    background: #fffdf7;
+    box-shadow: 0 1px 3px rgba(96, 76, 52, .3);
+  }
+
+  .bgm-vol-range::-moz-range-track {
+    height: 6px;
+    border-radius: 99px;
+    background: #efe3cd;
+    box-shadow: inset 0 1px 1px rgba(120, 96, 66, .16);
+  }
+
+  .bgm-vol-range::-moz-range-progress {
+    height: 6px;
+    border-radius: 99px;
+    background: #c98595;
+  }
+
+  .bgm-vol-range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 2px solid #c98595;
+    border-radius: 50%;
+    background: #fffdf7;
+    box-shadow: 0 1px 3px rgba(96, 76, 52, .3);
+  }
+
+  .bgm-vol-range:focus-visible {
+    outline: 2px solid #c98595;
+    outline-offset: 3px;
+    border-radius: 99px;
+  }
+
   .bgm-bar.is-failed .bgm-disc { background: radial-gradient(circle at 34% 28%, #d9c3ad, #c2b09b); }
   .bgm-bar.is-failed .bgm-sub { color: #c08d8d; }
 
@@ -3661,6 +3811,28 @@
               <path d="M21 12.5v2a4 4 0 0 1-4 4H3" />
             </svg>
           </button>
+          <!-- 🔊 볼륨 — 누르면 단추 바로 아래에 슬라이더가 뜬다 -->
+          <span class="bgm-vol-anchor">
+            <button class="bgm-vol-btn" id="bgm-vol-btn" type="button" aria-expanded="false" aria-controls="bgm-vol-pop" aria-label="볼륨 조절" title="볼륨 조절">
+              <svg class="bgm-vol-ico bgm-vol-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.4 8.6a5 5 0 0 1 0 6.8" />
+                <path d="M18.4 5.6a9.4 9.4 0 0 1 0 12.8" />
+              </svg>
+              <svg class="bgm-vol-ico bgm-vol-ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M16 9.5l5 5" />
+                <path d="M21 9.5l-5 5" />
+              </svg>
+            </button>
+            <div class="bgm-vol-pop" id="bgm-vol-pop" role="group" aria-label="BGM 볼륨 조절" hidden>
+              <div class="bgm-vol-head">
+                <span class="bgm-vol-label">볼륨</span>
+                <span class="bgm-vol-num" id="bgm-vol-num">60%</span>
+              </div>
+              <input class="bgm-vol-range" id="bgm-vol-range" type="range" min="0" max="100" step="1" value="60" aria-label="BGM 볼륨">
+            </div>
+          </span>
           <button class="bgm-next" id="bgm-next" type="button" aria-label="다음 곡" title="다음 곡">⏭</button>
         </div>
         <!-- 듣고 싶은 곡 목록 (곡명·n / 3 을 누르면 열린다) -->
@@ -8468,6 +8640,8 @@
     const BGM_INDEX_KEY = "hikone_bgm_index";
     const BGM_REPEAT_KEY = "hikone_bgm_repeat";
     const BGM_LEGACY_IDX_KEY = "hikone_bgm_idx"; /* 예전 sessionStorage 저장값 — 한 번만 옮겨 온다 */
+    const BGM_VOLUME_KEY = "hikone_bgm_volume";   /* 기기마다 기억하는 마지막 볼륨(0~100) */
+    const BGM_VOL_DEFAULT = 60;
 
     const bar = document.getElementById("bgm-bar");
     const disc = document.getElementById("bgm-disc");
@@ -8480,6 +8654,11 @@
     const repeatBtn = document.getElementById("bgm-repeat");
     const nextBtn = document.getElementById("bgm-next");
     const pickerEl = document.getElementById("bgm-picker");
+    const volAnchor = document.querySelector(".bgm-vol-anchor");
+    const volBtn = document.getElementById("bgm-vol-btn");
+    const volPop = document.getElementById("bgm-vol-pop");
+    const volRange = document.getElementById("bgm-vol-range");
+    const volNum = document.getElementById("bgm-vol-num");
     if (!bar || !disc || !playBtn || !playIco || !playTxt || !titleEl || !subEl ||
         !nowBtn || !repeatBtn || !nextBtn || !pickerEl) return;
 
@@ -8506,6 +8685,15 @@
     }
 
     let repeatOn = readStore("localStorage", BGM_REPEAT_KEY) === "1";
+
+    /* 볼륨 — 저장된 값이 없거나 망가졌으면 기본 60% */
+    function readSavedVolume() {
+      const v = parseInt(readStore("localStorage", BGM_VOLUME_KEY), 10);
+      if (isFinite(v) && v >= 0 && v <= 100) return v;
+      return BGM_VOL_DEFAULT;
+    }
+
+    let bgmVol = readSavedVolume();
 
     let player = null;
     let playerReady = false;
@@ -8545,6 +8733,7 @@
       repeatBtn.setAttribute("aria-label", repeatOn ? "한 곡 반복 끄기 (지금 곡을 계속 반복)" : "한 곡 반복 켜기");
       repeatBtn.title = repeatOn ? "한 곡 반복 켜짐 — 끄면 다음 곡으로 넘어가요" : "한 곡 반복";
       syncPicker();
+      renderVolume();
     }
 
     /* 곡 목록에서 지금 곡에 표시를 준다 */
@@ -8560,6 +8749,64 @@
     function saveBgmState() {
       writeStore("localStorage", BGM_INDEX_KEY, String(bgmIdx));
       writeStore("localStorage", BGM_REPEAT_KEY, repeatOn ? "1" : "0");
+    }
+
+    /* 지금 볼륨을 유튜브 플레이어에 그대로 먹인다 (0이면 음소거) */
+    function applyVolume() {
+      if (!player) return;
+      try {
+        if (bgmVol <= 0) {
+          if (typeof player.setVolume === "function") player.setVolume(0);
+          if (typeof player.mute === "function") player.mute();
+        } else {
+          if (typeof player.unMute === "function") player.unMute();
+          if (typeof player.setVolume === "function") player.setVolume(bgmVol);
+        }
+      } catch (e) { /* 플레이어가 아직 없으면 다음 재생 때 다시 맞춘다 */ }
+    }
+
+    /* 스피커 단추·슬라이더·퍼센트 숫자를 지금 볼륨에 맞춘다 */
+    function renderVolume() {
+      if (!volRange) return;
+      if (String(volRange.value) !== String(bgmVol)) volRange.value = String(bgmVol);
+      volRange.setAttribute("aria-valuetext", bgmVol + "퍼센트");
+      volRange.style.setProperty("--vol", bgmVol + "%");
+      if (volNum) volNum.textContent = bgmVol + "%";
+      if (volBtn) {
+        const muted = bgmVol <= 0;
+        volBtn.classList.toggle("is-muted", muted);
+        volBtn.setAttribute("aria-label", muted ? "볼륨 조절 · 음소거됨" : "볼륨 조절 · " + bgmVol + "퍼센트");
+        volBtn.title = muted ? "볼륨 조절 (음소거됨)" : "볼륨 조절";
+      }
+    }
+
+    /* 슬라이더가 쓰는 입구 — 바로 소리에 반영하고 기기에 저장한다 */
+    function setVolume(v) {
+      v = Math.round(Number(v));
+      if (!isFinite(v)) return;
+      v = Math.max(0, Math.min(100, v));
+      bgmVol = v;
+      writeStore("localStorage", BGM_VOLUME_KEY, String(bgmVol));
+      applyVolume();
+      renderVolume();
+    }
+
+    function closeVol() {
+      if (!volPop || volPop.hidden) return;
+      volPop.hidden = true;
+      if (volBtn) volBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleVol() {
+      if (!volPop || !volBtn) return;
+      if (volPop.hidden) {
+        closePicker(); /* 곡 목록과 겹치지 않게 하나만 열어 둔다 */
+        volPop.hidden = false;
+        volBtn.setAttribute("aria-expanded", "true");
+        renderVolume();
+      } else {
+        closeVol();
+      }
     }
 
     function flushApiWaiters(err) {
@@ -8621,6 +8868,7 @@
             events: {
               onReady: function () {
                 playerReady = true;
+                applyVolume(); /* 새로고침해도 저장해 둔 볼륨으로 시작한다 */
                 cb(null);
               },
               onStateChange: onBgmState,
@@ -8643,6 +8891,7 @@
         failing = false;
         endHandled = false;
         renderBgm();
+        applyVolume(); /* 곡이 바뀌거나 다시 시작해도 볼륨은 그대로 */
       } else if (ev.data === S.BUFFERING) {
         playing = true;
         renderBgm();
@@ -8731,6 +8980,7 @@
           playing = true;
           try { player.loadVideoById(BGM_TRACKS[bgmIdx].videoId); }
           catch (e) { try { player.playVideo(); } catch (e2) { playing = false; failing = true; } }
+          applyVolume();
           renderBgm();
           setTimeout(syncBgmFromPlayer, 1200);
         });
@@ -8742,6 +8992,7 @@
       renderBgm();
       try { player.loadVideoById(BGM_TRACKS[bgmIdx].videoId); }
       catch (e) { playing = false; failing = true; renderBgm(); }
+      applyVolume();
       setTimeout(syncBgmFromPlayer, 1200);
     }
 
@@ -8758,6 +9009,7 @@
 
     function togglePicker() {
       if (pickerEl.hidden) {
+        closeVol(); /* 볼륨 팝오버와 겹치지 않게 */
         pickerEl.hidden = false;
         nowBtn.setAttribute("aria-expanded", "true");
         syncPicker();
@@ -8836,6 +9088,37 @@
       try { toggleRepeat(); } catch (e) { /* ignore */ }
     });
 
+    /* 🔊 볼륨 — 스피커 단추를 누르면 바로 아래에 슬라이더가 뜨고, 움직이면 즉시 반영·저장 */
+    if (volBtn) {
+      volBtn.addEventListener("click", function () {
+        try { toggleVol(); } catch (e) { /* ignore */ }
+      });
+    }
+    if (volRange) {
+      volRange.addEventListener("input", function () {
+        try { setVolume(volRange.value); } catch (e) { /* ignore */ }
+      });
+    }
+
+    /* 슬라이더를 끄는 동안에는 팝오버가 닫히지 않게 한다
+       (드래그가 슬라이더 밖에서 끝나면 click 이 문서로 올라가 바깥 클릭으로 보인다) */
+    let volBusy = false;
+    if (volAnchor) {
+      const volStart = function () { volBusy = true; };
+      const volEnd = function () {
+        if (!volBusy) return;
+        setTimeout(function () { volBusy = false; }, 350);
+      };
+      volAnchor.addEventListener("pointerdown", volStart);
+      volAnchor.addEventListener("mousedown", volStart);
+      volAnchor.addEventListener("touchstart", volStart, { passive: true });
+      volAnchor.addEventListener("click", function (ev) { ev.stopPropagation(); });
+      window.addEventListener("pointerup", volEnd);
+      window.addEventListener("pointercancel", volEnd);
+      window.addEventListener("mouseup", volEnd);
+      window.addEventListener("touchend", volEnd, { passive: true });
+    }
+
     /* 곡 목록은 BGM_TRACKS 로 한 번만 그리고, 선택하면 그 곡을 바로 튼다 */
     BGM_TRACKS.forEach(function (track, i) {
       const opt = document.createElement("button");
@@ -8865,16 +9148,20 @@
       pickerEl.appendChild(opt);
     });
 
-    /* 바깥을 누르거나 Esc 를 누르면 곡 목록을 덮는다 */
+    /* 바깥을 누르면 열려 있는 볼륨 팝오버·곡 목록을 덮는다 */
     document.addEventListener("click", function (ev) {
-      if (pickerEl.hidden) return;
       const t = ev.target;
+      if (volBusy) return; /* 볼륨 슬라이더를 끄는 중 */
+      if (volPop && !volPop.hidden && !(volAnchor && volAnchor.contains(t))) closeVol();
+      if (pickerEl.hidden) return;
       if (pickerEl.contains(t) || nowBtn.contains(t)) return;
       closePicker();
     });
 
     document.addEventListener("keydown", function (ev) {
-      if (!pickerEl.hidden && (ev.key === "Escape" || ev.key === "Esc")) closePicker();
+      if (ev.key !== "Escape" && ev.key !== "Esc") return;
+      closeVol();
+      if (!pickerEl.hidden) closePicker();
     });
 
     renderBgm();
