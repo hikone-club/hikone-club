@@ -4423,6 +4423,8 @@
   const myIdEdit = document.getElementById("my-id-edit");
   const myIdHint = document.getElementById("my-id-hint");
   let myIdUnlocked = false;   // ✏️ 수정을 눌러 입력칸을 연 상태
+  let lastRosterMyId = "";    // 파티 명단의 × 를 마지막으로 그렸을 때의 아이디
+  let myIdSyncTimer = null;
 
   /* 저장된 아이디 — 예전 버전이 sessionStorage에 둔 값도 한 번만 옮겨 온다 */
   function readMyId() {
@@ -4490,12 +4492,31 @@
     myIdInput.value = v;
     saveMyId(v);
     myIdUnlocked = false;
+    lastRosterMyId = v;   // 바로 뒤에 render() 가 따라오므로 중복으로 그리지 않는다
     renderMyId();
   }
 
   myIdInput.value = readMyId();
+  lastRosterMyId = getMyId();
+
+  /* 아이디가 바뀌면 파티 명단을 다시 그려 × 가 바로 나타나거나 사라지게 한다 */
+  function syncRosterForMyId(immediate) {
+    if (myIdSyncTimer) { clearTimeout(myIdSyncTimer); myIdSyncTimer = null; }
+    const run = function () {
+      const v = getMyId();
+      if (v === lastRosterMyId) return;
+      lastRosterMyId = v;
+      if (!renderedOnce) return;
+      if (isEditing()) { pendingRender = true; return; }
+      render();
+    };
+    if (immediate) run();
+    else myIdSyncTimer = setTimeout(run, 400);
+  }
+
   myIdInput.addEventListener("input", function () {
     saveMyId(myIdInput.value);   // 타이핑 중에도 잃지 않게 바로 저장
+    syncRosterForMyId(false);
   });
   myIdInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); myIdInput.blur(); }
@@ -4504,6 +4525,7 @@
     const v = getMyId();
     saveMyId(v);
     if (v) { myIdUnlocked = false; renderMyId(); }
+    syncRosterForMyId(true);
   });
   myIdEdit.addEventListener("click", function () {
     myIdUnlocked = true;
@@ -4832,6 +4854,14 @@
   function isMySlot(partyId, name) {
     if (!partyId || !name) return false;
     return mySlotNames(partyId).indexOf(name) >= 0;
+  }
+
+  /* 상단 '내 캐릭터' 아이디와 명단 이름이 같으면 내 자리로 본다.
+     다른 기기에서 대신 등록된 이름이라도 본인이 직접 빠질 수 있게 한다. */
+  function isMeByName(name) {
+    const me = getMyId();
+    if (!me) return false;
+    return String(name == null ? "" : name).trim() === me;
   }
 
   function rememberMySlot(partyId, name) {
@@ -5798,7 +5828,7 @@
         list.appendChild(emptySlot);
         continue;
       }
-      const isMe = Boolean(myId) && m.id === myId;
+      const isMe = isMeByName(m.id);
       const slot = el("div", "roster-slot" + (isMe ? " me" : "") + (i === 0 ? " leader" : ""));
       if (i === 0) {
         const crown = el("span", "crown-mark", "👑");
@@ -5808,8 +5838,8 @@
       }
       slot.appendChild(el("span", "slot-num", String(i + 1)));
       slot.appendChild(el("span", "slot-name", m.id));
-      /* 내가 신청한 자리이거나 운영진일 때만 × 를 보여 준다 */
-      if (isMySlot(party.id, m.id) || isAdmin()) {
+      /* 내가 신청한 자리이거나, 상단 아이디가 이 이름과 같거나, 운영진일 때만 × 를 보여 준다 */
+      if (isMySlot(party.id, m.id) || isMeByName(m.id) || isAdmin()) {
         const rm = el("button", "member-remove", "×");
         rm.type = "button";
         rm.title = m.id + " 나가기";
@@ -5987,7 +6017,7 @@
         item.appendChild(el("span", "wait-no", "대기 " + (i + 1) + "번"));
         item.appendChild(el("span", "wait-name", w.id));
         item.appendChild(el("span", "wait-tag", (i + 1) + "순위"));
-        if (isMySlot(party.id, w.id) || isAdmin()) {
+        if (isMySlot(party.id, w.id) || isMeByName(w.id) || isAdmin()) {
           const rm = el("button", "member-remove", "×");
           rm.type = "button";
           rm.title = w.id + " 대기 취소";
