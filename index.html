@@ -1891,6 +1891,34 @@
     border-top: 1px dashed var(--rule-soft);
   }
 
+  /* 이벤트 추첨 카드 댓글 — 맨 위에 댓글 수, 아래로 목록과 입력칸 */
+  .comments-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .comments-title {
+    font-family: var(--font-hand);
+    font-size: 15px;
+    font-weight: 400;
+    color: #8a6b51;
+  }
+
+  .comments-count {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: #a2957f;
+  }
+
+  .comments-empty {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #a2957f;
+  }
+
   .comment-item {
     display: flex;
     gap: 6px;
@@ -6703,6 +6731,76 @@
     render();
   }
 
+  /* =========================================================
+     댓글 묶음 — 자유·공략 글과 🎁 이벤트 추첨 카드가 같은 모양을 쓴다.
+     kind 는 저장 행 종류(free·guide·raffle), post 는 그 행의 데이터.
+     comments 필드가 없는 옛 행도 빈 목록 + 입력칸으로 그대로 뜬다.
+     ========================================================= */
+  function buildCommentBox(kind, post, opts) {
+    const options = opts || {};
+    const cBox = el("div", "comments-box");
+    const comments = Array.isArray(post.comments) ? post.comments : [];
+
+    /* 댓글 수는 제목이 있는 곳(이벤트 카드)에만 — 목록·입력칸은 늘 함께 보인다 */
+    if (options.countLabel) {
+      const head = el("div", "comments-head");
+      head.appendChild(el("span", "comments-title", options.countLabel));
+      head.appendChild(el("span", "comments-count", comments.length + "개"));
+      cBox.appendChild(head);
+      if (!comments.length) {
+        cBox.appendChild(el("div", "comments-empty", "아직 댓글이 없어요. 첫 댓글을 남겨 보세요!"));
+      }
+    }
+
+    comments.forEach(function (c, index) {
+      const row = el("div", "comment-item");
+      row.appendChild(el("span", "comment-author", c.author));
+      row.appendChild(linkified("span", null, c.text));
+      const mine = isMyComment(kind, post.id, c.id);
+      /* 내 댓글이거나 운영진 모드일 때만 × 를 만든다 */
+      if (mine || isAdmin()) {
+        const rm = el("button", "comment-remove", "×");
+        rm.type = "button";
+        rm.title = mine ? "내 댓글 삭제" : "댓글 삭제 (운영진)";
+        rm.setAttribute("aria-label", (c.author || "댓글") + " 댓글 삭제");
+        rm.addEventListener("click", function () { removeComment(kind, post, c.id, index); });
+        row.appendChild(rm);
+      }
+      cBox.appendChild(row);
+    });
+
+    const cForm = el("form", "comment-form");
+    const cInput = el("input", "input-inline");
+    cInput.type = "text";
+    cInput.placeholder = options.placeholder || "댓글 남기기...";
+    cInput.maxLength = 140;
+    const cBtn = el("button", "btn btn-secondary btn-sm", "등록");
+    cBtn.type = "submit";
+    cForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const text = (cInput.value || "").trim();
+      if (!text) return;
+      const author = getMyId();
+      if (!author) {
+        askMyId();   /* 상단 아이디 없이는 댓글을 저장하지 않는다 */
+        return;
+      }
+      const comment = { id: newId("c"), author: author, text: text, createdAt: new Date().toISOString() };
+      post.comments = comments.concat([comment]);
+      rememberMyComment(kind, post.id, comment.id);
+      try {
+        await putItem(kind, post);
+      } catch (err) {
+        showToast("저장하지 못했어요: " + err.message);
+      }
+      render();
+    });
+    cForm.appendChild(cInput);
+    cForm.appendChild(cBtn);
+    cBox.appendChild(cForm);
+    return cBox;
+  }
+
   function buildBoardCard(kind, post, categoryLabel) {
     const card = el("article", "card");
     const head = el("div", "card-head");
@@ -6775,55 +6873,7 @@
       card.appendChild(likeRow);
     }
 
-    const cBox = el("div", "comments-box");
-    const comments = post.comments || [];
-    comments.forEach(function (c, index) {
-      const row = el("div", "comment-item");
-      row.appendChild(el("span", "comment-author", c.author));
-      row.appendChild(linkified("span", null, c.text));
-      const mine = isMyComment(kind, post.id, c.id);
-      /* 내 댓글이거나 운영진 모드일 때만 × 를 만든다 */
-      if (mine || isAdmin()) {
-        const rm = el("button", "comment-remove", "×");
-        rm.type = "button";
-        rm.title = mine ? "내 댓글 삭제" : "댓글 삭제 (운영진)";
-        rm.setAttribute("aria-label", (c.author || "댓글") + " 댓글 삭제");
-        rm.addEventListener("click", function () { removeComment(kind, post, c.id, index); });
-        row.appendChild(rm);
-      }
-      cBox.appendChild(row);
-    });
-
-    const cForm = el("form", "comment-form");
-    const cInput = el("input", "input-inline");
-    cInput.type = "text";
-    cInput.placeholder = "댓글 남기기...";
-    cInput.maxLength = 140;
-    const cBtn = el("button", "btn btn-secondary btn-sm", "등록");
-    cBtn.type = "submit";
-    cForm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const text = (cInput.value || "").trim();
-      if (!text) return;
-      const author = getMyId();
-      if (!author) {
-        askMyId();   /* 상단 아이디 없이는 댓글을 저장하지 않는다 */
-        return;
-      }
-      const comment = { id: newId("c"), author: author, text: text, createdAt: new Date().toISOString() };
-      post.comments = comments.concat([comment]);
-      rememberMyComment(kind, post.id, comment.id);
-      try {
-        await putItem(kind, post);
-      } catch (err) {
-        showToast("저장하지 못했어요: " + err.message);
-      }
-      render();
-    });
-    cForm.appendChild(cInput);
-    cForm.appendChild(cBtn);
-    cBox.appendChild(cForm);
-    card.appendChild(cBox);
+    card.appendChild(buildCommentBox(kind, post));
 
     return card;
   }
@@ -7174,6 +7224,12 @@
           : "운영진이 추첨하면 당첨자가 여기에 보여요"));
       card.appendChild(actions);
     }
+
+    /* 댓글 — 접지 않고 카드 맨 아래에 늘 바로 보이게 */
+    card.appendChild(buildCommentBox("raffle", record, {
+      countLabel: "💬 댓글",
+      placeholder: "이벤트에 댓글 남기기..."
+    }));
 
     return card;
   }
