@@ -1964,6 +1964,12 @@
     margin-top: 2px;
   }
 
+  /* 등록 버튼은 좁은 폰에서도 한 줄로 — 글자가 '등 / 록' 으로 끊기지 않게 */
+  .comment-form .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   .empty-state {
     padding: 42px 20px;
     font-family: var(--font-hand);
