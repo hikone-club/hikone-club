@@ -2199,6 +2199,101 @@
     color: #a2957f;
   }
 
+  /* ---------- 참여 명단 순서 바꾸기 (파티 수정) ---------- */
+  .roster-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 336px;
+    margin-top: 2px;
+    padding: 8px;
+    background: #fffdf6;
+    border: 1px solid #e8dcc6;
+    border-radius: 9px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .roster-order-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 50px;
+    padding: 4px 5px 4px 9px;
+    background: #fffefb;
+    border: 1px solid #ece0c8;
+    border-radius: 8px;
+  }
+
+  .roster-order-num {
+    flex: 0 0 auto;
+    min-width: 17px;
+    font-family: var(--font-hand);
+    font-size: 13px;
+    line-height: 1;
+    color: #b0a289;
+    text-align: center;
+  }
+
+  .roster-order-crown {
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .roster-order-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .roster-order-role {
+    margin-left: 5px;
+    font-size: 11.5px;
+    color: #a2957f;
+  }
+
+  .roster-order-btns {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+
+  .roster-order-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1;
+    color: #6b6154;
+    background: #fffdf8;
+    border: 1px solid #e2d5be;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .roster-order-btn:active:not(:disabled) { background: #f4ead7; }
+
+  .roster-order-btn:disabled {
+    color: #d8cdba;
+    background: #fbf7ee;
+    border-color: #efe6d6;
+    cursor: default;
+  }
+
+  .roster-order-btn:focus-visible {
+    outline: 2px solid #a9bfae;
+    outline-offset: 1px;
+  }
+
   .modal-foot {
     display: flex;
     justify-content: flex-end;
@@ -5866,7 +5961,7 @@
 
     const editBtn = el("button", "btn btn-secondary btn-sm", "수정");
     editBtn.type = "button";
-    editBtn.title = "날짜·시간·정원·메모를 바꿔요";
+    editBtn.title = "날짜·시간·정원·메모·명단 순서를 바꿔요";
     editBtn.addEventListener("click", async function () {
       const ok = await checkPartyPassword(party, "파티 수정");
       if (!ok) { render(); return; }
@@ -7868,12 +7963,80 @@
     if (e.target === modal) modal.classList.remove("open");
   });
 
+  /* 파티 수정 — 참여 명단 순서 바꾸기.
+     넘겨받은 초안 배열을 직접 뒤집고, '수정 저장'을 눌렀을 때만 파티에 반영한다.
+     닫거나 취소하면 초안만 버려지므로 원래 순서가 그대로 남는다. */
+  function createMemberOrderField(draft) {
+    const wrap = el("div", "field roster-order");
+    wrap.appendChild(el("label", null, "참여 명단 순서"));
+    wrap.appendChild(el("div", "pw-hint",
+      "↑ ↓ 로 자리를 바꾸고 수정 저장을 누르면 이 순서로 저장돼요. 그냥 닫으면 원래 순서 그대로예요."));
+
+    const list = el("div", "roster-order-list");
+    let focusTarget = null;
+
+    function paint() {
+      list.innerHTML = "";
+      draft.forEach(function (m, i) {
+        const row = el("div", "roster-order-row");
+        row.appendChild(el("span", "roster-order-num", String(i + 1)));
+        if (i === 0) {
+          const crown = el("span", "roster-order-crown", "👑");
+          crown.setAttribute("aria-hidden", "true");
+          crown.title = "1번 자리 · 파티장";
+          row.appendChild(crown);
+        }
+        const name = el("span", "roster-order-name", m.id);
+        if (m.role) name.appendChild(el("span", "roster-order-role", m.role));
+        row.appendChild(name);
+
+        const btns = el("div", "roster-order-btns");
+        const up = el("button", "roster-order-btn", "↑");
+        up.type = "button";
+        up.disabled = i === 0;
+        up.title = up.disabled ? "이미 맨 위예요" : m.id + " 한 칸 위로";
+        up.setAttribute("aria-label", m.id + " 한 칸 위로");
+        up.addEventListener("click", function () { move(i, -1); });
+        const down = el("button", "roster-order-btn", "↓");
+        down.type = "button";
+        down.disabled = i === draft.length - 1;
+        down.title = down.disabled ? "이미 맨 아래예요" : m.id + " 한 칸 아래로";
+        down.setAttribute("aria-label", m.id + " 한 칸 아래로");
+        down.addEventListener("click", function () { move(i, 1); });
+        btns.append(up, down);
+        row.appendChild(btns);
+        list.appendChild(row);
+      });
+      if (focusTarget) {
+        const row = list.children[focusTarget.index];
+        const btn = row && row.querySelectorAll(".roster-order-btn")[focusTarget.slot];
+        focusTarget = null;
+        if (btn && !btn.disabled) { try { btn.focus(); } catch (e) { /* ignore */ } }
+      }
+    }
+
+    function move(i, step) {
+      const j = i + step;
+      if (j < 0 || j >= draft.length) return;
+      const moved = draft[i];
+      draft[i] = draft[j];
+      draft[j] = moved;
+      focusTarget = { index: j, slot: step < 0 ? 0 : 1 };
+      paint();
+    }
+
+    paint();
+    wrap.appendChild(list);
+    return wrap;
+  }
+
   function openPartyModal(party) {
     const editing = Boolean(party && party.id);
     modalTitle.textContent = editing ? "파티 수정" : "새 파티 만들기";
     modalForm.innerHTML = "";
 
     const members = editing ? (Array.isArray(party.members) ? party.members : []) : [];
+    const orderDraft = members.slice();   /* 순서 초안 — 저장 전에는 원본 배열을 건드리지 않는다 */
     const minMax = Math.max(2, editing ? members.length : 0);
 
     const fType = createSelectField("컨텐츠 종류", "contentType", CONTENT_PRESETS.map(function (c) { return c.key; }));
@@ -7929,6 +8092,7 @@
       modalForm.appendChild(el("div", "pw-hint",
         "명단 " + members.length + "명과 대기자 " + (Array.isArray(party.waitlist) ? party.waitlist.length : 0) +
         "명은 그대로 두고 설정만 바꿔요."));
+      if (members.length >= 2) modalForm.appendChild(createMemberOrderField(orderDraft));
     }
 
     modalForm.append(fType.wrap, fMax.wrap, fTitle.wrap, fDate.wrap, fTime.wrap,
@@ -7965,14 +8129,22 @@
         if (pw) party.password = pw;
         if (!Array.isArray(party.members)) party.members = members;
 
+        /* 명단 순서 — 초안 순서가 원래와 다르면 그 순서를 그대로 저장한다 */
+        const orderChanged = orderDraft.some(function (m, i) {
+          return !members[i] || members[i].id !== m.id;
+        });
+        if (orderChanged) party.members = orderDraft;
+
         const promoted = promoteWaitlist(party);
+        const doneMsg = (orderChanged ? "참여 명단 순서를 저장했어요." : "파티 설정을 저장했어요.") +
+          (promoted.length
+            ? " 늘어난 자리에 대기 " + promoted.length + "명(" + promoted[0] + "님부터)이 자동으로 올라갔어요."
+            : "");
 
         try {
           await putItem("party", party);
           modal.classList.remove("open");
-          showToast(promoted.length
-            ? "파티 설정을 저장했어요. 늘어난 자리에 대기 " + promoted.length + "명(" + promoted[0] + "님부터)이 자동으로 올라갔어요."
-            : "파티 설정을 저장했어요.");
+          showToast(doneMsg);
         } catch (err) {
           showToast("수정 내용을 저장하지 못했어요: " + err.message);
         }
