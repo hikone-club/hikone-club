@@ -6216,7 +6216,7 @@
     if (admin) {
       const addBtn = el("button", "btn btn-primary", "+ 공지 올리기");
       addBtn.type = "button";
-      addBtn.addEventListener("click", openNoticeModal);
+      addBtn.addEventListener("click", function () { openNoticeModal(); });
       bar.appendChild(addBtn);
     }
     root.appendChild(bar);
@@ -6272,6 +6272,14 @@
     });
     actions.appendChild(pinBtn);
 
+    const editBtn = el("button", "btn btn-secondary btn-sm", "수정");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", function () {
+      confirmDeleteId = null;
+      openNoticeModal(notice);
+    });
+    actions.appendChild(editBtn);
+
     const isConfirming = confirmDeleteId === notice.id;
     const delBtn = el("button", "btn btn-danger btn-sm", isConfirming ? "정말 삭제?" : "삭제");
     delBtn.type = "button";
@@ -6297,30 +6305,33 @@
     return card;
   }
 
-  function openNoticeModal() {
+  function openNoticeModal(existingNotice) {
     if (!isAdmin()) {
       showToast("공지는 운영진만 올릴 수 있어요.");
       render();
       return;
     }
     if (!getMyId()) { askMyId(); return; }   /* 작성자를 "운영진"으로 대신 쓰지 않는다 */
-    modalTitle.textContent = "📢 새 공지 올리기";
+    const editing = Boolean(existingNotice && existingNotice.id);   /* 기존 공지를 넘겨받으면 수정 모드 */
+    modalTitle.textContent = editing ? "📢 공지 수정하기" : "📢 새 공지 올리기";
     modalForm.innerHTML = "";
 
-    const fTitle = createInputField("공지 제목", "title", "text", "", "예: 이번 주 파티 일정 안내");
+    const fTitle = createInputField("공지 제목", "title", "text", editing ? (existingNotice.title || "") : "", "예: 이번 주 파티 일정 안내");
     fTitle.input.maxLength = 60;
     const fBody = createTextareaField("공지 내용", "body", "클럽원에게 알릴 내용을 적어 주세요.");
+    if (editing && existingNotice.body) fBody.textarea.value = existingNotice.body;
 
     const fPin = el("div", "field");
     const pinRow = el("label", "check-row");
     const pinCheck = document.createElement("input");
     pinCheck.type = "checkbox";
+    if (editing) pinCheck.checked = Boolean(existingNotice.pinned);
     pinRow.appendChild(pinCheck);
     pinRow.appendChild(el("span", null, "📌 맨 위에 고정하기 (파티 탭 상단에도 보여요)"));
     fPin.appendChild(pinRow);
 
     const foot = el("div", "modal-foot");
-    const submit = el("button", "btn btn-primary", "공지 올리기");
+    const submit = el("button", "btn btn-primary", editing ? "수정 저장" : "공지 올리기");
     submit.type = "submit";
     foot.appendChild(submit);
 
@@ -6344,6 +6355,25 @@
         askMyId();
         return;
       }
+
+      if (editing) {
+        /* id·author·createdAt 은 그대로 두고 바뀐 값만 덮어쓴다 */
+        const updated = Object.assign({}, existingNotice, {
+          title: title,
+          body: body,
+          pinned: pinCheck.checked
+        });
+        try {
+          await putItem("notice", updated);
+          modal.classList.remove("open");
+          showToast("공지를 수정했어요.");
+        } catch (err) {
+          showToast("공지를 수정하지 못했어요: " + err.message);
+        }
+        render();
+        return;
+      }
+
       const notice = {
         id: newId("n"),
         title: title,
