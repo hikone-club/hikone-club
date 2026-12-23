@@ -7237,7 +7237,7 @@
       const chips = el("div", "raffle-winners");
       winners.forEach(function (name, i) {
         const chip = el("span", "raffle-winner");
-        const mark = el("span", null, i === 0 ? "👑" : "🎁");
+        const mark = el("span", null, "🎁");
         mark.setAttribute("aria-hidden", "true");
         chip.appendChild(mark);
         chip.appendChild(el("span", "raffle-winner-name", name));
@@ -7269,7 +7269,7 @@
         const isMe = Boolean(myId) && entry.id === myId;
         const slot = el("div", "roster-slot" + (isWinner ? " winner" : "") + (isMe ? " me" : ""));
         if (isWinner) {
-          const mark = el("span", "winner-mark", rank === 0 ? "👑" : "🎁");
+          const mark = el("span", "winner-mark", "🎁");
           mark.setAttribute("aria-hidden", "true");
           slot.appendChild(mark);
         }
