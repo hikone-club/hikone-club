@@ -2681,6 +2681,50 @@
 
   .raffle-winner-name { overflow-wrap: anywhere; }
 
+  /* 수령 완료된 당첨자 — 차분한 연초록으로 구분 + 작은 '수령완료' 배지 */
+  .raffle-winner.is-claimed {
+    color: #3f6b52;
+    background: #e9f5ea;
+    border-color: #b9d9bf;
+  }
+
+  .raffle-claimed-badge {
+    flex: 0 0 auto;
+    padding: 1px 6px 2px;
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.01em;
+    color: #3f6b52;
+    white-space: nowrap;
+    background: #fff;
+    border: 1px solid #b9d9bf;
+    border-radius: 999px;
+  }
+
+  /* 운영진 모드: 당첨자 칩이 버튼이 되어 눌러서 수령 완료를 토글한다 */
+  .raffle-winner.is-toggle {
+    text-align: left;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+
+  .raffle-winner.is-toggle:hover { border-color: #c9a45a; background: #fbe7b8; }
+  .raffle-winner.is-toggle.is-claimed:hover { border-color: #8fbb98; background: #dcefde; }
+  .raffle-winner.is-toggle:active { transform: scale(.97); }
+  .raffle-winner.is-toggle:focus-visible { outline: 2px solid #c9a45a; outline-offset: 2px; }
+
+  .raffle-claim-hint {
+    margin: -3px 0 9px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #a99d89;
+    word-break: keep-all;
+  }
+
   /* 응모 명단에서 당첨자 칸 강조 */
   .roster-slot.winner {
     color: #7a5a2e;
@@ -7235,15 +7279,28 @@
       const box = el("div", "raffle-winner-box");
       box.appendChild(el("div", "raffle-result-kicker", "🎉 당첨자"));
       const chips = el("div", "raffle-winners");
+      const admin = isAdmin();
       winners.forEach(function (name, i) {
-        const chip = el("span", "raffle-winner");
-        const mark = el("span", null, "🎁");
+        const claimed = isRaffleClaimed(record, name);
+        const chip = el(admin ? "button" : "span",
+          "raffle-winner" + (claimed ? " is-claimed" : "") + (admin ? " is-toggle" : ""));
+        if (admin) {
+          chip.type = "button";
+          chip.title = claimed ? "누르면 수령 표시를 해제해요" : "누르면 수령 완료로 표시해요";
+          chip.setAttribute("aria-pressed", claimed ? "true" : "false");
+          chip.addEventListener("click", function () { toggleRaffleClaimed(record, name); });
+        }
+        const mark = el("span", null, claimed ? "✅" : "🎁");
         mark.setAttribute("aria-hidden", "true");
         chip.appendChild(mark);
         chip.appendChild(el("span", "raffle-winner-name", name));
+        if (claimed) chip.appendChild(el("span", "raffle-claimed-badge", "수령완료"));
         chips.appendChild(chip);
       });
       box.appendChild(chips);
+      if (admin) {
+        box.appendChild(el("div", "raffle-claim-hint", "운영진: 이름을 누르면 수령완료가 표시돼요"));
+      }
       card.appendChild(box);
     }
 
@@ -7269,7 +7326,7 @@
         const isMe = Boolean(myId) && entry.id === myId;
         const slot = el("div", "roster-slot" + (isWinner ? " winner" : "") + (isMe ? " me" : ""));
         if (isWinner) {
-          const mark = el("span", "winner-mark", "🎁");
+          const mark = el("span", "winner-mark", isRaffleClaimed(record, entry.id) ? "✅" : "🎁");
           mark.setAttribute("aria-hidden", "true");
           slot.appendChild(mark);
         }
@@ -7390,6 +7447,40 @@
       showToast(charId + "님 응모 완료! 행운을 빌어요 🍀");
     } catch (err) {
       showToast("응모하지 못했어요: " + err.message);
+    }
+    render();
+  }
+
+  /* 수령 완료 — record.claimed(닉네임 문자열 배열)에 있으면 true. 없거나 null이면 아무도 수령 전 */
+  function raffleClaimedNames(record) {
+    if (!record || !Array.isArray(record.claimed)) return [];
+    return record.claimed.map(function (n) { return String(n == null ? "" : n).trim(); }).filter(Boolean);
+  }
+
+  function sameRaffleName(a, b) {
+    return String(a == null ? "" : a).trim().toLowerCase() === String(b == null ? "" : b).trim().toLowerCase();
+  }
+
+  function isRaffleClaimed(record, name) {
+    if (!String(name == null ? "" : name).trim()) return false;
+    return raffleClaimedNames(record).some(function (n) { return sameRaffleName(n, name); });
+  }
+
+  /* 운영진 전용 — 당첨자 한 명의 수령 완료 표시를 켜고 끈다.
+     claimed만 바꾸고 winners·entries·comments·drawn 등은 그대로 둔다. */
+  async function toggleRaffleClaimed(record, name) {
+    if (!isAdmin()) return;
+    const display = String(name == null ? "" : name).trim();
+    if (!display) return;
+    const wasClaimed = isRaffleClaimed(record, display);
+    const next = raffleClaimedNames(record).filter(function (n) { return !sameRaffleName(n, display); });
+    if (!wasClaimed) next.push(display);
+    const updated = Object.assign({}, record, { claimed: next });
+    try {
+      await putItem("raffle", updated);
+      showToast(wasClaimed ? display + "님 수령 표시를 해제했어요" : display + "님 수령 완료로 표시했어요");
+    } catch (err) {
+      showToast((wasClaimed ? "수령 표시를 해제하지 못했어요: " : "수령 완료로 표시하지 못했어요: ") + err.message);
     }
     render();
   }
