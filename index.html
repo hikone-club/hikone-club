@@ -1871,6 +1871,49 @@
 
   .notice-banner .more { flex: 0 0 auto; font-size: 11px; color: #b09a70; }
 
+  /* 🎉 파티모집 탭 맨 위 — 주간 자동 추첨 안내 한 줄 (누르면 이벤트 탭 주간 파티 바를 펼쳐 연다) */
+  .weekly-notice {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 9px 13px;
+    font: inherit;
+    text-align: left;
+    color: #2f5a44;
+    background: linear-gradient(90deg, #eef5eb 0%, #f8f5dc 100%);
+    border: 1px solid #c6dec0;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: var(--shadow-card);
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color .15s ease;
+  }
+
+  .weekly-notice:hover { background: linear-gradient(90deg, #e6f1e2 0%, #f3f0cd 100%); border-color: #a9cba3; }
+  .weekly-notice:focus-visible { outline: 2px solid #6da180; outline-offset: 2px; }
+
+  .weekly-notice .txt {
+    font-family: var(--font-hand);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -.01em;
+    color: #2f5a44;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .weekly-notice .go {
+    white-space: nowrap;
+    color: #7c8a3f;
+  }
+
+  @media (max-width: 480px) {
+    .weekly-notice { margin-bottom: 10px; padding: 8px 11px; }
+    .weekly-notice .txt { font-size: 13px; }
+  }
+
   /* ---------- 공략 · 자유 글 ---------- */
   .post-body {
     margin: 10px 0 12px;
@@ -4549,6 +4592,7 @@
      대상 던전은 CONTENT_PRESETS 의 key 와 정확히 맞춘다 (베스티지·기타 제외). */
   const WEEKLY_RAFFLE_START_YMD = "2026-12-28";
   const WEEKLY_RAFFLE_TRIAL_END_YMD = "2027-01-24";   // 4주 시범 운영 마지막 일요일
+  const WEEKLY_NOTICE_HIDE_YMD = "2027-01-25";        // 4주 시범(12/28~1/24) 다음 날부터 파티모집 탭 안내 한 줄을 거둔다
   const WEEKLY_RAFFLE_PRIZE = "30억 시드";
   const WEEKLY_RAFFLE_KIND = "weekly_raffle";
   const WEEKLY_RAFFLE_MIN_MEMBERS = 3;                 // 최소 3인 이상 종료 파티만
@@ -5922,6 +5966,28 @@
     const todayYmd = ymdOf(now);
     const todayName = WEEKDAY_KO[now.getDay()];
     const dayFilterDate = dateOfYmd(partyDay);
+
+    /* 🎉 파티모집 탭 맨 위 — 주간 자동 추첨 안내 한 줄 (4주 시범 12/28~1/24 안내, 1/25부터는 숨김)
+       누르면 🎁 이벤트 탭으로 넘어가 주간 파티 자동 추첨 바를 펼친 채로 보여 준다 */
+    const todayKst = kstYmd();
+    if (!todayKst || todayKst < WEEKLY_NOTICE_HIDE_YMD) {
+      const weeklyNotice = el("button", "weekly-notice");
+      weeklyNotice.type = "button";
+      weeklyNotice.title = "🎁 이벤트 탭에서 주간 파티 자동 추첨 보기";
+      weeklyNotice.appendChild(el("span", "txt", "🎉 12/28(월)~ 대상 던전 3인 이상 파티는 주간 자동 추첨 응모돼요! "));
+      weeklyNotice.appendChild(el("span", "go", "(보러 가기 →)"));
+      weeklyNotice.addEventListener("click", function () {
+        activeTab = "event";
+        sessionStorage.setItem("hikone_tab", activeTab);
+        weeklyOpen = true;     // 접혀 있으면 펼쳐서 이벤트 내용이 바로 보이게
+        weeklyOffset = 0;      // 이번 주(시작 전이면 첫 주차)로 맞춘다
+        confirmDeleteId = null;
+        render();
+        const bar = document.querySelector(".weekly-bar");
+        if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: "start" });
+      });
+      root.appendChild(weeklyNotice);
+    }
 
     /* 📌 고정 공지는 파티 탭 맨 위에도 한 줄로 보여 준다 */
     const pinnedNotices = listOf("notice").filter(function (n) { return n.pinned; });
