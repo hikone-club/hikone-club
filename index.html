@@ -2681,26 +2681,11 @@
 
   .raffle-winner-name { overflow-wrap: anywhere; }
 
-  /* 수령 완료된 당첨자 — 차분한 연초록으로 구분 + 작은 '수령완료' 배지 */
+  /* 수령 완료된 당첨자 — 차분한 연초록으로 구분 */
   .raffle-winner.is-claimed {
     color: #3f6b52;
     background: #e9f5ea;
     border-color: #b9d9bf;
-  }
-
-  .raffle-claimed-badge {
-    flex: 0 0 auto;
-    padding: 1px 6px 2px;
-    font-family: var(--font-body);
-    font-size: 10.5px;
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: -.01em;
-    color: #3f6b52;
-    white-space: nowrap;
-    background: #fff;
-    border: 1px solid #b9d9bf;
-    border-radius: 999px;
   }
 
   /* 운영진 모드: 당첨자 칩이 버튼이 되어 눌러서 수령 완료를 토글한다 */
@@ -7294,7 +7279,6 @@
         mark.setAttribute("aria-hidden", "true");
         chip.appendChild(mark);
         chip.appendChild(el("span", "raffle-winner-name", name));
-        if (claimed) chip.appendChild(el("span", "raffle-claimed-badge", "수령완료"));
         chips.appendChild(chip);
       });
       box.appendChild(chips);
