@@ -582,6 +582,7 @@
   .nav-tab[data-tab="free"] { --tab-accent: #9d92c2; }
   .nav-tab[data-tab="event"] { --tab-accent: #c99578; }
   .nav-tab[data-tab="newbie"] { --tab-accent: #8aa86a; }
+  .nav-tab[data-tab="calc"] { --tab-accent: #7ea4c4; }
 
   .nav-tab::before {
     content: "";
@@ -3792,7 +3793,7 @@
        — 한 칸이 좁아 글자와 아이콘을 위아래로 쌓아 겹침·말줄임을 막는다 */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 4px;
       margin: 20px 0 12px;
     }
@@ -3954,6 +3955,232 @@
     * { transition: none !important; animation: none !important; }
   }
 
+
+  /* =========================================================
+     🧮 계산기 탭 — 히코네 다이어리 톤 계산기 6종 (100% 로컬 계산)
+     게임 이미지 없이 텍스트·이모지·파스텔 칩만 쓴다.
+     ========================================================= */
+  .calc-wrap { display: block; }
+  .calc-intro { display: flex; flex-direction: column; gap: 1px; margin: 2px 2px 10px; }
+  .calc-intro-title {
+    font-family: var(--font-hand); font-weight: 400; font-size: 22px;
+    color: var(--ink-strong); letter-spacing: .01em;
+  }
+  .calc-intro-sub { font-size: 12.5px; color: var(--muted); }
+
+  .calc-pills {
+    display: flex; gap: 6px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 8px; margin: 0 -2px 12px;
+    scrollbar-width: none;
+  }
+  .calc-pills::-webkit-scrollbar { display: none; }
+  .calc-pill {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 8px 13px;
+    font: inherit; font-size: 13px; line-height: 1.2;
+    color: #7d7263; background: #fbf6ea;
+    border: 1px solid #e6d9c2; border-radius: 999px;
+    cursor: pointer; white-space: nowrap; appearance: none;
+  }
+  .calc-pill:hover { background: #fdfaf2; color: #655b4f; }
+  .calc-pill.active {
+    color: #fffdf6; background: #6f8b78; border-color: #62806d; font-weight: 600;
+  }
+
+  .calc-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 14px 15px;
+    margin: 0 0 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .calc-card-head {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    margin: 0 0 9px;
+  }
+  .calc-step-no {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    font-size: 12px; font-weight: 700;
+    color: #fffdf6; background: #6f8b78;
+  }
+  .calc-step-title {
+    font-family: var(--font-hand); font-weight: 400; font-size: 17px;
+    color: var(--ink-strong); line-height: 1.2;
+  }
+  .calc-step-note { font-size: 12px; color: var(--muted); }
+
+  .calc-seg { display: flex; flex-wrap: wrap; gap: 5px; }
+  .calc-seg-btn {
+    padding: 6px 11px;
+    font: inherit; font-size: 12.5px; line-height: 1.25;
+    color: #7d7263; background: #fbf6ea;
+    border: 1px solid #e6d9c2; border-radius: 999px;
+    cursor: pointer; appearance: none;
+  }
+  .calc-seg-btn:hover { background: #fdfaf2; }
+  .calc-seg-btn.active {
+    color: #4e463b; background: #eee2cb; border-color: #d9c5a3; font-weight: 600;
+  }
+
+  .calc-net { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .calc-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .calc-field > label, .calc-field-label { font-size: 12px; color: var(--muted); }
+  .calc-in {
+    width: 100%; min-width: 0;
+    padding: 8px 10px;
+    font: inherit; font-size: 14px; text-align: right;
+    color: var(--ink-strong); background: #fffdf8;
+    border: 1px solid #e2d5be; border-radius: 10px;
+    appearance: none;
+  }
+  .calc-in:disabled { background: #f4efe4; color: var(--faint); }
+  .calc-in[readonly] { background: #f4efe4; color: var(--ink-soft); font-weight: 700; }
+  .calc-in::-webkit-outer-spin-button, .calc-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input.calc-in[type="number"] { -moz-appearance: textfield; }
+  select.calc-in { text-align: left; }
+
+  .calc-check {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
+    padding: 5px 10px; border-radius: 999px;
+    background: #fbf6ea; border: 1px solid #e6d9c2;
+    user-select: none;
+  }
+  .calc-check input { accent-color: #6f8b78; margin: 0; }
+  .calc-check.on { background: #eaf2ea; border-color: #c3dbc8; color: #47604e; }
+
+  .calc-hero-title { margin: 0 0 1px; font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+  .calc-hero-sub { margin: 0; font-size: 12px; color: var(--muted); }
+  .calc-total {
+    margin: 1px 0 10px;
+    font-family: var(--font-hand); font-weight: 400; font-size: 30px; line-height: 1.15;
+    color: var(--ink-strong); font-variant-numeric: tabular-nums;
+  }
+  .calc-bar {
+    display: flex; height: 10px; border-radius: 999px; overflow: hidden;
+    background: #efe7d8; margin: 0 0 8px;
+  }
+  .calc-bar > i { display: block; height: 100%; min-width: 0; transition: width .2s ease; }
+  .calc-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .calc-legend li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-soft); }
+  .calc-legend li > i { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 3px; }
+  .calc-legend .lbl { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .calc-legend b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .calc-legend em { flex: 0 0 auto; font-style: normal; color: var(--muted); font-size: 11.5px; min-width: 36px; text-align: right; white-space: nowrap; }
+
+  .calc-mat-step { padding: 10px 0 8px; border-top: 1px dashed var(--rule-dash); }
+  .calc-mat-step:first-of-type { border-top: 0; padding-top: 2px; }
+  .calc-mat-step h4 { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .calc-mat-row { display: flex; align-items: center; gap: 7px; padding: 3px 0; }
+  .calc-mat-name { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+  .calc-mat-name small { color: var(--muted); font-size: 11.5px; }
+  .calc-mat-calc { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+  .calc-mat-calc .calc-in { width: 92px; padding: 6px 8px; font-size: 13px; }
+  .calc-mat-sum {
+    min-width: 62px; text-align: right; font-size: 12.5px; color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .calc-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12.5px; color: var(--ink-soft); }
+  .calc-sub b { color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+
+  .calc-result {
+    background: #f7f4ea; border: 1px dashed #d9c9a8; border-radius: 14px;
+    padding: 12px 13px; margin-top: 10px;
+  }
+  .calc-result:first-child { margin-top: 0; }
+  .calc-result-title { margin: 0 0 3px; font-size: 12px; font-weight: 700; color: #7a6a51; }
+  .calc-result-big {
+    font-family: var(--font-hand); font-weight: 400; font-size: 25px; line-height: 1.25;
+    color: var(--ink-strong); font-variant-numeric: tabular-nums;
+  }
+  .calc-result-sub { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+
+  .calc-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-top: 1px dashed var(--rule-dash); font-size: 12.5px; }
+  .calc-kv:first-of-type { border-top: 0; }
+  .calc-kv span { color: var(--ink-soft); flex: 0 0 auto; }
+  .calc-kv b { color: var(--ink-strong); font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+
+  .calc-table-wrap { overflow-x: auto; margin-top: 8px; -webkit-overflow-scrolling: touch; }
+  .calc-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 300px; }
+  .calc-table th, .calc-table td { padding: 6px 5px; text-align: right; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
+  .calc-table th { color: var(--muted); font-weight: 600; }
+  .calc-table td:first-child, .calc-table th:first-child { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .calc-table tr.is-best td { background: #eef4ee; color: #35503d; font-weight: 700; }
+
+  .calc-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; line-height: 1.4;
+  }
+  .calc-badge.ok { background: #e6f3e8; color: #34603f; border: 1px solid #bcdcc3; }
+  .calc-badge.warn { background: #fdf0cf; color: #7a5a2e; border: 1px solid #ecd49b; }
+  .calc-badge.soft { background: #efeaf8; color: #5b4b86; border: 1px solid #d6cbec; }
+  .calc-badge.muted { background: #f3eee4; color: #7c7264; border: 1px solid #e2d8c7; }
+  .calc-badge.big { font-family: var(--font-hand); font-weight: 400; font-size: 22px; padding: 4px 15px; }
+
+  .calc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 0; }
+  .calc-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; color: var(--ink-soft);
+    background: #f7f1e4; border: 1px solid #e6dbc8;
+  }
+  .calc-chip b { color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+
+  .calc-buff-sec { margin: 12px 0 0; }
+  .calc-buff-sec:first-of-type { margin-top: 2px; }
+  .calc-buff-sec-title {
+    margin: 0 0 6px; padding-left: 8px; border-left: 3px solid #cfc4ae;
+    font-size: 12.5px; font-weight: 700; color: #6f6455; line-height: 1.35;
+  }
+  .calc-buff-list { display: flex; flex-direction: column; gap: 5px; }
+  .calc-buff {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid #e6dbc8; border-radius: 10px;
+    background: #fffdf8; cursor: pointer;
+  }
+  .calc-buff input[type="checkbox"] { flex: 0 0 auto; width: 16px; height: 16px; accent-color: #6f8b78; margin: 0; }
+  .calc-buff .b-name { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+  .calc-buff .b-name small { color: var(--muted); font-size: 11.5px; margin-left: 4px; }
+  .calc-buff .b-val { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: #5e5548; font-variant-numeric: tabular-nums; }
+  .calc-buff.is-mult { background: #fdf7e6; border-color: #ead9b4; }
+  .calc-buff.is-on { background: #eef4ee; border-color: #c3dbc8; }
+  .calc-buff.is-off { opacity: .42; cursor: not-allowed; }
+  .calc-buff input.calc-in { width: 74px; flex: 0 0 auto; padding: 4px 6px; font-size: 12.5px; }
+
+  .calc-details { margin: 8px 0 0; border: 1px solid var(--rule); border-radius: 12px; background: #fffdf8; }
+  .calc-details summary { padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+  .calc-details ul { margin: 0; padding: 0 16px 12px 28px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.65; }
+  .calc-details li { margin: 2px 0; }
+
+  .calc-src { margin: 10px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .calc-msg { margin: 0; font-size: 13px; color: var(--ink-soft); }
+
+  .calc-enc-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; cursor: default; }
+  .calc-enc-row.calc-buff .calc-check { flex: 0 0 auto; padding: 4px 8px; gap: 4px; }
+  .calc-buff.calc-enc-row input.calc-in { flex: 1 1 0; width: 0; min-width: 44px; padding: 6px 6px; font-size: 12.5px; text-align: right; }
+  .calc-enc-row .calc-enc-lbl { flex: 0 0 auto; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .calc-hit-name { display: block; font-weight: 600; color: var(--ink); }
+  .calc-hit-sub { display: block; font-size: 11px; color: var(--muted); }
+  .calc-table td .calc-hit-name, .calc-table td .calc-hit-sub { white-space: normal; }
+
+  @media (max-width: 640px) {
+    .calc-card { padding: 12px 12px; border-radius: 14px; }
+    .calc-total { font-size: 26px; }
+    .calc-pill { padding: 7px 11px; font-size: 12.5px; }
+    .calc-in { font-size: 16px; }
+    .calc-mat-calc .calc-in { font-size: 15px; width: 88px; }
+    .calc-buff input.calc-in { font-size: 15px; }
+    .calc-result-big { font-size: 22px; }
+    .calc-buff.calc-enc-row input.calc-in { font-size: 15px; }
+    .calc-hit-tools { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -4097,6 +4324,10 @@
             <span class="tab-ico" aria-hidden="true">🎁</span>
             <span class="tab-label">이벤트</span>
             <span class="tab-count" id="count-event">0</span>
+          </button>
+          <button class="nav-tab" data-tab="calc" role="tab" aria-selected="false">
+            <span class="tab-ico" aria-hidden="true">🧮</span>
+            <span class="tab-label">계산기</span>
           </button>
           <button class="nav-tab" data-tab="newbie" role="tab" aria-selected="false">
             <span class="tab-ico" aria-hidden="true">🌱</span>
@@ -4273,7 +4504,7 @@
   const cache = { party: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map(), links: new Map() };
 
   /* 탭 식별자 — data-tab 값과 같다. '안내' 탭은 예전 이름 그대로 newbie 를 쓴다 */
-  const TAB_IDS = ["notice", "party", "free", "event", "newbie"];
+  const TAB_IDS = ["notice", "party", "free", "event", "calc", "newbie"];
 
   /* 이 기기에서 처음 열었을 때만 '🌱 안내' 탭부터 보여 준다.
      방문 통계 키(hikone_visited_date)와는 다른 키라서 통계에는 영향이 없다. */
@@ -5542,6 +5773,7 @@
     if      (activeTab === "notice") renderNoticeTab(main);
     else if (activeTab === "party") renderPartyTab(main);
     else if (activeTab === "free") renderFreeTab(main);
+    else if (activeTab === "calc") renderCalcTab(main);
     else if (activeTab === "newbie") renderNewbieTab(main);
     else renderEventTab(main);
 
@@ -8607,6 +8839,2040 @@
     wrap.append(lbl, textarea);
     return { wrap: wrap, textarea: textarea };
   }
+
+  /* =========================================================
+     🧮 계산기 탭 — 장비 재료 · 상속서 · 인크립트 최적화 · 사냥터 1킬 · 경험치/레어 버프
+     · 모든 계산은 이 브라우저 안에서만 돈다 (서버 · DB · 외부 API 호출 없음)
+     · 입력값은 이 기기 localStorage(hikone_calc_v1)에만 저장된다
+     · 공개된 게임 수치(테일즈DB 공개 재료표 · 확률 자료)만 정리해서 쓴다 — 게임 이미지 없음
+     ========================================================= */
+  const CALC_STORE_KEY = "hikone_calc_v1";
+  const CALC_TOOLS = [
+    { id: "mat", icon: "⚒️", label: "장비 재료" },
+    { id: "inherit", icon: "📜", label: "상속서" },
+    { id: "enc", icon: "✨", label: "인크립트 최적화" },
+    { id: "one", icon: "⚔️", label: "사냥터 1킬" },
+    { id: "hit", icon: "🎯", label: "명중" },
+    { id: "eta", icon: "🌟", label: "에타" },
+    { id: "exp", icon: "📈", label: "경험치 버프" },
+    { id: "rare", icon: "🍀", label: "레어 버프" }
+  ];
+
+  function calcDefaults() {
+    return {
+      tool: "mat",
+      mat: { part: "weapon", isollet: false, start: 0, target: 4, prices: {}, haggle: {} },
+      inherit: { s1: "", s2: "", inc: "1", grade: "normal", max: false },
+      enc: {
+        cur: "0", limit: "30", kind: "bianu", discount: false, stage: "0", cost: "666", etaSheet: "2",
+        sheets: [
+          { on: true, val: "12", price: "" }, { on: true, val: "14", price: "" },
+          { on: true, val: "15", price: "" }, { on: true, val: "16", price: "" }
+        ]
+      },
+      one: { ground: "sio", mode: "eta", lvl: "1", dmg: "", hits: "4", weapon: "0", stone: "45", fever: "0", undead: "0", title: "0", snipe: "25", etc: "0" },
+      hit: { dex: "", gear: "", buff: "", title: "none", avatar: "", etc: "", pick: "", group: "전체", search: "" },
+      eta: { cur: "1", target: "100", src: { will: true, box: true, golgoda: false, quest: false, questTp: false } },
+      exp: { base: "sio", baseCustom: "", on: {}, custom: {} },
+      rare: { on: {}, custom: {} }
+    };
+  }
+
+  let calcState = (function () {
+    const d = calcDefaults();
+    try {
+      const raw = localStorage.getItem(CALC_STORE_KEY);
+      if (!raw) return d;
+      const s = JSON.parse(raw);
+      if (!s || typeof s !== "object") return d;
+      ["mat", "inherit", "enc", "one", "hit", "eta", "exp", "rare"].forEach(function (k) {
+        if (s[k] && typeof s[k] === "object") d[k] = Object.assign(d[k], s[k]);
+      });
+      if (typeof s.tool === "string" && CALC_TOOLS.some(function (t) { return t.id === s.tool; })) d.tool = s.tool;
+      if (!Array.isArray(d.enc.sheets) || d.enc.sheets.length !== 4) d.enc.sheets = calcDefaults().enc.sheets;
+      return d;
+    } catch (e) { return d; }
+  })();
+
+  function saveCalcState() {
+    try { localStorage.setItem(CALC_STORE_KEY, JSON.stringify(calcState)); } catch (e) { /* 저장이 막힌 기기면 그냥 계산만 */ }
+  }
+
+  /* ---------- 숫자 · 표시 도우미 ---------- */
+  function cnum(v) {
+    const n = parseFloat(String(v === undefined || v === null ? "" : v).replace(/,/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+  function cint(v) { return Math.round(cnum(v)); }
+  function ccomma(n) { return Number(n).toLocaleString("ko-KR"); }
+  /* 만원 → "억" (10억 이상은 소수 첫째 자리, 그 아래는 둘째 자리에서 반올림) */
+  function ceok(man) {
+    if (!isFinite(man) || man <= 0) return "0";
+    const eok = man / 10000;
+    const v = eok >= 10 ? Math.round(eok * 10) / 10 : Math.round(eok * 100) / 100;
+    return v.toLocaleString("ko-KR") + "억";
+  }
+  /* 만원 단위 금액 — 1억 미만이면 "○○만원", 그 이상이면 "○○억" */
+  function camt(man) {
+    if (!isFinite(man) || man <= 0) return "0";
+    if (man >= 10000) return ceok(man);
+    return ccomma(Math.round(man)) + "만원";
+  }
+  function cpct(part, total) {
+    if (!total) return "0%";
+    return (part / total * 100).toFixed(1).replace(/\.0$/, "") + "%";
+  }
+  function cfield(labelText, inputEl, forId) {
+    const f = el("div", "calc-field");
+    const lb = document.createElement("label");
+    lb.textContent = labelText;
+    if (forId) lb.setAttribute("for", forId);
+    f.appendChild(lb);
+    f.appendChild(inputEl);
+    return f;
+  }
+  function cnumInput(value, attrs) {
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.inputMode = "numeric"; inp.className = "calc-in";
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "id" || k === "placeholder" || k === "min" || k === "step" || k === "aria") inp.setAttribute(k === "aria" ? "aria-label" : k, attrs[k]);
+    });
+    inp.value = value === undefined || value === null ? "" : String(value);
+    return inp;
+  }
+  function cselect(options, value, attrs) {
+    const s = document.createElement("select");
+    s.className = "calc-in";
+    if (attrs) Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+    options.forEach(function (o) {
+      const op = document.createElement("option");
+      op.value = String(o.v);
+      op.textContent = o.t;
+      if (String(o.v) === String(value)) op.selected = true;
+      s.appendChild(op);
+    });
+    return s;
+  }
+  function cseg(items, activeId, onPick, ariaLabel) {
+    const seg = el("div", "calc-seg");
+    seg.setAttribute("role", "group");
+    if (ariaLabel) seg.setAttribute("aria-label", ariaLabel);
+    items.forEach(function (it) {
+      const b = el("button", "calc-seg-btn" + (it.id === activeId ? " active" : ""), it.label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", it.id === activeId ? "true" : "false");
+      b.addEventListener("click", function () { onPick(it.id); });
+      seg.appendChild(b);
+    });
+    return seg;
+  }
+  function ccheck(labelText, checked, onChange) {
+    const lb = el("label", "calc-check" + (checked ? " on" : ""));
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = !!checked;
+    cb.addEventListener("change", function () {
+      lb.classList.toggle("on", cb.checked);
+      onChange(cb.checked);
+    });
+    lb.appendChild(cb);
+    lb.appendChild(el("span", null, labelText));
+    return lb;
+  }
+  function ckv(label, valueNode) {
+    const row = el("div", "calc-kv");
+    row.appendChild(el("span", null, label));
+    const b = el("b", null);
+    if (typeof valueNode === "string") b.textContent = valueNode;
+    else if (valueNode) b.appendChild(valueNode);
+    row.appendChild(b);
+    return row;
+  }
+  function csource(text) { return el("p", "calc-src", text); }
+
+  /* =========================================================
+     📦 데이터 — ① 장비 재료
+     테일즈DB(talesdb.xyz) 장비 재료 계산기의 공개 재료표를 게임 사실 데이터로 정리.
+     fixed = NPC 고정 가격(억), haggle = 흥정(20% 할인) 가능
+     ========================================================= */
+  function cmat(name, qty, fixedEok, haggle) {
+    return { name: name, qty: qty, fixed: fixedEok || 0, haggle: !!haggle };
+  }
+  const CALC_PARTS = [
+    { id: "weapon", label: "무기", names: ["아카드 무기", "인퍼널 무기", "아퀼루스 무기", "어비스 무기", "이클립스 무기"] },
+    { id: "wrist", label: "손목", names: ["엔키라 칼라그 손목", "인퍼널 손목", "아퀼루스 손목", "어비스 손목", "이클립스 손목"] },
+    { id: "armor", label: "갑옷", names: ["엔키라 칼라그 갑옷", "인퍼널 갑옷", "아퀼루스 갑옷", "어비스 갑옷", "이클립스 갑옷"] },
+    { id: "helmet", label: "투구", names: ["엔키라 칼라그 투구", "인퍼널 투구", "아퀼루스 투구", "어비스 투구", "이클립스 투구"] },
+    { id: "head", label: "머리", names: ["엔키라 칼라그 아뮬렛", "인퍼널 아뮬렛", "아퀼루스 아뮬렛", "어비스 아뮬렛", "이클립스 아뮬렛"] },
+    { id: "body", label: "몸", names: ["엔키라 칼라그 윙", "인퍼널 윙", "아퀼루스 윙", "어비스 윙", "이클립스 윙"] },
+    { id: "hand", label: "손", names: ["엔키라 칼라그 건틀렛", "인퍼널 건틀렛", "아퀼루스 건틀렛", "어비스 건틀렛", "이클립스 건틀렛"] },
+    { id: "legs", label: "다리", names: ["엔키라 칼라그 부츠", "인퍼널 부츠", "아퀼루스 부츠", "어비스 부츠", "이클립스 부츠"] }
+  ];
+  function cmatMid2(psiki) { return [cmat("프시키의 파편 - " + psiki, 4), cmat("시트린", 10), cmat("태청금액신단", 6)]; }
+  function cmatMid3(armor, gold, token) {
+    return [cmat(armor, 5), cmat(gold, 3), cmat("아크론 혈투의 증표(" + token + ")", 1)];
+  }
+  function cmatTail(partName) {
+    return [
+      cmat("가짜 달여왕 군단의 " + partName, 3), cmat("달의 약초", 100),
+      cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(20)", 1, 60, true),
+      cmat("가짜 달여왕 군단의 인장(6)", 1)
+    ];
+  }
+  const CALC_MAT = {
+    weapon: {
+      normal: [
+        [cmat("아카드 무기", 1), cmat("수르트의 무기 파편", 2), cmat("환상초", 10)],
+        cmatMid2("파괴"),
+        [cmat("고대 기사의 무기 파편", 5), cmat("요새 수호자의 보석 파편", 3), cmat("심연의 핵", 1), cmat("아크론 혈투의 증표(100)", 1)],
+        cmatTail("무기 파편")
+      ],
+      isollet: [
+        [cmat("아카드 무기", 1), cmat("수르트의 무기 파편", 1), cmat("환상초", 5)],
+        [cmat("프시키의 파편 - 파괴", 2), cmat("시트린", 5), cmat("태청금액신단", 3)],
+        [cmat("고대 기사의 무기 파편", 3), cmat("요새 수호자의 보석 파편", 2), cmat("심연의 핵", 1), cmat("아크론 혈투의 증표(50)", 1)],
+        [cmat("가짜 달여왕 군단의 무기 파편", 2), cmat("달의 약초", 50), cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(10)", 1, 30, true), cmat("가짜 달여왕 군단의 인장(3)", 1)]
+      ]
+    },
+    wrist: { normal: [
+      [cmat("엔키라 칼라그 손목", 1), cmat("환상초", 1)],
+      cmatMid2("인도"),
+      cmatMid3("고대 기사의 방패 조각", "요새 문양이 새겨진 금속 파편", 50),
+      cmatTail("방패 조각")
+    ] },
+    armor: { normal: [
+      [cmat("엔키라 칼라그 갑옷", 1), cmat("집행인의 해골 장식", 2), cmat("환상초", 10)],
+      cmatMid2("단절"),
+      cmatMid3("고대 기사의 갑옷 파편", "요새 문양이 새겨진 판금 조각", 50),
+      cmatTail("갑옷 파편")
+    ] },
+    helmet: { normal: [
+      [cmat("엔키라 칼라그 투구", 1), cmat("광전사의 투구 파편", 2), cmat("환상초", 10)],
+      cmatMid2("분리"),
+      cmatMid3("고대 기사의 투구 파편", "요새 수호자의 보호구 조각", 50),
+      cmatTail("투구 장식")
+    ] },
+    head: { normal: [
+      [cmat("엔키라 칼라그 아뮬렛", 1), cmat("사서의 보석 파편", 2), cmat("환상초", 10)],
+      cmatMid2("형성"),
+      cmatMid3("고대 기사의 펜던트 파편", "요새 문양이 새겨진 목걸이 조각", 50),
+      cmatTail("펜던트 파편")
+    ] },
+    body: { normal: [
+      [cmat("엔키라 칼라그 윙", 1), cmat("파괴자의 어깨 장식", 2), cmat("환상초", 10)],
+      cmatMid2("안정"),
+      cmatMid3("고대 기사의 휘장 조각", "요새 수호자의 장식 깃털", 50),
+      cmatTail("휘장 장식")
+    ] },
+    hand: { normal: [
+      [cmat("엔키라 칼라그 건틀렛", 1), cmat("용암 거인의 건틀렛 파편", 2), cmat("환상초", 10)],
+      cmatMid2("고정"),
+      cmatMid3("고대 기사의 건틀렛 파편", "요새 문양이 새겨진 가죽 조각", 50),
+      cmatTail("건틀렛 파편")
+    ] },
+    legs: { normal: [
+      [cmat("엔키라 칼라그 부츠", 1), cmat("수감자의 기둥 파편", 2), cmat("환상초", 10)],
+      cmatMid2("구원"),
+      cmatMid3("고대 기사의 각갑 파편", "요새 수호자의 부츠 조각", 50),
+      cmatTail("각갑 파편")
+    ] }
+  };
+
+  let calcBodyNode = null;
+
+  function drawCalcTool() {
+    if (!calcBodyNode) return;
+    calcBodyNode.innerHTML = "";
+    const tool = calcState.tool;
+    if (tool === "inherit") renderCalcInherit(calcBodyNode);
+    else if (tool === "enc") renderCalcEncrypt(calcBodyNode);
+    else if (tool === "one") renderCalcOneKill(calcBodyNode);
+    else if (tool === "hit") renderCalcHit(calcBodyNode);
+    else if (tool === "eta") renderCalcEta(calcBodyNode);
+    else if (tool === "exp") renderCalcBuffs(calcBodyNode, "exp");
+    else if (tool === "rare") renderCalcBuffs(calcBodyNode, "rare");
+    else renderCalcMat(calcBodyNode);
+    const pills = document.querySelectorAll(".calc-pill");
+    Array.prototype.forEach.call(pills, function (b) {
+      const on = b.dataset.calcTool === tool;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function renderCalcTab(root) {
+    const wrap = el("div", "calc-wrap");
+    const intro = el("div", "calc-intro");
+    intro.appendChild(el("div", "calc-intro-title", "🧮 히코네가족 계산기"));
+    intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요 · 서버·DB는 건드리지 않아요"));
+    wrap.appendChild(intro);
+
+    const pills = el("div", "calc-pills");
+    pills.setAttribute("role", "tablist");
+    pills.setAttribute("aria-label", "계산기 종류");
+    CALC_TOOLS.forEach(function (t) {
+      const b = el("button", "calc-pill" + (t.id === calcState.tool ? " active" : ""));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", t.id === calcState.tool ? "true" : "false");
+      b.dataset.calcTool = t.id;
+      b.appendChild(el("span", null, t.icon));
+      b.appendChild(document.createTextNode(t.label));
+      b.addEventListener("click", function () {
+        calcState.tool = t.id;
+        saveCalcState();
+        drawCalcTool();
+        try { b.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* ignore */ }
+      });
+      pills.appendChild(b);
+    });
+    wrap.appendChild(pills);
+
+    calcBodyNode = el("div", "calc-body");
+    wrap.appendChild(calcBodyNode);
+    root.appendChild(wrap);
+    drawCalcTool();
+  }
+
+  /* =========================================================
+     ① 장비 재료
+     ========================================================= */
+  function renderCalcMat(body) {
+    const st = calcState.mat;
+    let part = CALC_PARTS.filter(function (p) { return p.id === st.part; })[0] || CALC_PARTS[0];
+    st.part = part.id;
+    if (st.part !== "weapon") st.isollet = false;
+    st.start = Math.min(3, Math.max(0, cint(st.start)));
+    st.target = Math.min(4, Math.max(st.start + 1, cint(st.target)));
+    if (!st.prices || typeof st.prices !== "object") st.prices = {};
+    if (!st.haggle || typeof st.haggle !== "object") st.haggle = {};
+    const names = part.names;
+    const palette = ["#8f84b6", "#cf9f53", "#6f8f78", "#c98595"];
+
+    function matSet() {
+      const set = CALC_MAT[st.part];
+      return (st.part === "weapon" && st.isollet && set.isollet) ? set.isollet : set.normal;
+    }
+    function unitOf(m) {
+      if (m.fixed) {
+        const hag = m.haggle && st.haggle[m.name];
+        return m.fixed * 10000 * (hag ? 0.8 : 1);
+      }
+      return cnum(st.prices[m.name]);
+    }
+    function compute() {
+      const set = matSet();
+      const steps = [];
+      for (let i = st.start; i < st.target; i++) {
+        const mats = set[i].map(function (m) {
+          const unit = unitOf(m);
+          return { name: m.name, qty: m.qty, fixed: m.fixed, haggle: m.haggle, unit: unit, sum: unit * m.qty };
+        });
+        steps.push({
+          from: names[i], to: names[i + 1], mats: mats,
+          sum: mats.reduce(function (a, b) { return a + b.sum; }, 0)
+        });
+      }
+      return steps;
+    }
+
+    /* ① 장비 선택 */
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", "1"));
+    h1.appendChild(el("span", "calc-step-title", "장비"));
+    c1.appendChild(h1);
+    c1.appendChild(cseg(CALC_PARTS.map(function (p) { return { id: p.id, label: p.label }; }), st.part, function (id) {
+      calcState.mat.part = id;
+      if (id !== "weapon") calcState.mat.isollet = false;
+      saveCalcState();
+      drawCalcTool();
+    }, "부위"));
+
+    if (st.part === "weapon") {
+      const isoWrap = el("div");
+      isoWrap.style.marginTop = "8px";
+      const isoBox = ccheck("이솔렛 전용", st.isollet, function (on) {
+        calcState.mat.isollet = on;
+        saveCalcState();
+        drawCalcTool();
+      });
+      isoWrap.appendChild(isoBox);
+      c1.appendChild(isoWrap);
+    }
+
+    const selNet = el("div", "calc-net");
+    const selStart = cselect(names.slice(0, 4).map(function (nm, i) { return { v: i, t: nm }; }), st.start, { id: "calc-mat-start" });
+    selStart.addEventListener("change", function () {
+      calcState.mat.start = cint(selStart.value);
+      if (calcState.mat.target <= calcState.mat.start) calcState.mat.target = calcState.mat.start + 1;
+      saveCalcState();
+      drawCalcTool();
+    });
+    selNet.appendChild(cfield("시작 장비", selStart, "calc-mat-start"));
+
+    const targetOpts = [];
+    for (let i = 1; i <= 4; i++) {
+      if (i <= st.start) continue;
+      targetOpts.push({ v: i, t: names[i] });
+    }
+    const selTarget = cselect(targetOpts, st.target, { id: "calc-mat-target" });
+    selTarget.addEventListener("change", function () {
+      calcState.mat.target = cint(selTarget.value);
+      saveCalcState();
+      drawCalcTool();
+    });
+    selNet.appendChild(cfield("목표 장비", selTarget, "calc-mat-target"));
+    c1.appendChild(selNet);
+    body.appendChild(c1);
+
+    /* ② 총 비용 */
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", "2"));
+    h2.appendChild(el("span", "calc-step-title", "총 비용"));
+    const unpricedNote = el("span", "calc-step-note", "");
+    h2.appendChild(unpricedNote);
+    c2.appendChild(h2);
+    const heroTitle = el("p", "calc-hero-title", "");
+    const heroSub = el("p", "calc-hero-sub", "");
+    const heroTotal = el("p", "calc-total", "");
+    const bar = el("div", "calc-bar");
+    const legend = el("ul", "calc-legend");
+    c2.appendChild(heroTitle);
+    c2.appendChild(heroSub);
+    c2.appendChild(heroTotal);
+    c2.appendChild(bar);
+    c2.appendChild(legend);
+    body.appendChild(c2);
+
+    /* ③ 재료 가격 */
+    const c3 = el("section", "calc-card");
+    const h3 = el("div", "calc-card-head");
+    h3.appendChild(el("span", "calc-step-no", "3"));
+    h3.appendChild(el("span", "calc-step-title", "재료 가격"));
+    h3.appendChild(el("span", "calc-step-note", "개당 가격(만원)을 넣으면 다른 단계의 같은 재료에도 똑같이 들어가요"));
+    c3.appendChild(h3);
+
+    const stepsData = compute();
+    const rowRefs = [];
+    const stepSumNodes = [];
+    const priceInputs = {};
+
+    stepsData.forEach(function (sd, si) {
+      const sec = el("div", "calc-mat-step");
+      const h4 = document.createElement("h4");
+      h4.textContent = sd.from + " → " + sd.to;
+      sec.appendChild(h4);
+      sd.mats.forEach(function (mm, mi) {
+        const row = el("div", "calc-mat-row");
+        const nameEl = el("div", "calc-mat-name");
+        nameEl.appendChild(document.createTextNode(mm.name + " "));
+        nameEl.appendChild(el("small", null, "× " + ccomma(mm.qty)));
+        row.appendChild(nameEl);
+        const calcEl = el("div", "calc-mat-calc");
+        if (!mm.fixed) {
+          const inp = cnumInput(st.prices[mm.name] === undefined ? "" : st.prices[mm.name], { min: "0", step: "1", placeholder: "개당 가격(만)", aria: mm.name + " 개당 가격 (만원)" });
+          inp.addEventListener("input", function () {
+            calcState.mat.prices[mm.name] = inp.value;
+            (priceInputs[mm.name] || []).forEach(function (other) {
+              if (other !== inp && other.value !== inp.value) other.value = inp.value;
+            });
+            saveCalcState();
+            refresh();
+          });
+          (priceInputs[mm.name] = priceInputs[mm.name] || []).push(inp);
+          calcEl.appendChild(inp);
+        } else if (mm.haggle) {
+          const hg = ccheck("흥정", !!st.haggle[mm.name], function (on) {
+            calcState.mat.haggle[mm.name] = on;
+            saveCalcState();
+            refresh();
+          });
+          calcEl.appendChild(hg);
+        }
+        const sumEl = el("span", "calc-mat-sum", "");
+        calcEl.appendChild(sumEl);
+        row.appendChild(calcEl);
+        sec.appendChild(row);
+        rowRefs.push({ step: si, mat: mi, sum: sumEl });
+      });
+      const sub = el("div", "calc-sub");
+      sub.appendChild(el("span", null, "소계"));
+      const b = el("b", null, "");
+      sub.appendChild(b);
+      stepSumNodes.push(b);
+      sec.appendChild(sub);
+      c3.appendChild(sec);
+    });
+    body.appendChild(c3);
+
+    body.appendChild(csource("참고: 테일즈DB(talesdb.xyz) 공개 재료표 기준 · NPC 고정 재료는 흥정 시 20% 할인 · 게임 이미지는 쓰지 않았어요."));
+
+    function refresh() {
+      const steps = compute();
+      let total = 0;
+      steps.forEach(function (s) { total += s.sum; });
+      heroTitle.textContent = part.label + " · " + names[st.start] + " → " + names[st.target];
+      heroSub.textContent = "총 비용 · " + steps.length + "단계";
+      heroTotal.textContent = camt(total);
+
+      rowRefs.forEach(function (r) {
+        const m = steps[r.step].mats[r.mat];
+        r.sum.textContent = camt(m.sum);
+      });
+      stepSumNodes.forEach(function (node, i) {
+        node.textContent = camt(steps[i].sum);
+      });
+
+      bar.innerHTML = "";
+      legend.innerHTML = "";
+      steps.forEach(function (s, i) {
+        const col = palette[i % palette.length];
+        const pct = total > 0 ? (s.sum / total * 100) : 0;
+        const seg = document.createElement("i");
+        seg.style.width = pct.toFixed(2) + "%";
+        seg.style.background = col;
+        bar.appendChild(seg);
+
+        const li = document.createElement("li");
+        const dot = document.createElement("i");
+        dot.style.background = col;
+        li.appendChild(dot);
+        li.appendChild(el("span", "lbl", s.from + " → " + s.to));
+        li.appendChild(el("b", null, camt(s.sum)));
+        li.appendChild(el("em", null, (total > 0 ? Math.round(pct) : 0) + "%"));
+        legend.appendChild(li);
+      });
+
+      const seen = {};
+      let un = 0;
+      steps.forEach(function (s) { s.mats.forEach(function (m) {
+        if (m.fixed || seen[m.name]) return;
+        seen[m.name] = true;
+        if (cnum(st.prices[m.name]) <= 0) un++;
+      }); });
+      unpricedNote.textContent = un > 0 ? ("가격을 넣지 않은 재료 " + un + "개는 0으로 계산") : "모든 재료 가격이 입력됐어요";
+    }
+    refresh();
+  }
+
+  /* =========================================================
+     ② 상속서
+     ========================================================= */
+  function calcInheritCompute() {
+    const s = calcState.inherit;
+    const s1 = Math.max(0, cnum(s.s1)), s2 = Math.max(0, cnum(s.s2));
+    const inc = Math.max(0, cint(s.inc));
+    const total = s1 + s2;
+    const n = Math.max(1, inc);
+    const lo = n === 1 ? 12 : 19 + (n - 2) * 6;
+    const hi = n === 1 ? 18 : lo + 5;
+    const over = total > hi;
+    const under = total < lo;
+    let base = n + (over ? 1 : 0);
+    let mult = 1;
+    let stat1 = s1, stat2 = s2;
+    const eclipse = s.grade === "eclipse";
+    const abyss = s.grade === "abyss";
+    if (abyss) mult = 2;
+    if (eclipse) {
+      mult = s.max ? 2 : 1;
+      stat1 = Math.floor(s1 * 0.7);
+      stat2 = Math.floor(s2 * 0.7);
+    }
+    return { s1: s1, s2: s2, inc: inc, total: total, n: n, lo: lo, hi: hi, over: over, under: under, base: base, mult: mult, books: base * mult, stat1: stat1, stat2: stat2, eclipse: eclipse, abyss: abyss };
+  }
+
+  function renderCalcInherit(body) {
+    const st = calcState.inherit;
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", "1"));
+    h1.appendChild(el("span", "calc-step-title", "추출할 장비"));
+    h1.appendChild(el("span", "calc-step-note", "인챈트 수치"));
+    c1.appendChild(h1);
+
+    const net1 = el("div", "calc-net");
+    const inS1 = cnumInput(st.s1, { min: "0", step: "1", id: "calc-inh-s1", aria: "스탯1" });
+    const inS2 = cnumInput(st.s2, { min: "0", step: "1", id: "calc-inh-s2", aria: "스탯2" });
+    net1.appendChild(cfield("스탯1", inS1, "calc-inh-s1"));
+    net1.appendChild(cfield("스탯2", inS2, "calc-inh-s2"));
+    c1.appendChild(net1);
+
+    const net2 = el("div", "calc-net");
+    const inInc = cnumInput(st.inc, { min: "0", step: "1", id: "calc-inh-inc", aria: "인크립트 횟수" });
+    const inTotal = document.createElement("input");
+    inTotal.type = "text"; inTotal.className = "calc-in"; inTotal.readOnly = true; inTotal.id = "calc-inh-total";
+    inTotal.setAttribute("aria-label", "능력치 총합");
+    net2.appendChild(cfield("인크립트 횟수", inInc, "calc-inh-inc"));
+    net2.appendChild(cfield("능력치 총합", inTotal, "calc-inh-total"));
+    c1.appendChild(net2);
+    body.appendChild(c1);
+
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", "2"));
+    h2.appendChild(el("span", "calc-step-title", "상속받을 장비"));
+    c2.appendChild(h2);
+    c2.appendChild(cseg([
+      { id: "normal", label: "일반" }, { id: "abyss", label: "어비스 이상" }, { id: "eclipse", label: "이클립스 이상" }
+    ], st.grade, function (id) {
+      calcState.inherit.grade = id;
+      saveCalcState();
+      drawCalcTool();
+    }, "상속받을 장비 등급"));
+    const maxWrap = el("div");
+    maxWrap.style.marginTop = "8px";
+    maxWrap.appendChild(ccheck("합성 횟수 MAX", !!st.max, function (on) {
+      calcState.inherit.max = on;
+      saveCalcState();
+      refresh();
+    }));
+    c2.appendChild(maxWrap);
+    body.appendChild(c2);
+
+    const c3 = el("section", "calc-card");
+    const h3 = el("div", "calc-card-head");
+    h3.appendChild(el("span", "calc-step-no", "3"));
+    h3.appendChild(el("span", "calc-step-title", "결과"));
+    c3.appendChild(h3);
+    const out = el("div");
+    c3.appendChild(out);
+
+    const rules = document.createElement("details");
+    rules.className = "calc-details";
+    const sum = document.createElement("summary");
+    sum.textContent = "계산 규칙 보기";
+    rules.appendChild(sum);
+    const ul = document.createElement("ul");
+    [
+      "[1] 주문서 1개: 인크립트 0~1회, 별도조건 능력치 총합 12~18",
+      "[2] 주문서 n개(n≥2): 인크립트 n회, 별도조건 (19 + (n-2)×6) ~ (19 + (n-2)×6 + 5)",
+      "기본조건 달성 + 별도조건을 초과하면 주문서 +1개 (별도조건 미달이면 추가 없음)",
+      "어비스 이상 장비: 필요 주문서 ×2",
+      "이클립스 이상 장비: 필요 주문서 ×2 · 각 스탯 70% 버림(Math.floor) · 합성 횟수 MAX 필수"
+    ].forEach(function (t) { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    rules.appendChild(ul);
+    c3.appendChild(rules);
+    body.appendChild(c3);
+    body.appendChild(csource("참고: 테일즈위버 상속서 규칙 기준으로 계산해요. 입력값은 이 기기에만 저장돼요."));
+
+    function refresh() {
+      const r = calcInheritCompute();
+      inTotal.value = ccomma(r.total);
+      out.innerHTML = "";
+      const gradeLabel = r.eclipse ? "이클립스 이상" : r.abyss ? "어비스 이상" : "일반";
+
+      const box = el("div", "calc-result");
+      box.appendChild(el("div", "calc-result-title", gradeLabel + " 장비로 상속 · 인크립트 " + r.inc + "회 · 능력치 총합 " + ccomma(r.total)));
+      const bigLine = el("div", "calc-result-big", "주문서 " + r.books + "장");
+      box.appendChild(bigLine);
+      out.appendChild(box);
+
+      const kv = el("div");
+      kv.style.marginTop = "8px";
+      kv.appendChild(ckv("기본 주문서", r.n + "장" + (r.n === 1 ? " (인크립트 0~1회 → 1장)" : " (인크립트 " + r.n + "회 → " + r.n + "장)")));
+      kv.appendChild(ckv("별도조건 구간", r.lo + " ~ " + r.hi));
+      const condBadge = el("span", "calc-badge " + (r.over ? "ok" : r.under ? "muted" : "soft"),
+        r.over ? "초과 ✓ 주문서 +1장" : r.under ? "미달 · 추가 없음" : "구간 안 · 추가 없음");
+      kv.appendChild(ckv("능력치 총합 " + ccomma(r.total), condBadge));
+      if (r.abyss) kv.appendChild(ckv("등급 보정", "어비스 이상 ×2"));
+      if (r.eclipse) kv.appendChild(ckv("등급 보정", r.mult === 2 ? "이클립스 이상 ×2" : "이클립스 이상 — 합성 MAX 체크 시 ×2"));
+      kv.appendChild(ckv("상속 후 예상 스탯", "스탯1 " + ccomma(r.stat1) + " · 스탯2 " + ccomma(r.stat2) + (r.eclipse ? " (70% 버림)" : "")));
+      out.appendChild(kv);
+
+      if (r.eclipse && !st.max) {
+        const warn = el("div", "calc-chips");
+        const b = el("span", "calc-badge warn", "⚠ 이클립스 이상 상속은 합성 횟수 MAX가 되어 있어야 해요");
+        warn.appendChild(b);
+        out.appendChild(warn);
+      }
+      out.appendChild(el("p", "calc-src", "※ 별도조건은 '초과'했을 때만 주문서가 1장 더 필요해요. 이상 상속은 합성 횟수 MAX 상태를 꼭 확인하세요."));
+    }
+
+    inS1.addEventListener("input", function () { calcState.inherit.s1 = inS1.value; saveCalcState(); refresh(); });
+    inS2.addEventListener("input", function () { calcState.inherit.s2 = inS2.value; saveCalcState(); refresh(); });
+    inInc.addEventListener("input", function () { calcState.inherit.inc = inInc.value; saveCalcState(); refresh(); });
+    refresh();
+  }
+
+  /* =========================================================
+     ③ 인크립트 최적화
+     비아누: 0단계 0.070% · 1단계마다 0.005%p 하락(최저 0.010%)
+     에타: 단계와 상관없이 1.000%
+     ========================================================= */
+  const CALC_ENC_PRESETS = {
+    bianu: [{ label: "효과 666만원", cost: 666 }, { label: "이클립스 2,046만원", cost: 2046 }, { label: "세크리드 2,946만원", cost: 2946 }],
+    eta: [{ label: "세크리드 2.97억", cost: 29668 }]
+  };
+  function calcEncProb(kind, stage) {
+    if (kind === "eta") return 1.0;
+    return Math.max(0.010, 0.070 - 0.005 * stage);
+  }
+  function calcEncTryCost(kind, st) {
+    const disc = st.discount ? 0.8 : 1;
+    let man = Math.max(0, cnum(st.cost)) * disc;
+    if (kind === "eta") man += Math.max(0, cnum(st.etaSheet)) * 10000;
+    return man;
+  }
+
+  function calcEncCompute() {
+    const st = calcState.enc;
+    const kind = st.kind === "eta" ? "eta" : "bianu";
+    const cur = Math.max(0, cint(st.cur));
+    const limit = Math.max(0, cint(st.limit));
+    const R = Math.max(0, limit - cur);
+    const stage = Math.max(0, cint(st.stage));
+    const stepCost = calcEncTryCost(kind, st);
+
+    function triesAt(s) { return 100 / calcEncProb(kind, s); }
+    function encCost(n) {
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += triesAt(stage + i) * stepCost;
+      return sum;
+    }
+    function triesSum(n) {
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += triesAt(stage + i);
+      return sum;
+    }
+
+    const sheets = [];
+    (st.sheets || []).forEach(function (sh) {
+      if (!sh || !sh.on) return;
+      const v = cnum(sh.val);
+      if (v <= 0) return;
+      sheets.push({ val: v, price: Math.max(0, cnum(sh.price)) * 10000 });
+    });
+
+    const res = { kind: kind, cur: cur, limit: limit, R: R, stage: stage, stepCost: stepCost, sheets: sheets, best: null, singles: [] };
+    if (R <= 0 || !sheets.length) return res;
+
+    const minV = Math.min.apply(null, sheets.map(function (s) { return s.val; }));
+    const nMax = Math.max(1, Math.ceil(R / minV));
+    const INF = Infinity;
+    const dp = [], from = [];
+    for (let n = 0; n <= nMax; n++) {
+      dp.push(new Array(R + 1).fill(INF));
+      from.push(new Array(R + 1).fill(null));
+    }
+    dp[0][0] = 0;
+    for (let n = 0; n < nMax; n++) {
+      for (let c = 0; c <= R; c++) {
+        if (dp[n][c] === INF) continue;
+        for (let si = 0; si < sheets.length; si++) {
+          const nc = Math.min(R, c + sheets[si].val);
+          const nv = dp[n][c] + sheets[si].price;
+          if (nv < dp[n + 1][nc]) {
+            dp[n + 1][nc] = nv;
+            from[n + 1][nc] = { prev: c, sheet: si };
+          }
+        }
+      }
+    }
+    for (let n = 1; n <= nMax; n++) {
+      if (dp[n][R] === INF) continue;
+      const ec = encCost(n);
+      const total = dp[n][R] + ec;
+      if (!res.best || total < res.best.total - 1e-9) {
+        res.best = { n: n, scrollCost: dp[n][R], encCost: ec, total: total, tries: triesSum(n) };
+      }
+    }
+    if (res.best) {
+      const counts = {};
+      let c = R, sumVal = 0, sumList = [];
+      for (let n = res.best.n; n > 0; n--) {
+        const f = from[n][c];
+        if (!f) break;
+        const v = sheets[f.sheet].val;
+        counts[v] = (counts[v] || 0) + 1;
+        c = f.prev;
+      }
+      Object.keys(counts).map(Number).sort(function (a, b) { return b - a; }).forEach(function (v) {
+        sumVal += v * counts[v];
+        sumList.push({ val: v, count: counts[v] });
+      });
+      res.best.route = sumList;
+      res.best.overflow = sumVal - R;
+    }
+    res.singles = sheets.map(function (sh) {
+      const k = Math.ceil(R / sh.val);
+      const sc = k * sh.price;
+      const ec = encCost(k);
+      return { val: sh.val, k: k, overflow: k * sh.val - R, scrollCost: sc, encCost: ec, total: sc + ec };
+    }).sort(function (a, b) { return a.total - b.total; });
+    return res;
+  }
+
+  function renderCalcEncrypt(body) {
+    const st = calcState.enc;
+
+    /* ① 아이템 */
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", "1"));
+    h1.appendChild(el("span", "calc-step-title", "아이템"));
+    c1.appendChild(h1);
+    const net1 = el("div", "calc-net");
+    const inCur = cnumInput(st.cur, { min: "0", step: "1", id: "calc-enc-cur", aria: "현재 인챈트" });
+    const inLimit = cnumInput(st.limit, { min: "0", step: "1", id: "calc-enc-limit", aria: "인챈트 한계치" });
+    net1.appendChild(cfield("현재 인챈트", inCur, "calc-enc-cur"));
+    net1.appendChild(cfield("인챈트 한계치", inLimit, "calc-enc-limit"));
+    c1.appendChild(net1);
+    const remainChip = el("div", "calc-chips");
+    c1.appendChild(remainChip);
+    body.appendChild(c1);
+
+    /* ② 인크립트 */
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", "2"));
+    h2.appendChild(el("span", "calc-step-title", "인크립트"));
+    c2.appendChild(h2);
+    c2.appendChild(cseg([{ id: "bianu", label: "비아누" }, { id: "eta", label: "에타" }], st.kind, function (id) {
+      calcState.enc.kind = id;
+      const preset = CALC_ENC_PRESETS[id][0];
+      if (st.cost === "666" || st.cost === "29668") calcState.enc.cost = String(preset.cost);
+      saveCalcState();
+      drawCalcTool();
+    }, "인크립트 종류"));
+
+    const discWrap = el("div");
+    discWrap.style.marginTop = "8px";
+    discWrap.appendChild(ccheck("20% 할인", !!st.discount, function (on) {
+      calcState.enc.discount = on;
+      saveCalcState();
+      refresh();
+      drawPresetHint();
+    }));
+    c2.appendChild(discWrap);
+
+    const net2 = el("div", "calc-net");
+    const inStage = cnumInput(st.stage, { min: "0", step: "1", id: "calc-enc-stage", aria: "현재 인크립트" });
+    const inCost = cnumInput(st.cost, { min: "0", step: "1", id: "calc-enc-cost", aria: "1회 비용 (만원)" });
+    net2.appendChild(cfield("현재 인크립트", inStage, "calc-enc-stage"));
+    net2.appendChild(cfield("1회 비용 (만원)", inCost, "calc-enc-cost"));
+    if (st.kind === "eta") {
+      const inSheet = cnumInput(st.etaSheet, { min: "0", step: "1", id: "calc-enc-etasheet", aria: "에타 인크립트 주문서 가격 (억)" });
+      inSheet.addEventListener("input", function () { calcState.enc.etaSheet = inSheet.value; saveCalcState(); refresh(); });
+      net2.appendChild(cfield("에타 인크립트 주문서 (억)", inSheet, "calc-enc-etasheet"));
+    }
+    c2.appendChild(net2);
+
+    const presetRow = el("div", "calc-seg");
+    presetRow.style.marginTop = "8px";
+    CALC_ENC_PRESETS[st.kind].forEach(function (pr) {
+      const b = el("button", "calc-seg-btn", pr.label);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        calcState.enc.cost = String(pr.cost);
+        inCost.value = String(pr.cost);
+        saveCalcState();
+        refresh();
+      });
+      presetRow.appendChild(b);
+    });
+    c2.appendChild(presetRow);
+
+    const infoChips = el("div", "calc-chips");
+    c2.appendChild(infoChips);
+
+    const hint = el("p", "calc-result-sub", st.kind === "eta" ? "에타는 단계와 상관없이 성공 확률 1.000%" : "인크립트 1단계마다 0.005%p 하락 · 최저 0.010%");
+    c2.appendChild(hint);
+    body.appendChild(c2);
+
+    function drawPresetHint() { /* 할인은 계산에만 반영 */ }
+
+    /* ③ 주문서 */
+    const c3 = el("section", "calc-card");
+    const h3 = el("div", "calc-card-head");
+    h3.appendChild(el("span", "calc-step-no", "3"));
+    h3.appendChild(el("span", "calc-step-title", "주문서"));
+    h3.appendChild(el("span", "calc-step-note", "체크한 주문서만 최적 조합에 들어가요 · 가격은 억 단위"));
+    c3.appendChild(h3);
+    const sheetWrap = el("div", "calc-buff-list");
+    st.sheets.forEach(function (sh, i) {
+      const row = el("div", "calc-buff calc-enc-row" + (sh.on ? " is-on" : ""));
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !!sh.on;
+      cb.setAttribute("aria-label", "주문서 " + i + " 사용");
+      cb.addEventListener("change", function () {
+        calcState.enc.sheets[i].on = cb.checked;
+        row.classList.toggle("is-on", cb.checked);
+        saveCalcState();
+        refresh();
+      });
+      const cbLab = el("label", "calc-check");
+      cbLab.appendChild(cb);
+      cbLab.appendChild(el("span", null, "주문서"));
+      row.appendChild(cbLab);
+
+      const vIn = cnumInput(sh.val, { min: "0", step: "1", aria: "주문서 수치" });
+      vIn.addEventListener("input", function () { calcState.enc.sheets[i].val = vIn.value; saveCalcState(); refresh(); });
+      const pIn = cnumInput(sh.price, { min: "0", step: "1", placeholder: "가격(억)", aria: "주문서 가격 (억)" });
+      pIn.addEventListener("input", function () { calcState.enc.sheets[i].price = pIn.value; saveCalcState(); refresh(); });
+
+      row.appendChild(el("span", "calc-enc-lbl", "수치"));
+      row.appendChild(vIn);
+      row.appendChild(el("span", "calc-enc-lbl", "가격(억)"));
+      row.appendChild(pIn);
+      sheetWrap.appendChild(row);
+    });
+    c3.appendChild(sheetWrap);
+    body.appendChild(c3);
+
+    const c4 = el("section", "calc-card");
+    const h4 = el("div", "calc-card-head");
+    h4.appendChild(el("span", "calc-step-no", "4"));
+    h4.appendChild(el("span", "calc-step-title", "최적 루트"));
+    c4.appendChild(h4);
+    const out = el("div");
+    c4.appendChild(out);
+    body.appendChild(c4);
+    body.appendChild(csource("참고: 테일즈DB 공개 확률 자료 기준 · 비아누 0단계 0.070%에서 1단계마다 0.005%p 하락(최저 0.010%), 에타 1.000% · 1회 시도 비용은 20% 할인 시 0.8배로 계산돼요."));
+
+    function refresh() {
+      const r = calcEncCompute();
+      if (remainChip) {
+        remainChip.innerHTML = "";
+        const ch = el("span", "calc-chip");
+        ch.appendChild(document.createTextNode("남은 인챈트 수치 "));
+        const b = el("b", null, ccomma(r.R));
+        ch.appendChild(b);
+        remainChip.appendChild(ch);
+        if (r.R <= 0) {
+          const w = el("span", "calc-chip");
+          w.textContent = "이미 한계치에 도달했어요";
+          remainChip.appendChild(w);
+        }
+      }
+      infoChips.innerHTML = "";
+      const p = calcEncProb(r.kind, r.stage);
+      const c1chip = el("span", "calc-chip");
+      c1chip.appendChild(document.createTextNode(r.stage + "단계 성공 확률 "));
+      c1chip.appendChild(el("b", null, p.toFixed(3) + "%"));
+      infoChips.appendChild(c1chip);
+      const c2chip = el("span", "calc-chip");
+      c2chip.appendChild(document.createTextNode("1회 시도 "));
+      c2chip.appendChild(el("b", null, camt(r.stepCost)));
+      infoChips.appendChild(c2chip);
+
+      out.innerHTML = "";
+      if (r.R <= 0) {
+        out.appendChild(el("p", "calc-msg", "인챈트 한계치에 이미 도달했어요. 현재 인챈트와 한계치를 확인해 주세요."));
+        return;
+      }
+      if (!r.sheets.length) {
+        out.appendChild(el("p", "calc-msg", "사용할 주문서를 하나 이상 체크해 주세요."));
+        return;
+      }
+      if (!r.best) {
+        out.appendChild(el("p", "calc-msg", "계산할 수 있는 조합이 없어요. 주문서 수치를 확인해 주세요."));
+        return;
+      }
+      const b = r.best;
+      const box = el("div", "calc-result");
+      box.appendChild(el("div", "calc-result-title", "가장 저렴한 루트 · 남은 수치 " + ccomma(r.R)));
+      const routeChips = el("div", "calc-chips");
+      b.route.forEach(function (rt) {
+        const chip = el("span", "calc-chip");
+        chip.appendChild(el("b", null, rt.val + " 주문서"));
+        chip.appendChild(document.createTextNode(" × " + rt.count));
+        routeChips.appendChild(chip);
+      });
+      if (b.overflow > 0) {
+        const chip = el("span", "calc-chip");
+        chip.textContent = b.overflow + " 버림";
+        routeChips.appendChild(chip);
+      }
+      box.appendChild(routeChips);
+      box.appendChild(el("div", "calc-result-big", camt(b.total)));
+      box.appendChild(el("div", "calc-result-sub", "인크립트 단계 " + r.stage + " → " + (r.stage + b.n) + " · 시도 기대 약 " + ccomma(Math.round(b.tries)) + "회"));
+      out.appendChild(box);
+
+      const kv = el("div");
+      kv.style.marginTop = "8px";
+      kv.appendChild(ckv("인챈트 주문서", camt(b.scrollCost) + " (" + cpct(b.scrollCost, b.total) + ")"));
+      kv.appendChild(ckv("인크립트 비용", camt(b.encCost) + " (" + cpct(b.encCost, b.total) + ")"));
+      kv.appendChild(ckv("총 비용", camt(b.total)));
+      out.appendChild(kv);
+
+      const tw = el("div", "calc-table-wrap");
+      const table = document.createElement("table");
+      table.className = "calc-table";
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      ["루트", "장수", "주문서", "인크립트", "합계"].forEach(function (t) { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+
+      const rows = [];
+      const mixed = b.route.length > 1;
+      if (mixed) {
+        rows.push({
+          label: "최적 조합 (" + b.route.map(function (rt) { return rt.val; }).join("+") + ")" + (b.overflow > 0 ? " · " + b.overflow + " 버림" : ""),
+          k: b.n, scrollCost: b.scrollCost, encCost: b.encCost, total: b.total, best: true
+        });
+      }
+      r.singles.forEach(function (s) {
+        const isBest = !mixed && Math.abs(s.total - b.total) < 0.001 && s.val === b.route[0].val;
+        rows.push({
+          label: s.val + " 주문서만" + (s.overflow > 0 ? " · " + s.overflow + " 버림" : ""),
+          k: s.k, scrollCost: s.scrollCost, encCost: s.encCost, total: s.total, best: isBest
+        });
+      });
+      rows.forEach(function (rw) {
+        const tr = document.createElement("tr");
+        if (rw.best) tr.className = "is-best";
+        const td0 = document.createElement("td"); td0.textContent = rw.label; tr.appendChild(td0);
+        const td1 = document.createElement("td"); td1.textContent = rw.k + "장"; tr.appendChild(td1);
+        const td2 = document.createElement("td"); td2.textContent = camt(rw.scrollCost); tr.appendChild(td2);
+        const td3 = document.createElement("td"); td3.textContent = camt(rw.encCost); tr.appendChild(td3);
+        const td4 = document.createElement("td"); td4.textContent = camt(rw.total); tr.appendChild(td4);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      tw.appendChild(table);
+      out.appendChild(tw);
+    }
+
+    inCur.addEventListener("input", function () { calcState.enc.cur = inCur.value; saveCalcState(); refresh(); });
+    inLimit.addEventListener("input", function () { calcState.enc.limit = inLimit.value; saveCalcState(); refresh(); });
+    inStage.addEventListener("input", function () { calcState.enc.stage = inStage.value; saveCalcState(); refresh(); });
+    inCost.addEventListener("input", function () { calcState.enc.cost = inCost.value; saveCalcState(); refresh(); });
+    refresh();
+  }
+
+  /* =========================================================
+     ④ 사냥터 1킬
+     에타 레벨별 최대 대미지 100단계 — 테일즈DB 공개 eta_info 수치
+     ========================================================= */
+  const CALC_ETA_DMG = [3160000, 3240000, 3320000, 3400000, 3500000, 3600000, 3700000, 3800000, 3900000, 4000000, 4100000, 4200000, 4300000, 4400000, 4500000, 4600000, 4700000, 4800000, 4900000, 5000000, 5700000, 5900000, 6100000, 6300000, 6500000, 6700000, 6900000, 7100000, 7300000, 7500000, 7700000, 7900000, 8100000, 8300000, 8500000, 8700000, 8900000, 9100000, 9300000, 9500000, 10250000, 10500000, 10750000, 11000000, 11250000, 11500000, 11750000, 12000000, 12250000, 12500000, 12750000, 13000000, 13250000, 13500000, 13750000, 14000000, 14250000, 14500000, 14750000, 15000000, 15800000, 16100000, 16400000, 16700000, 17000000, 17300000, 17600000, 17900000, 18200000, 18500000, 18800000, 19100000, 19400000, 19700000, 20000000, 20300000, 20600000, 20900000, 21200000, 21500000, 22350000, 22700000, 23050000, 23400000, 23750000, 24100000, 24450000, 24800000, 25150000, 25500000, 26350000, 26700000, 27050000, 27400000, 27750000, 28100000, 28450000, 28800000, 29150000, 29500000];
+  const CALC_GROUNDS = [
+    { id: "sio", name: "시오칸하임 대장간", hp: 24500000 },
+    { id: "gol", name: "골고다 협곡 방어전 · 공허의 영역", hp: 300000000 }
+  ];
+  const CALC_BONUS_OPTS = [
+    { key: "stone", label: "장비 강화석 부가 옵션", opts: [0, 45, 46, 47, 48] },
+    { key: "fever", label: "피버 추가 대미지", opts: [0, 8, 9, 10, 11, 12, 13] },
+    { key: "undead", label: "언데드 추가 대미지", opts: [0, 11, 12, 13, 14, 15] },
+    { key: "title", label: "칭호 추가 대미지", opts: [0, 15, 20] },
+    { key: "snipe", label: "저격 연마", opts: [25, 28, 31, 34, 37, 40], lv: true }
+  ];
+
+  function calcOneKillCompute() {
+    const st = calcState.one;
+    const ground = CALC_GROUNDS.filter(function (g) { return g.id === st.ground; })[0] || CALC_GROUNDS[0];
+    const mode = st.mode === "dmg" ? "dmg" : "eta";
+    const lvl = Math.min(100, Math.max(1, cint(st.lvl) || 1));
+    const perHit = mode === "eta" ? CALC_ETA_DMG[lvl - 1] : Math.max(0, cnum(st.dmg));
+    const hits = Math.max(1, cint(st.hits) || 4);
+    const weapon = Math.max(0, cnum(st.weapon));
+    const bonusKeys = CALC_BONUS_OPTS.map(function (o) { return o.key; });
+    let bonus = 0;
+    bonusKeys.forEach(function (k) { bonus += Math.max(0, cnum(st[k])); });
+    bonus += Math.max(0, cnum(st.etc));
+    const raw = perHit * hits + weapon;
+    const total = raw * (1 + bonus / 100);
+    const hp = ground.hp;
+    const pct = hp > 0 ? total / hp * 100 : 0;
+    const kills = total > 0 ? Math.ceil(hp / total) : 0;
+    const lack = Math.max(0, hp - total);
+    return { ground: ground, mode: mode, lvl: lvl, perHit: perHit, hits: hits, weapon: weapon, bonus: bonus, raw: raw, total: total, hp: hp, pct: pct, kills: kills, lack: lack };
+  }
+
+  function renderCalcOneKill(body) {
+    const st = calcState.one;
+    const g = CALC_GROUNDS.filter(function (x) { return x.id === st.ground; })[0] || CALC_GROUNDS[0];
+    st.ground = g.id;
+
+    /* ① 사냥터 */
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", "1"));
+    h1.appendChild(el("span", "calc-step-title", "사냥터"));
+    c1.appendChild(h1);
+    c1.appendChild(cseg(CALC_GROUNDS.map(function (x) { return { id: x.id, label: x.name }; }), st.ground, function (id) {
+      calcState.one.ground = id;
+      saveCalcState();
+      drawCalcTool();
+    }, "사냥터"));
+    const hpLine = el("p", "calc-result-sub", "");
+    hpLine.style.marginTop = "8px";
+    hpLine.innerHTML = "";
+    hpLine.appendChild(document.createTextNode("HP "));
+    const hpB = document.createElement("b"); hpB.textContent = ccomma(g.hp); hpB.style.color = "var(--ink-strong)";
+    hpLine.appendChild(hpB);
+    c1.appendChild(hpLine);
+    body.appendChild(c1);
+
+    /* ② 내 정보 */
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", "2"));
+    h2.appendChild(el("span", "calc-step-title", "내 정보"));
+    c2.appendChild(h2);
+    c2.appendChild(cseg([{ id: "eta", label: "에타 레벨 기준" }, { id: "dmg", label: "대미지 기준" }], st.mode === "dmg" ? "dmg" : "eta", function (id) {
+      calcState.one.mode = id;
+      saveCalcState();
+      drawCalcTool();
+    }, "계산 기준"));
+
+    const net2 = el("div", "calc-net");
+    const inLvl = cnumInput(st.lvl, { min: "1", step: "1", id: "calc-one-lvl", aria: "에타 레벨" });
+    const inDmg = cnumInput(st.dmg, { min: "0", step: "1", id: "calc-one-dmg", placeholder: "예: 3,160,000", aria: "1타 대미지" });
+    const inWeapon = cnumInput(st.weapon, { min: "0", step: "1", id: "calc-one-weapon", placeholder: "0", aria: "무기 추가 대미지" });
+    inLvl.disabled = st.mode === "dmg";
+    inDmg.disabled = st.mode !== "dmg";
+    net2.appendChild(cfield("에타 레벨 (1~100)", inLvl, "calc-one-lvl"));
+    net2.appendChild(cfield("1타 대미지", inDmg, "calc-one-dmg"));
+    const inHits = cselect([{ v: 4, t: "4타" }, { v: 5, t: "5타" }, { v: 6, t: "6타" }], cint(st.hits) || 4, { id: "calc-one-hits", "aria-label": "스킬 타수" });
+    net2.appendChild(cfield("스킬 타수", inHits, "calc-one-hits"));
+    net2.appendChild(cfield("무기 추가 대미지", inWeapon, "calc-one-weapon"));
+    c2.appendChild(net2);
+    body.appendChild(c2);
+
+    /* ③ 추가 대미지 */
+    const c3 = el("section", "calc-card");
+    const h3 = el("div", "calc-card-head");
+    h3.appendChild(el("span", "calc-step-no", "3"));
+    h3.appendChild(el("span", "calc-step-title", "추가 대미지"));
+    const bonusChip = el("span", "calc-chip");
+    h3.appendChild(bonusChip);
+    c3.appendChild(h3);
+
+    const net3 = el("div", "calc-net");
+    CALC_BONUS_OPTS.forEach(function (o) {
+      const opts = o.opts.map(function (v) { return { v: v, t: o.lv ? ("LV" + (5 + o.opts.indexOf(v)) + " - " + v + "%") : (v + "%") }; });
+      const sel = cselect(opts, cint(st[o.key]), { "aria-label": o.label });
+      sel.addEventListener("change", function () { calcState.one[o.key] = sel.value; saveCalcState(); refresh(); });
+      net3.appendChild(cfield(o.label, sel));
+    });
+    const inEtc = cnumInput(st.etc, { min: "0", step: "1", id: "calc-one-etc", aria: "기타 %" });
+    net3.appendChild(cfield("기타 (%)", inEtc, "calc-one-etc"));
+    c3.appendChild(net3);
+    body.appendChild(c3);
+
+    /* 결과 */
+    const c4 = el("section", "calc-card");
+    const h4 = el("div", "calc-card-head");
+    h4.appendChild(el("span", "calc-step-no", "4"));
+    h4.appendChild(el("span", "calc-step-title", "결과"));
+    c4.appendChild(h4);
+    const out = el("div");
+    c4.appendChild(out);
+    body.appendChild(c4);
+    body.appendChild(csource("참고: 사냥터 HP와 에타 레벨별 최대 대미지는 테일즈DB 공개 자료 기준이에요. 내 캐릭터 수치는 직접 입력해 보세요."));
+
+    function refresh() {
+      const r = calcOneKillCompute();
+      bonusChip.innerHTML = "";
+      bonusChip.appendChild(document.createTextNode("합 +" + ccomma(Math.round(r.bonus)) + "%"));
+
+      out.innerHTML = "";
+      const box = el("div", "calc-result");
+      box.appendChild(el("div", "calc-result-title", r.ground.name + " · 몬스터 HP " + ccomma(r.hp)));
+
+      let killLabel;
+      if (!r.total) killLabel = "대미지를 입력해 주세요";
+      else if (r.kills <= 1) killLabel = "1킬";
+      else if (r.kills <= 4) killLabel = r.kills + "킬";
+      else killLabel = "5킬+";
+      const badge = el("span", "calc-badge big " + (r.kills <= 1 && r.total ? "ok" : "warn"), killLabel);
+      box.appendChild(badge);
+      box.appendChild(el("p", "calc-result-title", "예상 총 대미지"));
+      box.appendChild(el("div", "calc-result-big", ccomma(Math.round(r.total))));
+      if (r.total > 0) {
+        const sub = r.kills <= 1
+          ? ("한 번에 HP의 " + r.pct.toFixed(1) + "% — 1킬 달성!")
+          : ("한 번에 HP의 " + r.pct.toFixed(1) + "% · 1킬까지 " + ccomma(Math.round(r.lack)) + " 부족");
+        box.appendChild(el("div", "calc-result-sub", sub));
+      }
+      const barEl = el("div", "calc-bar");
+      barEl.style.marginTop = "8px";
+      const fillI = document.createElement("i");
+      fillI.style.width = Math.min(100, Math.max(0, r.pct)).toFixed(1) + "%";
+      fillI.style.background = r.kills <= 1 ? "#6f8f7a" : "#cf9f53";
+      barEl.appendChild(fillI);
+      box.appendChild(barEl);
+      out.appendChild(box);
+
+      const tw = el("div", "calc-table-wrap");
+      const table = document.createElement("table");
+      table.className = "calc-table";
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      ["계산 과정", "값", "누계"].forEach(function (t) { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      function addRow(a, b, c) {
+        const tr = document.createElement("tr");
+        [a, b, c].forEach(function (t) { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      }
+      addRow(r.mode === "eta" ? ("에타 " + r.lvl + " 최대 대미지") : "1타 대미지", ccomma(r.perHit), ccomma(r.perHit));
+      const afterHits = r.perHit * r.hits;
+      addRow("× 스킬 타수", r.hits + "타", ccomma(afterHits));
+      addRow("+ 무기 추가 대미지", ccomma(r.weapon), ccomma(r.raw));
+      addRow("× 추가 대미지", "+" + ccomma(Math.round(r.bonus)) + "%", ccomma(Math.round(r.total)));
+      const trF = document.createElement("tr");
+      trF.className = "is-best";
+      const td0 = document.createElement("td"); td0.textContent = "예상 총 대미지";
+      const td1 = document.createElement("td"); td1.textContent = "";
+      const td2 = document.createElement("td"); td2.textContent = ccomma(Math.round(r.total));
+      trF.appendChild(td0); trF.appendChild(td1); trF.appendChild(td2);
+      tbody.appendChild(trF);
+      table.appendChild(tbody);
+      tw.appendChild(table);
+      out.appendChild(tw);
+    }
+
+    inLvl.addEventListener("input", function () { calcState.one.lvl = inLvl.value; saveCalcState(); refresh(); });
+    inDmg.addEventListener("input", function () { calcState.one.dmg = inDmg.value; saveCalcState(); refresh(); });
+    inWeapon.addEventListener("input", function () { calcState.one.weapon = inWeapon.value; saveCalcState(); refresh(); });
+    inHits.addEventListener("change", function () { calcState.one.hits = inHits.value; saveCalcState(); refresh(); });
+    inEtc.addEventListener("input", function () { calcState.one.etc = inEtc.value; saveCalcState(); refresh(); });
+    refresh();
+  }
+
+  /* =========================================================
+     ⑤ 경험치 버프 · ⑥ 레어 버프 (같은 구조)
+     테일즈DB 공개 exp-buffs.json · rare-buffs.json 수치를 게임 사실 데이터로 정리
+     배타 태그가 겹치는 버프는 함께 켤 수 없다 (자동 잠금)
+     ========================================================= */
+  const CALC_EXP_BASE = [
+    { id: "sio", name: "시오칸하임 대장간", exp: 203518 },
+    { id: "gol", name: "골고다 협곡 방어전", exp: 787802, note: "2종 평균 (853,452 / 722,152)" },
+    { id: "void", name: "공허의 영역", exp: 984752 },
+    { id: "custom", name: "기타 (직접 입력)", exp: 0 }
+  ];
+  const CALC_EXP_ROWS = [
+    { sec: "곱해지는 배율", mult: true, items: [
+      { id: "hw15", name: "해피아워 1.5배", mult: 1.5, excl: ["해피아워"] },
+      { id: "hw2", name: "해피아워 2배", mult: 2, excl: ["해피아워"] },
+      { id: "pet", name: "펫 스킬 (경험의 성소)", mult: 1.01 }
+    ] },
+    { sec: "접속 종료 시에도, 버프 시간 소진되는 버프", items: [
+      { id: "heart", name: "경험의 심장", add: 400, excl: ["경험음식"] },
+      { id: "sweet", name: "경험의 군고구마", add: 900, excl: ["경험음식"] },
+      { id: "master", name: "스승의 증표", add: 80, excl: ["스승-클럽"] },
+      { id: "stamp", name: "도전 과제 완료 도장", add: 400, excl: ["도장"] },
+      { id: "good100", name: "참 잘했어요", sub: "100%", add: 100, excl: ["도장"] },
+      { id: "good150", name: "참 잘했어요", sub: "150%", add: 150, excl: ["도장"] }
+    ] },
+    { sec: "접속 종료 시, 버프 시간 소진 안 되는 버프", items: [
+      { id: "illumi", name: "일루미네이션 음료", add: 15, excl: ["음료"] },
+      { id: "snow", name: "눈사람족 특제 포션", add: 100, excl: ["에오스계열", "음료"] },
+      { id: "clubE1", name: "클럽 스크롤 E1", add: 150, excl: ["에오스계열", "스승-클럽"] },
+      { id: "clubE2", name: "클럽 스크롤 E2", add: 200, excl: ["에오스계열", "스승-클럽"] },
+      { id: "eosWarm", name: "따뜻한 에오스의 파편", add: 100, excl: ["에오스계열"] },
+      { id: "isabel1", name: "이자벨의 비법(경험)", add: 100 },
+      { id: "isabel2", name: "이자벨의 묘약(경험)", add: 500 },
+      { id: "isabel3", name: "이자벨의 선약(경험)", add: 1000 },
+      { id: "legend", name: "전설의 군고구마", add: 1000 },
+      { id: "eosBest", name: "최상급 에오스의 파편", add: 500 },
+      { id: "early", name: "얼리버드 부스터", add: 300 },
+      { id: "attend", name: "스페셜 출석체크", add: 100 },
+      { id: "helmExp", name: "투구 부가 경험치", input: { min: 50, max: 100 } },
+      { id: "sioCore", name: "시오칸 코어", input: { min: 0, max: 1540 } },
+      { id: "titleMoon", name: "칭호(청아한 달토끼)", add: 150, excl: ["칭호"] },
+      { id: "title23", name: "칭호(23주년)", add: 50, excl: ["칭호"] },
+      { id: "explore", name: "탐험 포인트", add: 100, excl: ["탐험 포인트"] },
+      { id: "runeCrystal", name: "룬 크리스탈 경험치", add: 100 },
+      { id: "cat", name: "네냐플 고양이 버프", add: 30 },
+      { id: "hatch", name: "펫 부화 보너스", add: 50 },
+      { id: "flower", name: "조언의 꽃", add: 50 },
+      { id: "card", name: "카드 (경험치 증가)", add: 9 },
+      { id: "etc", name: "그외 이벤트 버프", input: { min: 0, max: 1000 } }
+    ] }
+  ];
+  const CALC_RARE_ROWS = [
+    { sec: "곱해지는 배율", mult: true, items: [
+      { id: "hw15", name: "해피아워 1.5배", mult: 1.5, excl: ["해피아워"] },
+      { id: "hw2", name: "해피아워 2배", mult: 2, excl: ["해피아워"] }
+    ] },
+    { sec: "접속 종료 시에도, 버프 시간 소진되는 버프", items: [
+      { id: "rareHeart", name: "레어의 심장", add: 250 },
+      { id: "master", name: "스승의 증표", add: 80, excl: ["스승-클럽"] },
+      { id: "stamp", name: "도전 과제 완료 도장", add: 400 },
+      { id: "good100", name: "참 잘했어요", sub: "100%", add: 100, excl: ["참잘"] },
+      { id: "good150", name: "참 잘했어요", sub: "150%", add: 150, excl: ["참잘"] }
+    ] },
+    { sec: "접속 종료 시, 버프 시간 소진 안 되는 버프", items: [
+      { id: "clubR1", name: "클럽 스크롤 R1", add: 150, excl: ["클럽스크롤", "스승-클럽"] },
+      { id: "clubR2", name: "클럽 스크롤 R2", add: 200, excl: ["클럽스크롤", "스승-클럽"] },
+      { id: "isabel", name: "이자벨의 비법(행운)", add: 50 },
+      { id: "loto", name: "로토의 부적", add: 50 },
+      { id: "petTreasure", name: "펫 스킬 - 보물찾기", add: 50 },
+      { id: "helmRare", name: "투구 부가 레어", add: 50 },
+      { id: "cat", name: "네냐플 고양이 버프", add: 30 },
+      { id: "twAura", name: "테일즈위버의 기운", add: 50 },
+      { id: "titleRune", name: "칭호(룬의 아이들V)", add: 100, excl: ["칭호"] },
+      { id: "titleBingoDemon", name: "칭호(빙고의 악마)", add: 50, excl: ["칭호"] },
+      { id: "titleBingoAngel", name: "칭호(빙고의 천사)", add: 80, excl: ["칭호"] },
+      { id: "titleBingoKing", name: "칭호(빙고의 마왕)", add: 100, excl: ["칭호"] },
+      { id: "titleBingoHero", name: "칭호(빙고의 용사)", add: 120, excl: ["칭호"] },
+      { id: "explore", name: "탐험 포인트", add: 100, excl: ["탐험 포인트"] },
+      { id: "cardRare", name: "카드 (레어)", add: 20 },
+      { id: "runeSkill", name: "룬 스킬 - 위대한 유산", add: 40 },
+      { id: "clover", name: "행운의 네잎클로버", add: 100 },
+      { id: "wingRed", name: "레드 윙 크리스탈", add: 10 },
+      { id: "wingBlue", name: "블루 윙 크리스탈", add: 10 },
+      { id: "wingYellow", name: "옐로우 윙 크리스탈", add: 10 },
+      { id: "wingPurple", name: "퍼플 윙 크리스탈", add: 10 },
+      { id: "wingRoyalRed", name: "로얄 레드 윙 크리스탈", add: 20 },
+      { id: "wingRoyalBlue", name: "로얄 블루 윙 크리스탈", add: 20 },
+      { id: "wingRoyalYellow", name: "로얄 옐로우 윙 크리스탈", add: 20 },
+      { id: "wingRoyalPurple", name: "로얄 퍼플 윙 크리스탈", add: 20 },
+      { id: "wingPhantom", name: "팬텀 윙 크리스탈", add: 30 },
+      { id: "etc", name: "그외 이벤트 버프", input: { min: 0, max: 1000 } }
+    ] }
+  ];
+
+  function calcBuffDefs(kind) { return kind === "rare" ? CALC_RARE_ROWS : CALC_EXP_ROWS; }
+
+  function renderCalcBuffs(body, kind) {
+    const st = kind === "rare" ? calcState.rare : calcState.exp;
+    if (!st.on || typeof st.on !== "object") st.on = {};
+    if (!st.custom || typeof st.custom !== "object") st.custom = {};
+    const rows = calcBuffDefs(kind);
+    const allItems = [];
+    rows.forEach(function (r) { r.items.forEach(function (it) { it._row = r; allItems.push(it); }); });
+    const byId = {};
+    allItems.forEach(function (it) { byId[it.id] = it; });
+
+    if (kind === "exp") {
+      const c0 = el("section", "calc-card");
+      const h0 = el("div", "calc-card-head");
+      h0.appendChild(el("span", "calc-step-no", "1"));
+      h0.appendChild(el("span", "calc-step-title", "기본 획득 경험치"));
+      c0.appendChild(h0);
+      const curBase = CALC_EXP_BASE.filter(function (b) { return b.id === st.base; })[0] || CALC_EXP_BASE[0];
+      st.base = curBase.id;
+      c0.appendChild(cseg(CALC_EXP_BASE.map(function (b) { return { id: b.id, label: b.name }; }), st.base, function (id) {
+        calcState.exp.base = id;
+        saveCalcState();
+        drawCalcTool();
+      }, "기본 획득 경험치 사냥터"));
+      if (st.base === "custom") {
+        const customWrap = el("div", "calc-net");
+        customWrap.style.gridTemplateColumns = "1fr";
+        const inBase = cnumInput(st.baseCustom, { min: "0", step: "1", id: "calc-exp-base", placeholder: "직접 입력 (예: 500000)", aria: "기본 경험치 직접 입력" });
+        inBase.addEventListener("input", function () { calcState.exp.baseCustom = inBase.value; saveCalcState(); refresh(); });
+        customWrap.appendChild(cfield("기본 경험치 (직접 입력)", inBase, "calc-exp-base"));
+        c0.appendChild(customWrap);
+      } else {
+        const line = el("p", "calc-result-sub", "");
+        line.style.marginTop = "8px";
+        line.appendChild(document.createTextNode("기본 경험치 "));
+        const b = document.createElement("b"); b.style.color = "var(--ink-strong)";
+        b.textContent = ccomma(curBase.exp);
+        line.appendChild(b);
+        if (curBase.note) line.appendChild(document.createTextNode(" · " + curBase.note));
+        c0.appendChild(line);
+      }
+      body.appendChild(c0);
+    }
+
+    /* 버프 목록 */
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", kind === "exp" ? "2" : "1"));
+    h1.appendChild(el("span", "calc-step-title", "버프"));
+    h1.appendChild(el("span", "calc-step-note", "같이 쓸 수 없는 버프는 잠겨요"));
+    c1.appendChild(h1);
+
+    const itemNodes = {};
+    rows.forEach(function (r) {
+      const sec = el("div", "calc-buff-sec");
+      sec.appendChild(el("p", "calc-buff-sec-title", r.sec));
+      const list = el("div", "calc-buff-list");
+      r.items.forEach(function (it) {
+        const node = el("label", "calc-buff" + (r.mult ? " is-mult" : ""));
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!st.on[it.id];
+        const nm = el("span", "b-name", it.name);
+        if (it.sub) nm.appendChild(el("small", null, it.sub));
+        node.appendChild(cb);
+        node.appendChild(nm);
+        if (r.mult) {
+          node.appendChild(el("span", "b-val", "×" + it.mult));
+        } else if (it.input) {
+          const inp = cnumInput(st.custom[it.id] === undefined ? "" : st.custom[it.id], { min: String(it.input.min), step: "1", placeholder: it.input.min + "~" + it.input.max, aria: it.name + " (%)" });
+          inp.addEventListener("input", function () {
+            calcState[st === calcState.rare ? "rare" : "exp"].custom[it.id] = inp.value;
+            saveCalcState();
+            refresh();
+          });
+          inp.addEventListener("click", function (ev) { ev.stopPropagation(); });
+          node.appendChild(inp);
+          node.appendChild(el("span", "b-val", "%"));
+        } else {
+          node.appendChild(el("span", "b-val", "+" + ccomma(it.add) + "%"));
+        }
+        cb.addEventListener("change", function () {
+          const target = kind === "rare" ? calcState.rare : calcState.exp;
+          if (cb.checked && isBlocked(it, target)) { cb.checked = false; return; }
+          target.on[it.id] = cb.checked;
+          saveCalcState();
+          refresh();
+        });
+        list.appendChild(node);
+        itemNodes[it.id] = { node: node, cb: cb };
+      });
+      sec.appendChild(list);
+      c1.appendChild(sec);
+    });
+    body.appendChild(c1);
+
+    /* 결과 */
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", kind === "exp" ? "3" : "2"));
+    h2.appendChild(el("span", "calc-step-title", "결과"));
+    c2.appendChild(h2);
+    const out = el("div");
+    c2.appendChild(out);
+    body.appendChild(c2);
+    body.appendChild(csource(kind === "rare"
+      ? "참고: 테일즈DB(talesdb.xyz) 공개 rare-buffs.json 자료 기준 · 윙 크리스탈은 공개 자료상 배타 태그가 없어 함께 켤 수 있어요. 게임 이미지는 쓰지 않았어요."
+      : "참고: 테일즈DB(talesdb.xyz) 공개 exp-buffs.json 자료 기준 · 표에 없는 버프는 '그외 이벤트 버프'에 직접 넣어 주세요. 게임 이미지는 쓰지 않았어요."));
+
+    function isBlocked(it, target) {
+      if (!it.excl || !it.excl.length) return false;
+      return allItems.some(function (other) {
+        if (other.id === it.id) return false;
+        if (!target.on[other.id]) return false;
+        if (!other.excl || !other.excl.length) return false;
+        return other.excl.some(function (t) { return it.excl.indexOf(t) >= 0; });
+      });
+    }
+
+    function itemValue(it, target) {
+      if (it.input) {
+        const raw = cnum(target.custom[it.id]);
+        return Math.max(it.input.min, Math.min(it.input.max, raw));
+      }
+      return it.add || 0;
+    }
+
+    function refresh() {
+      const target = kind === "rare" ? calcState.rare : calcState.exp;
+      /* 잠금 상태 */
+      allItems.forEach(function (it) {
+        const nd = itemNodes[it.id];
+        if (!nd) return;
+        const blocked = isBlocked(it, target);
+        nd.node.classList.toggle("is-off", blocked && !nd.cb.checked);
+        nd.node.classList.toggle("is-on", !!nd.cb.checked);
+        nd.cb.disabled = blocked && !nd.cb.checked;
+      });
+
+      let multProd = 1;
+      let addSum = 0;
+      let count = 0;
+      const multNames = [];
+      allItems.forEach(function (it) {
+        if (!target.on[it.id]) return;
+        count++;
+        if (it._row.mult) {
+          multProd *= it.mult;
+          multNames.push(it.name + " ×" + it.mult);
+        } else {
+          addSum += itemValue(it, target);
+        }
+      });
+
+      let baseExp = 0;
+      let baseLabel = "";
+      if (kind === "exp") {
+        if (st.base === "custom") { baseExp = Math.max(0, cnum(st.baseCustom)); baseLabel = "직접 입력"; }
+        else {
+          const b = CALC_EXP_BASE.filter(function (x) { return x.id === st.base; })[0] || CALC_EXP_BASE[0];
+          baseExp = b.exp; baseLabel = b.name;
+        }
+      }
+      const addMul = 1 + addSum / 100;
+      const totalMul = multProd * addMul;
+      const resultExp = baseExp * totalMul;
+
+      out.innerHTML = "";
+      const chips = el("div", "calc-chips");
+      chips.style.marginTop = "0";
+      const ch1 = el("span", "calc-chip"); ch1.appendChild(document.createTextNode("켠 버프 ")); ch1.appendChild(el("b", null, String(count) + "개")); chips.appendChild(ch1);
+      const ch2 = el("span", "calc-chip"); ch2.appendChild(document.createTextNode(kind === "rare" ? "일반 레어 배율 합 " : "일반 버프 합 ")); ch2.appendChild(el("b", null, "+" + ccomma(Math.round(addSum)) + "%")); chips.appendChild(ch2);
+      const ch3 = el("span", "calc-chip"); ch3.appendChild(document.createTextNode("전체 배율 ")); ch3.appendChild(el("b", null, "×" + (Math.round(totalMul * 1000) / 1000).toLocaleString("ko-KR"))); chips.appendChild(ch3);
+      out.appendChild(chips);
+
+      const box = el("div", "calc-result");
+      box.style.marginTop = "8px";
+      if (kind === "exp") {
+        box.appendChild(el("div", "calc-result-title", "예상 획득 경험치 · " + baseLabel));
+        box.appendChild(el("div", "calc-result-big", ccomma(Math.round(resultExp))));
+        box.appendChild(el("div", "calc-result-sub", "기본 " + ccomma(baseExp) + " × " + (Math.round(totalMul * 10000) / 10000) + "배"));
+      } else {
+        box.appendChild(el("div", "calc-result-title", "전체 레어 획득 배율 (기본 1 기준)"));
+        box.appendChild(el("div", "calc-result-big", "×" + (Math.round(totalMul * 1000) / 1000).toLocaleString("ko-KR")));
+        box.appendChild(el("div", "calc-result-sub", "기본 레어 확률 × " + (Math.round(totalMul * 10000) / 10000) + "배"));
+      }
+      out.appendChild(box);
+
+      const tw = el("div", "calc-table-wrap");
+      const table = document.createElement("table");
+      table.className = "calc-table";
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      ["계산 과정", "값", "누계"].forEach(function (t) { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      function addRow(a, b, c) {
+        const tr = document.createElement("tr");
+        [a, b, c].forEach(function (t) { const td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+        tbody.appendChild(tr);
+      }
+      if (kind === "exp") {
+        addRow("기본 경험치", ccomma(baseExp), ccomma(baseExp));
+        addRow("일반 버프 합", "+" + ccomma(Math.round(addSum)) + "%", "×" + (Math.round(addMul * 10000) / 10000));
+        addRow("곱 배율", multNames.length ? multNames.join(" · ") : "없음", "×" + (Math.round(multProd * 10000) / 10000));
+        const trF = document.createElement("tr"); trF.className = "is-best";
+        const a = document.createElement("td"); a.textContent = "예상 획득 경험치";
+        const b = document.createElement("td"); b.textContent = "×" + (Math.round(totalMul * 10000) / 10000);
+        const c = document.createElement("td"); c.textContent = ccomma(Math.round(resultExp));
+        trF.appendChild(a); trF.appendChild(b); trF.appendChild(c); tbody.appendChild(trF);
+      } else {
+        addRow("기본 레어 획득 확률", "1", "1");
+        addRow("일반 레어 배율 합", "+" + ccomma(Math.round(addSum)) + "%", "×" + (Math.round(addMul * 10000) / 10000));
+        addRow("곱 배율", multNames.length ? multNames.join(" · ") : "없음", "×" + (Math.round(multProd * 10000) / 10000));
+        const trF = document.createElement("tr"); trF.className = "is-best";
+        const a = document.createElement("td"); a.textContent = "전체 레어 배율";
+        const b = document.createElement("td"); b.textContent = "×" + (Math.round(totalMul * 10000) / 10000);
+        const c = document.createElement("td"); c.textContent = "×" + (Math.round(totalMul * 1000) / 1000);
+        trF.appendChild(a); trF.appendChild(b); trF.appendChild(c); tbody.appendChild(trF);
+      }
+      table.appendChild(tbody);
+      tw.appendChild(table);
+      out.appendChild(tw);
+    }
+
+    refresh();
+  }
+
+
+  /* =========================================================
+     ⑦ 명중 — 내 명중 = 최종 DEX + 명중 보정 합계
+     사냥터별 필요 명중 컷은 테일즈DB(talesdb.xyz) 공개 명중 계산기 표를 게임 사실 데이터로 정리
+     ========================================================= */
+  const CALC_HIT_GROUNDS = [
+    { group: "어밴던 로드", name: "어밴던로드 5단계", min: 1050, max: 1050 },
+    { group: "어밴던 로드", name: "어밴던로드 6단계", min: 1600, max: 1650 },
+    { group: "어비스 계열", name: "신조의 둥지(어려움)", min: 1300, max: 1350 },
+    { group: "어비스 계열", name: "어비스 심층(지옥)", min: 1350, max: 1400 },
+    { group: "어비스 계열", name: "어비스 EX", min: 1500, max: 1550 },
+    { group: "어비스 계열", name: "어비스 코어마스터 던전", min: 1450, max: 1500 },
+    { group: "팔색조", name: "번뜩이는 분노", min: 1000, max: 1000 },
+    { group: "팔색조", name: "분노하는 갈망", min: 1450, max: 1500 },
+    { group: "팔색조", name: "팔색조의 꿈(그람존)", min: 1550, max: 1550 },
+    { group: "기타 사냥터", name: "별동대 토벌 보스", min: 1700, max: 1700 },
+    { group: "기타 사냥터", name: "이클립스 6보스", min: 1600, max: 1650 },
+    { group: "기타 사냥터", name: "보급품 탈환", min: 2100, max: 2150 },
+    { group: "기타 사냥터", name: "아페티리아 일반", min: 2150, max: 2200 },
+    { group: "기타 사냥터", name: "아페티리아 어려움", min: 2400, max: 2450 },
+    { group: "기타 사냥터", name: "아페티리아 EX", min: 2450, max: 2500 },
+    { group: "기타 사냥터", name: "달의 여왕 군대 훈련소", min: 1700, max: 1750 },
+    { group: "기타 사냥터", name: "이클립스 토벌전", min: 2300, max: 2350 },
+    { group: "기타 사냥터", name: "골고다 협곡 방어전 잡몹", min: 2400, max: 2450 },
+    { group: "기타 사냥터", name: "최후의 결전", min: 2450, max: 2500 },
+    { group: "기타 사냥터", name: "베스티지", min: 1800, max: 1850 },
+    { group: "기타 사냥터", name: "오를리 방어전", min: 2150, max: 2200 },
+    { group: "기타 사냥터", name: "시오칸하임 중간보스", min: 1650, max: 1680 },
+    { group: "기타 사냥터", name: "시오칸하임 오딘", min: 1650, max: 1680 },
+    { group: "기타 사냥터", name: "혼란의 대지", min: 2150, max: 2150 },
+    { group: "기타 사냥터", name: "공허의 영역", min: 2500, max: 2550 },
+    { group: "기타 사냥터", name: "설계자의 채굴장", min: 2150, max: 2200 },
+    { group: "기타 사냥터", name: "추종하는 환희 일반", min: 2650, max: 2700 },
+    { group: "기타 사냥터", name: "추종하는 환희 어려움", min: 2950, max: 3000 },
+    { group: "기타 사냥터", name: "응시하는 슬픔 일반", min: 2650, max: 2700 },
+    { group: "기타 사냥터", name: "응시하는 슬픔 어려움", min: 2950, max: 3000 },
+    { group: "기타 사냥터", name: "환희의 잔상", min: 2800, max: 2850 },
+    { group: "고대 렐릭의 성소", name: "7~10단계", min: 1700, max: 1700 },
+    { group: "고대 렐릭의 성소", name: "11~13단계", min: 2400, max: 2450 },
+    { group: "고대 렐릭의 성소", name: "14~16단계", min: 2450, max: 2500 },
+    { group: "고대 렐릭의 성소", name: "17~20단계", min: 2450, max: 2500 }
+  ];
+  const CALC_HIT_GROUPS = ["어밴던 로드", "어비스 계열", "팔색조", "기타 사냥터", "고대 렐릭의 성소"];
+  const CALC_HIT_TITLES = [
+    { id: "none", name: "없음", hit: 0 },
+    { id: "dawn", name: "새벽의 군주", hit: 60 },
+    { id: "eclipse", name: "이클립스", hit: 40 },
+    { id: "rune5", name: "룬의 아이들 V", hit: 11 }
+  ];
+  function calcHitRangeText(g) {
+    return g.min === g.max ? ccomma(g.min) : (ccomma(g.min) + "~" + ccomma(g.max));
+  }
+  function calcHitCompute() {
+    const st = calcState.hit;
+    const dex = Math.max(0, cnum(st.dex));
+    const gear = Math.max(0, cnum(st.gear));
+    const buff = Math.max(0, cnum(st.buff));
+    const avatar = Math.max(0, cnum(st.avatar));
+    const etc = Math.max(0, cnum(st.etc));
+    const title = CALC_HIT_TITLES.filter(function (t) { return t.id === st.title; })[0] || CALC_HIT_TITLES[0];
+    const bonus = gear + buff + avatar + etc + title.hit;
+    return { dex: dex, gear: gear, buff: buff, avatar: avatar, etc: etc, title: title, bonus: bonus, hit: dex + bonus };
+  }
+
+  function renderCalcHit(body) {
+    const st = calcState.hit;
+    if (st.title === undefined) st.title = "none";
+    if (st.group === undefined) st.group = "전체";
+    if (st.search === undefined) st.search = "";
+    if (st.pick === undefined) st.pick = "";
+
+    /* ① 내 명중 */
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", "1"));
+    h1.appendChild(el("span", "calc-step-title", "내 명중"));
+    h1.appendChild(el("span", "calc-step-note", "최종 DEX + 명중 보정 합계"));
+    c1.appendChild(h1);
+
+    const net = el("div", "calc-net");
+    const inDex = cnumInput(st.dex, { min: "0", step: "1", id: "calc-hit-dex", placeholder: "예: 310", aria: "내 최종 DEX" });
+    const selTitle = cselect(CALC_HIT_TITLES.map(function (t) { return { v: t.id, t: t.name + (t.hit ? " (명중 " + t.hit + ")" : "") }; }), st.title, { id: "calc-hit-title", "aria-label": "칭호 명중" });
+    net.appendChild(cfield("내 최종 DEX", inDex, "calc-hit-dex"));
+    net.appendChild(cfield("칭호 명중", selTitle, "calc-hit-title"));
+    const inGear = cnumInput(st.gear, { min: "0", step: "1", id: "calc-hit-gear", placeholder: "0", aria: "장비·시에나 명중" });
+    const inBuff = cnumInput(st.buff, { min: "0", step: "1", id: "calc-hit-buff", placeholder: "0", aria: "버프 명중" });
+    net.appendChild(cfield("장비·어빌·부가옵션·시에나 명중", inGear, "calc-hit-gear"));
+    net.appendChild(cfield("버프 명중 (이자벨·특선 묘약·룬)", inBuff, "calc-hit-buff"));
+    const inAvatar = cnumInput(st.avatar, { min: "0", step: "1", id: "calc-hit-avatar", placeholder: "0", aria: "아바타 명중" });
+    const inEtc = cnumInput(st.etc, { min: "0", step: "1", id: "calc-hit-etc", placeholder: "0", aria: "기타 명중" });
+    net.appendChild(cfield("아바타 명중", inAvatar, "calc-hit-avatar"));
+    net.appendChild(cfield("기타 명중 (집중 등)", inEtc, "calc-hit-etc"));
+    c1.appendChild(net);
+
+    const hitOut = el("div");
+    c1.appendChild(hitOut);
+    body.appendChild(c1);
+
+    /* ② 사냥터 비교 */
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", "2"));
+    h2.appendChild(el("span", "calc-step-title", "사냥터 필요 명중 비교"));
+    c2.appendChild(h2);
+
+    const gSel = document.createElement("select");
+    gSel.className = "calc-in";
+    gSel.id = "calc-hit-ground";
+    gSel.setAttribute("aria-label", "사냥터 (필요 명중)");
+    const opNone = document.createElement("option");
+    opNone.value = ""; opNone.textContent = "선택";
+    gSel.appendChild(opNone);
+    CALC_HIT_GROUPS.forEach(function (grp) {
+      const og = document.createElement("optgroup");
+      og.label = grp;
+      CALC_HIT_GROUNDS.forEach(function (g) {
+        if (g.group !== grp) return;
+        const op = document.createElement("option");
+        op.value = grp + "/" + g.name;
+        op.textContent = g.name + " (" + calcHitRangeText(g) + ")";
+        if (st.pick === op.value) op.selected = true;
+        og.appendChild(op);
+      });
+      gSel.appendChild(og);
+    });
+    gSel.addEventListener("change", function () { calcState.hit.pick = gSel.value; saveCalcState(); refreshHit(); });
+    c2.appendChild(gSel);
+    c2.appendChild(el("p", "calc-result-sub", "대략적인 명중 조건이라 캐릭터에 따라 실제와 다를 수 있습니다."));
+    const cmpOut = el("div");
+    c2.appendChild(cmpOut);
+    body.appendChild(c2);
+
+    /* ③ 요약표 */
+    const c3 = el("section", "calc-card");
+    const h3 = el("div", "calc-card-head");
+    h3.appendChild(el("span", "calc-step-no", "3"));
+    h3.appendChild(el("span", "calc-step-title", "사냥터별 필요 명중 컷 요약표"));
+    h3.appendChild(el("span", "calc-step-note", "내 명중과 바로 비교돼요"));
+    c3.appendChild(h3);
+
+    const tools = el("div", "calc-net calc-hit-tools");
+    const inSearch = document.createElement("input");
+    inSearch.type = "search"; inSearch.className = "calc-in"; inSearch.id = "calc-hit-search";
+    inSearch.placeholder = "사냥터 검색 (예: 아페티리아)";
+    inSearch.setAttribute("aria-label", "사냥터 검색");
+    inSearch.value = st.search || "";
+    inSearch.style.textAlign = "left";
+    const selGroup = cselect([{ v: "전체", t: "전체 구분" }].concat(CALC_HIT_GROUPS.map(function (g) { return { v: g, t: g }; })), st.group, { id: "calc-hit-group", "aria-label": "사냥터 구분" });
+    tools.appendChild(cfield("검색", inSearch, "calc-hit-search"));
+    tools.appendChild(cfield("구분", selGroup, "calc-hit-group"));
+    c3.appendChild(tools);
+
+    const tableWrap = el("div", "calc-table-wrap");
+    c3.appendChild(tableWrap);
+    const table = document.createElement("table");
+    table.className = "calc-table";
+    table.style.minWidth = "0";
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["사냥터", "필요 명중", "내 명중"].forEach(function (t) { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    table.appendChild(tbody);
+    tableWrap.appendChild(table);
+    body.appendChild(c3);
+
+    const src = csource("참고: 사냥터별 필요 명중 컷과 칭호 명중(새벽의 군주 60 · 이클립스 40 · 룬의 아이들 V 11)은 테일즈DB(talesdb.xyz) 공개 명중 계산기 기준이에요. 장비·버프 수치는 직접 입력해 보세요.");
+    body.appendChild(src);
+
+    function statusOf(hit, g) {
+      if (hit >= g.max) return { cls: "ok", label: "충족", diff: "+" + ccomma(hit - g.max) };
+      if (hit >= g.min) return { cls: "soft", label: "최소 컷", diff: "-" + ccomma(g.max - hit) };
+      return { cls: "warn", label: "부족", diff: "-" + ccomma(g.min - hit) };
+    }
+
+    function refreshHit() {
+      const r = calcHitCompute();
+      hitOut.innerHTML = "";
+      const box = el("div", "calc-result");
+      box.style.marginTop = "10px";
+      box.appendChild(el("div", "calc-result-title", "내 명중 = 최종 DEX + 명중 보정 합계"));
+      box.appendChild(el("div", "calc-result-big", ccomma(r.hit)));
+      box.appendChild(el("div", "calc-result-sub", "최종 DEX " + ccomma(r.dex) + " + 명중 보정 " + ccomma(r.bonus)));
+      hitOut.appendChild(box);
+
+      const kv = el("div");
+      kv.style.marginTop = "8px";
+      kv.appendChild(ckv("최종 DEX", ccomma(r.dex)));
+      kv.appendChild(ckv("장비·어빌·부가옵션·시에나 명중", "+" + ccomma(r.gear)));
+      kv.appendChild(ckv("버프 명중 (이자벨·특선 묘약·룬)", "+" + ccomma(r.buff)));
+      kv.appendChild(ckv("칭호 명중" + (r.title.hit ? " (" + r.title.name + ")" : ""), "+" + ccomma(r.title.hit)));
+      kv.appendChild(ckv("아바타 명중", "+" + ccomma(r.avatar)));
+      kv.appendChild(ckv("기타 명중 (집중 등)", "+" + ccomma(r.etc)));
+      kv.appendChild(ckv("명중 보정 합계", ccomma(r.bonus)));
+      kv.appendChild(ckv("내 명중", ccomma(r.hit)));
+      hitOut.appendChild(kv);
+
+      /* ② 비교 */
+      cmpOut.innerHTML = "";
+      const picked = CALC_HIT_GROUNDS.filter(function (g) { return (g.group + "/" + g.name) === st.pick; })[0];
+      if (!picked) {
+        cmpOut.appendChild(el("p", "calc-msg", "사냥터를 고르면 내 명중과 필요 명중을 비교해 드려요."));
+      } else {
+        const box2 = el("div", "calc-result");
+        box2.style.marginTop = "8px";
+        box2.appendChild(el("div", "calc-result-title", picked.group + " · " + picked.name));
+        const s = statusOf(r.hit, picked);
+        box2.appendChild(el("span", "calc-badge big " + s.cls, s.label === "충족" ? "충족" : s.label === "최소 컷" ? "최소 컷 충족" : "부족"));
+        box2.appendChild(el("div", "calc-result-big", ccomma(r.hit)));
+        let subTxt;
+        if (s.label === "충족") subTxt = "필요 " + calcHitRangeText(picked) + " · 여유 +" + ccomma(r.hit - picked.min);
+        else if (s.label === "최소 컷") subTxt = "필요 " + calcHitRangeText(picked) + " · 권장까지 " + ccomma(picked.max - r.hit) + " 부족";
+        else subTxt = "필요 " + calcHitRangeText(picked) + " · " + (picked.min === picked.max ? ccomma(picked.min - r.hit) : (ccomma(picked.min - r.hit) + "~" + ccomma(picked.max - r.hit))) + " 부족";
+        box2.appendChild(el("div", "calc-result-sub", subTxt));
+        const bar = el("div", "calc-bar");
+        bar.style.marginTop = "8px";
+        const fill = document.createElement("i");
+        fill.style.width = Math.min(100, Math.max(0, picked.max > 0 ? r.hit / picked.max * 100 : 0)).toFixed(1) + "%";
+        fill.style.background = s.cls === "ok" ? "#6f8f7a" : s.cls === "soft" ? "#cf9f53" : "#c98595";
+        bar.appendChild(fill);
+        box2.appendChild(bar);
+        cmpOut.appendChild(box2);
+      }
+
+      /* ③ 요약표 */
+      const q = String(st.search || "").trim().toLowerCase();
+      const rows = CALC_HIT_GROUNDS.filter(function (g) {
+        if (st.group && st.group !== "전체" && g.group !== st.group) return false;
+        if (q && (g.name + " " + g.group).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      }).slice().sort(function (a, b) { return a.min - b.min || a.max - b.max || a.name.localeCompare(b.name); });
+
+      tbody.innerHTML = "";
+      if (!rows.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3; td.textContent = "검색 결과가 없어요."; td.style.textAlign = "center"; td.style.color = "var(--muted)";
+        tr.appendChild(td); tbody.appendChild(tr);
+        return;
+      }
+      rows.forEach(function (g) {
+        const s = statusOf(r.hit, g);
+        const tr = document.createElement("tr");
+        const td0 = document.createElement("td");
+        const nm = el("span", "calc-hit-name", g.name);
+        const gr = el("span", "calc-hit-sub", g.group);
+        td0.appendChild(nm); td0.appendChild(gr);
+        tr.appendChild(td0);
+        const td1 = document.createElement("td"); td1.textContent = calcHitRangeText(g); tr.appendChild(td1);
+        const td2 = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "calc-badge " + s.cls;
+        badge.style.padding = "2px 7px";
+        badge.style.fontSize = "11px";
+        badge.textContent = s.label + " " + s.diff;
+        td2.appendChild(badge);
+        tr.appendChild(td2);
+        tbody.appendChild(tr);
+      });
+    }
+
+    inDex.addEventListener("input", function () { calcState.hit.dex = inDex.value; saveCalcState(); refreshHit(); });
+    inGear.addEventListener("input", function () { calcState.hit.gear = inGear.value; saveCalcState(); refreshHit(); });
+    inBuff.addEventListener("input", function () { calcState.hit.buff = inBuff.value; saveCalcState(); refreshHit(); });
+    inAvatar.addEventListener("input", function () { calcState.hit.avatar = inAvatar.value; saveCalcState(); refreshHit(); });
+    inEtc.addEventListener("input", function () { calcState.hit.etc = inEtc.value; saveCalcState(); refreshHit(); });
+    selTitle.addEventListener("change", function () { calcState.hit.title = selTitle.value; saveCalcState(); refreshHit(); });
+    inSearch.addEventListener("input", function () { calcState.hit.search = inSearch.value; saveCalcState(); refreshHit(); });
+    selGroup.addEventListener("change", function () { calcState.hit.group = selGroup.value; saveCalcState(); refreshHit(); });
+    refreshHit();
+  }
+
+  /* =========================================================
+     ⑧ 에타 — 에타 레벨업 재료 · 소요 일수 계산
+     레벨별 필요 재료는 테일즈DB 공개 eta_info 수치 그대로,
+     하루 획득량은 테일즈DB 공개 획득처별 하루 획득량(에타의 의지 10/2/2 등) 기준
+     ========================================================= */
+  const CALC_ETA_SUB_ORDER = ["루이나 라피스", "루이나 젬마", "제네로 젬마", "에오니스 라피스", "레이티아의 시든 꽃", "설계자의 반지"];
+  const CALC_ETA_SOURCES = [
+    { key: "will", name: "에타의 의지", daily: { "루이나 라피스": 10, "루이나 젬마": 2, "제네로 젬마": 2 } },
+    { key: "box", name: "에타의 의지 레벨업 상자", daily: { "루이나 라피스": 10, "루이나 젬마": 2, "제네로 젬마": 2 } },
+    { key: "golgoda", name: "골고다의 협곡", daily: { "루이나 젬마": 2, "제네로 젬마": 2 } },
+    { key: "quest", name: "의뢰서", daily: { "루이나 라피스": 10, "루이나 젬마": 2, "제네로 젬마": 2 }, tp: 1000 },
+    { key: "questTp", name: "의뢰서 TP 교환", daily: { "루이나 라피스": 10, "루이나 젬마": 2, "제네로 젬마": 2 }, tp: 1000 }
+  ];
+  const CALC_ETA_QUICK = [21, 41, 61, 81, 91, 100];
+  const CALC_ETA_SUBS = (function () {
+    const arr = [];
+    for (let lv = 1; lv <= 99; lv++) {
+      const subs = [];
+      if (lv >= 5 && lv <= 20) subs.push(["루이나 라피스", 60]);
+      if (lv >= 21 && lv <= 40) subs.push(["루이나 젬마", 25]);
+      if (lv >= 41 && lv <= 80) subs.push(["제네로 젬마", 30]);
+      if (lv >= 81 && lv <= 99) { subs.push(["제네로 젬마", 40]); subs.push(["레이티아의 시든 꽃", 40]); }
+      if (lv === 20) subs.push(["에오니스 라피스", 1]);
+      if (lv === 40 || lv === 60 || lv === 80) subs.push(["에오니스 라피스", 3]);
+      if (lv === 90) { subs.push(["에오니스 라피스", 5]); subs.push(["설계자의 반지", 1]); }
+      arr.push(subs);
+    }
+    return arr;
+  })();
+  function calcEtaWater(lv) {
+    if (lv <= 20) return 100;
+    if (lv <= 40) return 125;
+    if (lv <= 60) return 175;
+    if (lv <= 70) return 250;
+    if (lv <= 80) return 300;
+    return 500;
+  }
+  function calcEtaCompute() {
+    const st = calcState.eta;
+    const cur = Math.min(100, Math.max(1, cint(st.cur) || 1));
+    const target = Math.min(100, Math.max(1, cint(st.target) || 100));
+    const need = {}, spans = {};
+    let water = 0;
+    for (let lv = cur; lv < target; lv++) {
+      water += calcEtaWater(lv);
+      CALC_ETA_SUBS[lv - 1].forEach(function (pair) {
+        need[pair[0]] = (need[pair[0]] || 0) + pair[1];
+        if (!spans[pair[0]]) spans[pair[0]] = { first: lv, last: lv };
+        else spans[pair[0]].last = Math.max(spans[pair[0]].last, lv);
+      });
+    }
+    const daily = {};
+    const picked = [];
+    let tp = 0;
+    CALC_ETA_SOURCES.forEach(function (s) {
+      if (!st.src || !st.src[s.key]) return;
+      picked.push(s);
+      Object.keys(s.daily).forEach(function (k) { daily[k] = (daily[k] || 0) + s.daily[k]; });
+      if (s.tp) tp += s.tp;
+    });
+    const rows = [], unknown = [];
+    CALC_ETA_SUB_ORDER.forEach(function (name) {
+      if (!need[name]) return;
+      const per = daily[name] || 0;
+      if (per > 0) rows.push({ name: name, need: need[name], per: per, days: Math.ceil(need[name] / per), first: spans[name].first, last: spans[name].last });
+      else unknown.push({ name: name, need: need[name] });
+    });
+    const sorted = rows.slice().sort(function (a, b) { return a.first - b.first || a.last - b.last; });
+    const groups = [];
+    sorted.forEach(function (r) {
+      const g = groups[groups.length - 1];
+      if (g && r.first <= g.last) {
+        g.items.push(r);
+        g.last = Math.max(g.last, r.last);
+        g.days = Math.max(g.days, r.days);
+      } else {
+        groups.push({ items: [r], first: r.first, last: r.last, days: r.days });
+      }
+    });
+    let total = 0;
+    groups.forEach(function (g) {
+      total += g.days;
+      g.items.forEach(function (it) { it.groupDays = g.days; });
+    });
+    const used = [];
+    CALC_ETA_SUB_ORDER.forEach(function (name) { if (need[name]) used.push({ name: name, need: need[name] }); });
+    return { cur: cur, target: target, need: need, water: water, daily: daily, picked: picked, rows: rows, unknown: unknown, groups: groups, total: total, tp: tp, used: used };
+  }
+
+  function renderCalcEta(body) {
+    const st = calcState.eta;
+    if (!st.src || typeof st.src !== "object") st.src = { will: true, box: true };
+
+    /* ① 에타 레벨 */
+    const c1 = el("section", "calc-card");
+    const h1 = el("div", "calc-card-head");
+    h1.appendChild(el("span", "calc-step-no", "1"));
+    h1.appendChild(el("span", "calc-step-title", "에타 레벨"));
+    c1.appendChild(h1);
+    const net = el("div", "calc-net");
+    const inCur = cnumInput(st.cur, { min: "1", max: "100", step: "1", id: "calc-eta-cur", aria: "현재 에타 레벨" });
+    const inTarget = cnumInput(st.target, { min: "1", max: "100", step: "1", id: "calc-eta-target", aria: "목표 에타 레벨" });
+    net.appendChild(cfield("현재 에타 레벨", inCur, "calc-eta-cur"));
+    net.appendChild(cfield("목표 에타 레벨", inTarget, "calc-eta-target"));
+    c1.appendChild(net);
+
+    const quickRow = el("div", "calc-seg");
+    quickRow.style.marginTop = "8px";
+    quickRow.appendChild(el("span", "calc-step-note", "목표 바로 고르기"));
+    CALC_ETA_QUICK.forEach(function (q) {
+      const b = el("button", "calc-seg-btn", String(q));
+      b.type = "button";
+      b.addEventListener("click", function () {
+        calcState.eta.target = String(q);
+        inTarget.value = String(q);
+        saveCalcState();
+        refreshEta();
+      });
+      quickRow.appendChild(b);
+    });
+    c1.appendChild(quickRow);
+    body.appendChild(c1);
+
+    /* ② 획득처 */
+    const c2 = el("section", "calc-card");
+    const h2 = el("div", "calc-card-head");
+    h2.appendChild(el("span", "calc-step-no", "2"));
+    h2.appendChild(el("span", "calc-step-title", "획득처"));
+    h2.appendChild(el("span", "calc-step-note", "고른 곳에서 하루에 받는 재료로 날짜를 셉니다"));
+    c2.appendChild(h2);
+    const srcWrap = el("div", "calc-seg");
+    CALC_ETA_SOURCES.forEach(function (s) {
+      const chip = ccheck(s.name, !!st.src[s.key], function (on) {
+        calcState.eta.src[s.key] = on;
+        saveCalcState();
+        refreshEta();
+      });
+      srcWrap.appendChild(chip);
+    });
+    c2.appendChild(srcWrap);
+    const srcNote = el("p", "calc-result-sub", "");
+    c2.appendChild(srcNote);
+    body.appendChild(c2);
+
+    /* ③ 결과 */
+    const c3 = el("section", "calc-card");
+    const h3 = el("div", "calc-card-head");
+    h3.appendChild(el("span", "calc-step-no", "3"));
+    h3.appendChild(el("span", "calc-step-title", "결과"));
+    c3.appendChild(h3);
+    const out = el("div");
+    c3.appendChild(out);
+    body.appendChild(c3);
+    body.appendChild(csource("참고: 레벨별 필요 재료는 테일즈DB(talesdb.xyz) 공개 에타 정보(eta_info) 기준 · 하루 획득량은 공개된 획득처별 획득량(에타의 의지·상자 각 10/2/2, 골고다의 협곡 2/2, 의뢰서 10/2/2 + 1,000 TP) 기준이에요."));
+
+    function refreshEta() {
+      const r = calcEtaCompute();
+      srcNote.textContent = "하루 합계: " + (r.picked.length
+        ? ("루이나 라피스 " + ccomma(r.daily["루이나 라피스"] || 0) + "개 · 루이나 젬마 " + ccomma(r.daily["루이나 젬마"] || 0) + "개 · 제네로 젬마 " + ccomma(r.daily["제네로 젬마"] || 0) + "개")
+        : "획득처를 하나 이상 골라 주세요");
+      out.innerHTML = "";
+      if (r.target <= r.cur) {
+        out.appendChild(el("p", "calc-msg", "목표 에타 레벨이 현재 레벨보다 높아야 계산할 수 있어요."));
+        return;
+      }
+      if (!r.picked.length) {
+        out.appendChild(el("p", "calc-msg", "획득처를 하나 이상 골라 주세요."));
+        return;
+      }
+      const box = el("div", "calc-result");
+      box.appendChild(el("div", "calc-result-title", "예상 소요 일수 · 에타 " + r.cur + " → " + r.target + " · 고른 획득처 " + r.picked.length + "곳"));
+      box.appendChild(el("div", "calc-result-big", "총 " + ccomma(r.total) + "일"));
+      out.appendChild(box);
+
+      const palette = ["#8f84b6", "#cf9f53", "#6f8f78", "#c98595", "#7ea4c4", "#9d92c2"];
+      const bar = el("div", "calc-bar");
+      bar.style.marginTop = "10px";
+      const list = el("ul", "calc-legend");
+      let gi = 0;
+      r.groups.forEach(function (g) {
+        const col = palette[gi % palette.length];
+        gi++;
+        const pct = r.total > 0 ? (g.days / r.total * 100) : 0;
+        const seg = document.createElement("i");
+        seg.style.width = pct.toFixed(2) + "%";
+        seg.style.background = col;
+        bar.appendChild(seg);
+        g.items.forEach(function (it) {
+          const li = document.createElement("li");
+          const dot = document.createElement("i"); dot.style.background = col;
+          li.appendChild(dot);
+          li.appendChild(el("span", "lbl", it.name + " · Lv " + it.first + "~" + it.last + " · " + ccomma(it.need) + "개 ÷ 하루 " + ccomma(it.per) + "개"));
+          li.appendChild(el("b", null, ccomma(it.days) + "일"));
+          li.appendChild(el("em", null, Math.round(pct) + "%"));
+          list.appendChild(li);
+        });
+      });
+      out.appendChild(bar);
+      out.appendChild(list);
+
+      if (r.unknown.length) {
+        const note = el("p", "calc-result-sub", "일수 계산에서 빠지는 재료(하루 획득량 정보 없음): " + r.unknown.map(function (u) { return u.name + " " + ccomma(u.need) + "개"; }).join(" · "));
+        note.style.marginTop = "8px";
+        out.appendChild(note);
+      }
+      if (r.tp > 0) {
+        const tpNote = el("p", "calc-result-sub", "의뢰서 TP: 하루 " + ccomma(r.tp) + " TP × " + ccomma(r.total) + "일 = " + ccomma(r.tp * r.total) + " TP가 들어요.");
+        tpNote.style.marginTop = "4px";
+        out.appendChild(tpNote);
+      }
+
+      /* 누적 재료 표 */
+      const tw = el("div", "calc-table-wrap");
+      const table = document.createElement("table");
+      table.className = "calc-table";
+      const thead = document.createElement("thead");
+      const hr = document.createElement("tr");
+      [r.cur + " → " + r.target + " 누적 재료", "필요량"].forEach(function (t) { const th = document.createElement("th"); th.textContent = t; hr.appendChild(th); });
+      thead.appendChild(hr);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      const addRow = function (name, qty) {
+        const tr = document.createElement("tr");
+        const a = document.createElement("td"); a.textContent = name;
+        const b = document.createElement("td"); b.textContent = ccomma(qty) + "개";
+        tr.appendChild(a); tr.appendChild(b); tbody.appendChild(tr);
+      };
+      addRow("경험의 정수", r.water);
+      r.used.forEach(function (u) { addRow(u.name, u.need); });
+      table.appendChild(tbody);
+      tw.appendChild(table);
+      out.appendChild(tw);
+    }
+
+    inCur.addEventListener("input", function () { calcState.eta.cur = inCur.value; saveCalcState(); refreshEta(); });
+    inTarget.addEventListener("input", function () { calcState.eta.target = inTarget.value; saveCalcState(); refreshEta(); });
+    refreshEta();
+  }
+
 
   /* ---------- 초기화 ---------- */
   bindOpenChatPw();
