@@ -9646,7 +9646,6 @@
     rules.appendChild(ul);
     c3.appendChild(rules);
     body.appendChild(c3);
-    body.appendChild(csource("입력값은 이 기기에만 저장돼요."));
 
     function refresh() {
       const r = calcInheritCompute();
@@ -10673,7 +10672,6 @@
     table.appendChild(tbody);
     tableWrap.appendChild(table);
     body.appendChild(c2);
-    body.appendChild(csource("입력값은 이 기기에만 저장돼요."));
 
     function statusOf(hit, g) {
       if (hit >= g.max) return { cls: "ok", label: "충족", diff: "+" + ccomma(hit - g.max) };
