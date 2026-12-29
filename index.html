@@ -3944,16 +3944,13 @@
   .calc-wrap { display: block; }
   .calc-intro { display: flex; flex-direction: column; gap: 1px; margin: 2px 2px 10px; }
   .calc-intro-title {
-    display: flex; align-items: center; gap: 6px;
     font-family: var(--font-hand); font-weight: 400; font-size: 22px;
     color: var(--ink-strong); letter-spacing: .01em;
   }
-  .calc-intro-ico { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
-  .calc-pill-ico { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; vertical-align: middle; }
   .calc-intro-sub { font-size: 12.5px; color: var(--muted); }
 
   .calc-pills {
-    display: flex; gap: 6px;
+    display: flex; gap: 5px;
     overflow-x: auto; -webkit-overflow-scrolling: touch;
     padding: 2px 2px 8px; margin: 0 -2px 12px;
     scrollbar-width: none;
@@ -3961,8 +3958,8 @@
   .calc-pills::-webkit-scrollbar { display: none; }
   .calc-pill {
     flex: 0 0 auto;
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 8px 13px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 12px;
     font: inherit; font-size: 13px; line-height: 1.2;
     color: #7d7263; background: #fbf6ea;
     border: 1px solid #e6d9c2; border-radius: 999px;
@@ -4161,7 +4158,7 @@
   @media (max-width: 640px) {
     .calc-card { padding: 12px 12px; border-radius: 14px; }
     .calc-total { font-size: 26px; }
-    .calc-pill { padding: 7px 11px; font-size: 12.5px; }
+    .calc-pill { padding: 7px 10px; font-size: 12.5px; }
     .calc-in { font-size: 16px; }
     .calc-mat-calc .calc-in { font-size: 15px; width: 88px; }
     .calc-buff input.calc-in { font-size: 15px; }
@@ -4196,6 +4193,8 @@
   .sim-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 8px; }
   .sim-row > .calc-field { flex: 1 1 118px; min-width: 0; }
   .sim-inline-n { flex: 0 0 78px; width: 78px; }
+  .sim-row > .calc-field.sim-inline-n > .calc-in { flex: 0 0 auto; width: 100%; }
+  .sim-row > .calc-field.sim-inline-n + .sim-btn { align-self: stretch; }
   .sim-res-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
   .sim-res-tile {
     min-width: 0; padding: 8px 10px;
@@ -9009,31 +9008,17 @@
      ========================================================= */
   const CALC_STORE_KEY = "hikone_calc_v1";
   const CALC_TOOLS = [
-    { id: "mat", icon: "assets/calc-mat.png?v=pixel4", label: "장비 재료" },
-    { id: "inherit", icon: "assets/calc-inherit.png?v=pixel4", label: "상속서" },
-    { id: "enc", icon: "assets/calc-enc.png?v=pixel4", label: "인크립트 최적화" },
-    { id: "one", icon: "assets/calc-one.png?v=pixel4", label: "사냥터 1킬" },
-    { id: "hit", icon: "assets/calc-hit.png?v=pixel4", label: "명중" },
-    { id: "eta", icon: "assets/calc-eta.png?v=pixel4", label: "에타" },
-    { id: "exp", icon: "assets/calc-exp.png?v=pixel4", label: "경험치 버프" },
-    { id: "rare", icon: "assets/calc-rare.png?v=pixel4", label: "레어 버프" }
+    { id: "mat", label: "장비 재료" },
+    { id: "inherit", label: "상속서" },
+    { id: "enc", label: "인크립트 최적화" },
+    { id: "one", label: "사냥터 1킬" },
+    { id: "hit", label: "명중" },
+    { id: "eta", label: "에타" },
+    { id: "exp", label: "경험치 버프" },
+    { id: "rare", label: "레어 버프" }
   ];
-  function calcPillIcon(src) {
-    const im = document.createElement("img");
-    im.className = "calc-pill-ico";
-    im.src = src;
-    im.alt = "";
-    im.width = 16; im.height = 16;
-    return im;
-  }
-  function calcIntroTitle(text, src) {
+  function calcIntroTitle(text) {
     const t = el("div", "calc-intro-title");
-    const im = document.createElement("img");
-    im.className = "calc-intro-ico";
-    im.src = src;
-    im.alt = "";
-    im.width = 22; im.height = 22;
-    t.appendChild(im);
     t.appendChild(document.createTextNode(text));
     return t;
   }
@@ -9291,7 +9276,7 @@
   function renderCalcTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(calcIntroTitle("계산기", "assets/tab-calc.png?v=pixel4"));
+    intro.appendChild(calcIntroTitle("계산기"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -9304,7 +9289,6 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.id === calcState.tool ? "true" : "false");
       b.dataset.calcTool = t.id;
-      b.appendChild(calcPillIcon(t.icon));
       b.appendChild(document.createTextNode(t.label));
       b.addEventListener("click", function () {
         calcState.tool = t.id;
@@ -10987,13 +10971,13 @@
      ========================================================= */
   const SIM_STORE_KEY = "hikone_sim_v1";
   const SIM_TOOLS = [
-    { id: "redist", icon: "assets/sim-redist.png?v=pixel4", label: "재분배" },
-    { id: "enc", icon: "assets/sim-enc.png?v=pixel4", label: "인크립트" },
-    { id: "core", icon: "assets/sim-core.png?v=pixel4", label: "코어 강화" },
-    { id: "relic", icon: "assets/sim-relic.png?v=pixel4", label: "신조 렐릭" },
-    { id: "siena", icon: "assets/sim-siena.png?v=pixel4", label: "시에나 증폭" },
-    { id: "aura", icon: "assets/sim-aura.png?v=pixel4", label: "시에나 기운" },
-    { id: "hammer", icon: "assets/sim-hammer.png?v=pixel4", label: "에이라의 망치" }
+    { id: "redist", label: "재분배" },
+    { id: "enc", label: "인크립트" },
+    { id: "core", label: "코어 강화" },
+    { id: "relic", label: "신조 렐릭" },
+    { id: "siena", label: "시에나 증폭" },
+    { id: "aura", label: "시에나 기운" },
+    { id: "hammer", label: "에이라의 망치" }
   ];
 
   function simDefaults() {
@@ -11181,7 +11165,7 @@
   function renderSimTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(calcIntroTitle("시뮬레이터", "assets/tab-sim.png?v=pixel4"));
+    intro.appendChild(calcIntroTitle("시뮬레이터"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -11194,7 +11178,6 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.id === simState.tool ? "true" : "false");
       b.dataset.simTool = t.id;
-      b.appendChild(calcPillIcon(t.icon));
       b.appendChild(document.createTextNode(t.label));
       b.addEventListener("click", function () {
         simState.tool = t.id;
