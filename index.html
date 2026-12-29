@@ -4266,6 +4266,70 @@
   .sim-stat-head { margin: 12px 0 0; font-size: 12px; font-weight: 700; color: #7a6a51; }
   .sim-stat-head:first-of-type { margin-top: 4px; }
 
+
+  /* 재분배 시뮬레이터 (19캐릭터 · Lv.1~310) */
+  .redist-status {
+    margin-top: 8px; padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 3px;
+    background: #fffdf8; border: 1px solid #e6dbc8; border-radius: 12px;
+  }
+  .redist-who { font-size: 12.5px; color: #7a6a51; }
+  .redist-who strong { font-size: 13.5px; color: var(--ink-strong); }
+  .redist-lv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12.5px; color: var(--ink-soft); }
+  .redist-lv > b { font-size: 15px; color: var(--ink-strong); }
+  .redist-rem b { font-size: 13px; color: #8a4a2a; }
+  .redist-vitals { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .redist-vitals .is-roll { color: #5b4b86; }
+  .redist-bonus { font-size: 11.5px; color: var(--muted); }
+  .redist-table { min-width: 0; font-size: 11.5px; }
+  .redist-table th, .redist-table td { padding: 5px 4px; text-align: right; }
+  .redist-table td:first-child, .redist-table th:first-child { text-align: left; white-space: nowrap; }
+  .redist-tag {
+    display: inline-block; margin-left: 3px; padding: 0 5px 1px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; line-height: 1.45; vertical-align: 1px;
+  }
+  .redist-tag.is-main { color: #4d6a57; background: #e6f3e8; border: 1px solid #bcdcc3; }
+  .redist-tag.is-sub { color: #5b4b86; background: #efeaf8; border: 1px solid #d6cbec; }
+  .redist-cell-btn { display: inline-flex; gap: 3px; }
+  .redist-mini-btn {
+    padding: 5px 6px; font: inherit; font-size: 11px; line-height: 1.15; white-space: nowrap;
+    color: #5c5142; background: #fbf6ea; border: 1px solid #e2d5be; border-radius: 8px;
+    cursor: pointer; appearance: none;
+  }
+  .redist-mini-btn:hover { background: #fdfaf2; }
+  .redist-mini-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .redist-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .redist-log-title { margin: 12px 0 4px; font-size: 12px; font-weight: 700; color: #7a6a51; }
+  .redist-log {
+    max-height: 220px; overflow: auto; padding: 8px 10px;
+    background: #fffdf8; border: 1px solid #e6dbc8; border-radius: 10px;
+    font-size: 11.5px; line-height: 1.55; color: #5c5142;
+    white-space: pre-wrap; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  }
+  .redist-prios { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .redist-prio {
+    display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px;
+    border-radius: 999px; font-size: 12px; color: var(--ink-soft);
+    background: #fbf6ea; border: 1px solid #e6d9c2; cursor: pointer; user-select: none;
+  }
+  .redist-prio input { accent-color: #6f8b78; margin: 0; }
+  .redist-prio.on { background: #eaf2ea; border-color: #c3dbc8; color: #47604e; }
+  .redist-auto-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .redist-auto-bar .sim-btn { flex: 0 0 auto; min-width: 84px; }
+  .redist-progress-text { flex: 1 1 auto; min-width: 120px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .redist-auto-rec { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+  .redist-auto-rec b { color: var(--ink-strong); }
+  .redist-official-btn { flex: 0 1 auto; min-width: 0; margin-top: 8px; padding: 7px 12px; font-size: 12.5px; }
+  .redist-official { margin-top: 8px; padding: 10px 11px; background: #fffdf8; border: 1px solid #e6dbc8; border-radius: 12px; }
+  .redist-official h4 { margin: 12px 0 2px; font-size: 12px; font-weight: 700; color: #7a6a51; }
+  .redist-official h4:first-child { margin-top: 0; }
+  .redist-official .redist-mini-table { font-size: 11px; }
+  @media (max-width: 640px) {
+    .redist-table { font-size: 11px; }
+    .redist-table th, .redist-table td { padding: 4px 3px; }
+    .redist-mini-btn { padding: 5px 5px; font-size: 10.5px; }
+    .redist-tag { font-size: 9.5px; margin-left: 2px; }
+  }
 </style>
 </head>
 <body>
@@ -4389,35 +4453,35 @@
 
         <nav class="nav-tabs" role="tablist" aria-label="게시판">
           <button class="nav-tab" data-tab="notice" role="tab" aria-selected="false">
-            <img class="nav-tab-ico" src="assets/tab-notice.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-notice.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">공지</span>
             <span class="tab-count" id="count-notice">0</span>
           </button>
           <button class="nav-tab active" data-tab="party" role="tab" aria-selected="true">
-            <img class="nav-tab-ico" src="assets/tab-party.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-party.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">파티모집</span>
             <span class="tab-count" id="count-party">0</span>
           </button>
           <button class="nav-tab" data-tab="free" role="tab" aria-selected="false">
-            <img class="nav-tab-ico" src="assets/tab-free.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-free.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">자유</span>
             <span class="tab-count" id="count-free">0</span>
           </button>
           <button class="nav-tab" data-tab="event" role="tab" aria-selected="false">
-            <img class="nav-tab-ico" src="assets/tab-event.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-event.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">이벤트</span>
             <span class="tab-count" id="count-event">0</span>
           </button>
           <button class="nav-tab" data-tab="calc" role="tab" aria-selected="false">
-            <img class="nav-tab-ico" src="assets/tab-calc.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-calc.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">계산기</span>
           </button>
           <button class="nav-tab" data-tab="sim" role="tab" aria-selected="false">
-            <img class="nav-tab-ico" src="assets/tab-sim.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-sim.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">시뮬</span>
           </button>
           <button class="nav-tab" data-tab="newbie" role="tab" aria-selected="false">
-            <img class="nav-tab-ico" src="assets/tab-newbie.png" alt="" width="18" height="18">
+            <img class="nav-tab-ico" src="assets/tab-newbie.png?v=pixel4" alt="" width="18" height="18">
             <span class="tab-label">안내</span>
           </button>
         </nav>
@@ -7078,7 +7142,7 @@
     if (cafeHref) {
       links.appendChild(newbieLink({
         href: cafeHref,
-        img: "assets/ui-cafe.png",
+        img: "assets/ui-cafe.png?v=pixel4",
         label: "클럽카페",
         sub: "공지·스샷·자료가 모여 있어요"
       }));
@@ -7087,7 +7151,7 @@
       links.appendChild(newbieLink({
         href: chatHref,
         cls: "is-chat",
-        img: "assets/tab-free.png",
+        img: "assets/tab-free.png?v=pixel4",
         label: "오픈채팅",
         sub: "실시간 질문 · 비밀번호 1111"
       }));
@@ -8945,14 +9009,14 @@
      ========================================================= */
   const CALC_STORE_KEY = "hikone_calc_v1";
   const CALC_TOOLS = [
-    { id: "mat", icon: "assets/calc-mat.png", label: "장비 재료" },
-    { id: "inherit", icon: "assets/calc-inherit.png", label: "상속서" },
-    { id: "enc", icon: "assets/calc-enc.png", label: "인크립트 최적화" },
-    { id: "one", icon: "assets/calc-one.png", label: "사냥터 1킬" },
-    { id: "hit", icon: "assets/calc-hit.png", label: "명중" },
-    { id: "eta", icon: "assets/calc-eta.png", label: "에타" },
-    { id: "exp", icon: "assets/calc-exp.png", label: "경험치 버프" },
-    { id: "rare", icon: "assets/calc-rare.png", label: "레어 버프" }
+    { id: "mat", icon: "assets/calc-mat.png?v=pixel4", label: "장비 재료" },
+    { id: "inherit", icon: "assets/calc-inherit.png?v=pixel4", label: "상속서" },
+    { id: "enc", icon: "assets/calc-enc.png?v=pixel4", label: "인크립트 최적화" },
+    { id: "one", icon: "assets/calc-one.png?v=pixel4", label: "사냥터 1킬" },
+    { id: "hit", icon: "assets/calc-hit.png?v=pixel4", label: "명중" },
+    { id: "eta", icon: "assets/calc-eta.png?v=pixel4", label: "에타" },
+    { id: "exp", icon: "assets/calc-exp.png?v=pixel4", label: "경험치 버프" },
+    { id: "rare", icon: "assets/calc-rare.png?v=pixel4", label: "레어 버프" }
   ];
   function calcPillIcon(src) {
     const im = document.createElement("img");
@@ -9227,7 +9291,7 @@
   function renderCalcTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(calcIntroTitle("계산기", "assets/tab-calc.png"));
+    intro.appendChild(calcIntroTitle("계산기", "assets/tab-calc.png?v=pixel4"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -10925,24 +10989,19 @@
      ========================================================= */
   const SIM_STORE_KEY = "hikone_sim_v1";
   const SIM_TOOLS = [
-    { id: "redist", icon: "assets/sim-redist.png", label: "재분배" },
-    { id: "enc", icon: "assets/sim-enc.png", label: "인크립트" },
-    { id: "core", icon: "assets/sim-core.png", label: "코어 강화" },
-    { id: "relic", icon: "assets/sim-relic.png", label: "신조 렐릭" },
-    { id: "siena", icon: "assets/sim-siena.png", label: "시에나 증폭" },
-    { id: "aura", icon: "assets/sim-aura.png", label: "시에나 기운" },
-    { id: "hammer", icon: "assets/sim-hammer.png", label: "에이라의 망치" }
+    { id: "redist", icon: "assets/sim-redist.png?v=pixel4", label: "재분배" },
+    { id: "enc", icon: "assets/sim-enc.png?v=pixel4", label: "인크립트" },
+    { id: "core", icon: "assets/sim-core.png?v=pixel4", label: "코어 강화" },
+    { id: "relic", icon: "assets/sim-relic.png?v=pixel4", label: "신조 렐릭" },
+    { id: "siena", icon: "assets/sim-siena.png?v=pixel4", label: "시에나 증폭" },
+    { id: "aura", icon: "assets/sim-aura.png?v=pixel4", label: "시에나 기운" },
+    { id: "hammer", icon: "assets/sim-hammer.png?v=pixel4", label: "에이라의 망치" }
   ];
 
   function simDefaults() {
     return {
       tool: "enc",
-      redist: {
-        char: "abrill", type: "mong", level: "310", crystal: "60",
-        base: { STAB: "3", HACK: "4", INT: "1", DEF: "2", MR: "1", DEX: "3", AGI: "2" },
-        init: { STAB: "2", HACK: "1", INT: "2", DEF: "2", MR: "3", DEX: "2", AGI: "1" },
-        target: { STAB: "3", HACK: "310", INT: "1", DEF: "2", MR: "1", DEX: "310", AGI: "80" }
-      },
+      redist: {},
       enc: { ink: "vianu", pay: "seed", discount: false, cost: "666", scroll: "20000", cur: "0", target: "10" },
       core: { type: "abyss", pay: "seed", stat: "main", hasDust: false, discount: false, start: "0", target: "24", box: "0" },
       relic: { part: "pendant", pay: "seed", cur: "0", target: "20", diff: "20", rateOpt: "0", bonusOpt: "0" },
@@ -11124,7 +11183,7 @@
   function renderSimTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(calcIntroTitle("시뮬레이터", "assets/tab-sim.png"));
+    intro.appendChild(calcIntroTitle("시뮬레이터", "assets/tab-sim.png?v=pixel4"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -12641,11 +12700,11 @@
 
 
   /* =========================================================
-     ⑦ 재분배 — 레벨업 포인트·시엔 보정으로 목표 스탯까지
+     ⑦ 재분배 — 19캐릭터 · 타입 · 스킬 계열 · Lv.1~310
      · 레벨업 포인트: Lv 2~6 2개 · 7~22 3개 · 23~48 4개 · 49~80 5개 · 81~129 6개
-       130~175 7개 · 176~235 8개 · 236~265 9개 · 266~290 12개 · 291~310 15개
-     · 주 스탯은 레벨업마다 +1(확정), 보조 스탯은 시엔 확률만큼 +1
-     · 한 칸 올리는 데 드는 레벨업 포인트 = 초기 필요 포인트 + floor((스탯×5 + 레벨) ÷ 125)
+       130~175 7개 · 176~235 8개 · 236~265 9개 · 266~290 12개 · 291~310 15개 (2~310 합계 2,288)
+     · 레벨업마다 스킬 계열의 메인 스탯 +1(확정), 보조 스탯은 보정 확률만큼 +1
+     · 한 칸 올리는 데 드는 포인트 = 시작 비용 + floor((스탯 × 5 + 레벨) ÷ 125)
      · 100% 브라우저 안에서만 계산 (외부 요청 없음)
      ========================================================= */
   const SIM_REDIST_STATS = ["STAB", "HACK", "INT", "DEF", "MR", "DEX", "AGI"];
@@ -12653,34 +12712,20 @@
     [1, 6, 2], [7, 22, 3], [23, 48, 4], [49, 80, 5], [81, 129, 6],
     [130, 175, 7], [176, 235, 8], [236, 265, 9], [266, 290, 12], [291, 310, 15]
   ];
-  const SIM_REDIST_CHARS = {
-    abrill: { name: "클라리체 아브릴 · 마력활성", base: { STAB: 3, HACK: 4, INT: 1, DEF: 2, MR: 1, DEX: 3, AGI: 2 }, init: { STAB: 2, HACK: 1, INT: 2, DEF: 2, MR: 3, DEX: 2, AGI: 1 } },
-    lucian: { name: "루시안 · 물리복합", base: { STAB: 4, HACK: 3, INT: 1, DEF: 2, MR: 1, DEX: 2, AGI: 2 }, init: { STAB: 1, HACK: 1, INT: 3, DEF: 2, MR: 3, DEX: 2, AGI: 2 } },
-    calts: { name: "칼츠 · 베기", base: { STAB: 3, HACK: 4, INT: 1, DEF: 3, MR: 1, DEX: 2, AGI: 1 }, init: { STAB: 2, HACK: 1, INT: 3, DEF: 1, MR: 3, DEX: 2, AGI: 2 } },
-    sivellin: { name: "시벨린 · 찌르기", base: { STAB: 5, HACK: 2, INT: 1, DEF: 3, MR: 1, DEX: 2, AGI: 1 }, init: { STAB: 1, HACK: 2, INT: 3, DEF: 1, MR: 3, DEX: 2, AGI: 2 } },
-    mila: { name: "밀라 · 베기", base: { STAB: 2, HACK: 4, INT: 1, DEF: 1, MR: 2, DEX: 3, AGI: 2 }, init: { STAB: 2, HACK: 1, INT: 3, DEF: 2, MR: 3, DEX: 1, AGI: 2 } },
-    isolet: { name: "이솔렛 · 티엘라", base: { STAB: 3, HACK: 5, INT: 1, DEF: 2, MR: 1, DEX: 2, AGI: 2 }, init: { STAB: 3, HACK: 1, INT: 3, DEF: 1, MR: 2, DEX: 1, AGI: 2 } },
-    ticiel: { name: "티치엘 · 공격형", base: { STAB: 1, HACK: 2, INT: 4, DEF: 1, MR: 3, DEX: 2, AGI: 2 }, init: { STAB: 3, HACK: 2, INT: 2, DEF: 3, MR: 1, DEX: 1, AGI: 2 } },
-    benya: { name: "벤야 · 영령계", base: { STAB: 2, HACK: 4, INT: 1, DEF: 3, MR: 3, DEX: 2, AGI: 2 }, init: { STAB: 3, HACK: 1, INT: 3, DEF: 1, MR: 2, DEX: 2, AGI: 2 } }
+  const SIM_REDIST_GAIN = {
+    HP: [7, 15, 1, 135, 2, 5, 8],
+    MP: [1, 2, 20, 0, 20, 3, 2],
+    SP: [8, 4, 2, 3, 6, 30, 10]
   };
-  const SIM_REDIST_TYPES = [
-    { id: "mong", name: "몽플레이네 검술", main: ["HACK"], sub: "DEX" },
-    { id: "common", name: "공통계열", main: ["DEX"], sub: "AGI" },
-    { id: "sword", name: "검계열", main: ["STAB"], sub: "DEX" },
-    { id: "blade", name: "도계열", main: ["HACK"], sub: "DEF" },
-    { id: "anaroz", name: "아나로즈 마력 활용", main: ["HACK"], sub: "DEF" },
-    { id: "magic", name: "마법계열", main: ["INT"], sub: "DEX" },
-    { id: "holy", name: "성직계", main: ["MR"], sub: "INT" },
-    { id: "phys", name: "물리복합 (STAB·HACK 1:1)", main: ["STAB", "HACK"], sub: "" },
-    { id: "mhack", name: "마법베기 (INT·HACK 1:1)", main: ["INT", "HACK"], sub: "" }
-  ];
-  const SIM_REDIST_CRYSTALS = [
-    { id: "50", name: "사용 안 함 (50%)", p: 0.5 },
-    { id: "55", name: "시엔 크리스탈 (55%)", p: 0.55 },
-    { id: "60", name: "해방된 시엔 크리스탈 (60%)", p: 0.6 },
-    { id: "70", name: "웅축된 시엔 크리스탈 (70%)", p: 0.7 },
-    { id: "100", name: "완전한 시엔 크리스탈 (100%)", p: 1 }
-  ];
+  /* 스킬 계열: [메인, 보조, HP최소, HP최대, MP최소, MP최대, SP최소, SP최대] */
+  const SIM_REDIST_SKILLS = {"공통계열":["DEX","AGI",10,20,1,3,20,27],"검계열":["STAB","DEX",12,22,0,2,24,28],"도계열":["HACK","DEF",18,28,2,4,22,27],"바람계":["DEX","INT",7,12,3,7,8,16],"전격계":["INT","MR",5,10,3,7,6,14],"빙한계":["INT","MR",3,8,5,9,6,14],"흑마법":["INT","MR",3,8,5,9,6,14],"창계열":["STAB","DEX",16,26,1,3,20,25],"봉계열":["HACK","STAB",15,25,1,3,17,22],"영매":["INT","MR",3,8,5,9,6,14],"검투사":["STAB","DEX",12,22,0,2,24,28],"마술사":["INT","DEX",5,10,4,8,10,18],"보조형":["INT","MR",3,8,5,9,6,14],"물리형":["STAB","DEX",12,22,0,2,24,28],"마법형":["INT","DEX",5,10,4,8,10,18],"근접계열":["STAB","DEX",20,30,0,2,27,35],"기공계열":["HACK","DEF",16,26,2,4,25,33],"스탠스":["DEF","AGI",15,25,1,3,20,27],"해적":["HACK","DEF",14,24,1,3,25,33],"기예":["STAB","DEX",15,25,1,3,17,22],"연금계":["INT","MR",3,8,5,9,6,14],"백마법":["MR","INT",5,10,4,8,10,18],"무속성":["MR","INT",3,8,3,7,6,14],"메이스":["HACK","DEF",15,25,1,3,17,22],"화염계":["INT","DEX",5,10,4,8,10,18],"에투알":["HACK","DEF",18,28,2,4,22,27],"오를란느":["STAB","DEX",12,22,0,2,24,28],"양인술":["STAB","DEX",12,22,0,2,24,28],"음인술":["STAB","AGI",12,22,0,2,24,28],"체술":["HACK","DEF",18,28,2,4,22,27],"마법 인형":["INT","DEF",10,20,3,7,13,21],"파괴 정령":["INT","DEX",5,10,4,8,10,18],"비호 정령":["MR","DEF",3,8,5,9,6,14],"전격계 (INT/DEX)":["INT","DEX",5,10,4,8,10,18],"대지계":["DEF","INT",7,12,2,6,8,16],"데스사이드":["HACK","DEF",16,26,1,3,20,25],"홀리 해머":["MR","DEF",18,28,2,4,25,33],"티엘라":["HACK","DEX",18,28,2,4,22,27],"신성찬트":["MR","INT",5,10,4,8,10,18],"독":["INT","MR",14,18,6,12,15,25],"주술":["INT","DEX",14,18,6,12,15,25],"공학":["STAB","DEX",12,22,2,4,24,28],"몽플레이네":["HACK","DEX",16,27,5,7,22,27],"악의 무구":["HACK","DEX",16,27,5,7,22,27],"아나로즈":["HACK","DEF",16,27,5,7,22,27],"폭주":["HACK","DEX",16,27,5,7,22,27],"동글":["HACK","DEX",20,30,5,7,27,35],"소드 셰이프":["HACK","DEF",20,30,5,7,27,35],"파이크 셰이프":["HACK","STAB",20,30,5,7,27,35],"액스 셰이프":["HACK","DEF",20,30,5,7,27,35],"우르미 셰이프":["HACK","AGI",20,30,5,7,27,35],"치즐 셰이프":["HACK","DEF",20,30,5,7,27,35]};
+  /* 캐릭터: xien(스킬 계열) · types [이름, HP, MP, SP, Lv.1 스탯, 시작 비용] */
+  const SIM_REDIST_CHARS = {"루시안":{"xien":["공통계열","검계열","도계열","바람계","전격계"],"types":[["물리복합",220,50,1000,[4,3,1,2,1,2,2],[1,1,3,2,3,2,2]],["베기형",240,55,900,[3,4,1,3,1,2,1],[2,1,3,1,3,2,2]],["찌르기형",200,55,1100,[4,3,1,1,1,2,3],[1,2,3,2,3,2,1]]]},"보리스":{"xien":["공통계열","빙한계","검계열","도계열","흑마법"],"types":[["물리복합",200,50,950,[3,4,1,3,2,1,1],[2,1,3,1,3,2,2]],["베기형",220,55,900,[2,5,1,3,2,1,1],[2,1,3,1,2,2,2]],["마검사형",185,65,850,[2,4,2,2,2,2,1],[3,1,1,2,3,1,2]]]},"막시민":{"xien":["공통계열","도계열","바람계","흑마법","검계열","전격계"],"types":[["물리복합",190,50,950,[4,4,1,2,1,2,1],[1,1,3,2,3,2,2]],["베기형",210,55,900,[3,5,1,2,1,2,1],[2,1,3,2,3,2,1]],["마검사형",175,65,850,[2,4,2,2,2,2,1],[3,1,1,3,2,1,2]]]},"시벨린":{"xien":["공통계열","창계열","봉계열"],"types":[["찌르기형",220,45,1300,[5,2,1,3,1,2,1],[1,2,3,1,3,2,2]],["물리복합",240,40,1200,[4,4,1,3,1,1,1],[1,1,3,2,3,2,2]],["베기형",260,40,1100,[2,5,1,4,1,1,1],[2,1,3,1,3,2,2]]]},"조슈아":{"xien":["공통계열","영매","검투사","마술사"],"types":[["검투사",220,60,930,[4,2,3,1,3,1,1],[1,2,3,1,3,2,2]],["영매",220,70,920,[3,1,3,2,3,2,1],[2,3,2,2,1,2,2]],["마술사",200,75,910,[3,1,4,1,3,2,1],[2,3,1,3,2,1,2]]]},"란지에":{"xien":["공통계열","보조형","물리형","마법형"],"types":[["물리계열",220,60,930,[4,2,2,1,3,2,1],[1,2,3,1,3,2,2]],["마법계열",210,70,920,[2,1,4,2,3,2,1],[2,3,1,2,2,2,2]],["보조계열",200,80,910,[3,1,3,1,3,2,2],[2,3,2,3,1,1,2]]]},"이자크":{"xien":["공통계열","근접계열","기공계열","스탠스"],"types":[["찌르기형",220,45,920,[5,2,1,2,1,2,2],[1,2,3,2,3,2,1]],["베기형",200,35,850,[2,5,1,2,1,2,2],[2,1,2,2,3,2,1]],["물리복합",260,40,900,[3,3,1,4,1,2,1],[1,1,4,1,2,2,3]]]},"밀라":{"xien":["공통계열","해적","기예"],"types":[["베기형",210,35,1000,[2,4,1,1,2,3,2],[2,1,3,2,3,2,1]],["물리복합",190,40,1100,[4,4,1,1,1,2,2],[1,1,3,2,3,2,2]],["찌르기형",170,35,1200,[4,2,1,1,2,3,2],[1,2,3,2,3,1,2]]]},"티치엘":{"xien":["공통계열","연금계","백마법","무속성","메이스","화염계","빙한계","전격계"],"types":[["공격형",160,80,800,[1,2,4,1,3,2,2],[3,2,1,3,2,1,1]],["보조형",170,90,900,[1,2,2,2,3,2,3],[3,3,2,2,1,2,1]],["전투형",180,70,1100,[1,3,1,3,2,2,3],[1,1,3,3,2,2,1]]]},"이스핀":{"xien":["공통계열","에투알","오를란느"],"types":[["찌르기형",190,45,1200,[4,2,1,2,1,3,2],[1,2,3,2,3,2,1]],["물리복합",210,50,1100,[4,3,1,2,1,2,2],[1,1,3,2,3,2,2]],["베기형",200,55,1000,[2,4,1,2,1,3,2],[2,1,3,1,3,2,2]]]},"나야트레이":{"xien":["공통계열","양인술","음인술","체술"],"types":[["찌르기형",185,40,1400,[4,2,1,1,1,3,3],[1,2,3,2,3,2,1]],["물리복합",205,45,1300,[4,3,1,1,1,3,2],[1,1,3,2,3,2,2]],["베기형",225,50,1200,[2,4,1,1,1,4,2],[2,1,3,2,3,1,2]]]},"아나이스":{"xien":["공통계열","무속성","마법 인형","파괴 정령","비호 정령"],"types":[["마법인형",220,60,930,[2,1,4,3,1,2,2],[3,3,1,1,2,1,2]],["파괴정령",200,80,910,[1,2,4,3,1,3,1],[3,2,1,3,2,1,1]],["비호정령",200,80,910,[1,2,1,3,4,3,1],[3,3,2,2,1,2,1]]]},"클로에":{"xien":["공통계열","무속성","화염계","빙한계","전격계 (INT/DEX)","대지계","바람계"],"types":[["화염계",180,80,800,[1,2,4,1,3,2,2],[3,2,1,1,2,1,2]],["빙한계",170,90,900,[1,2,3,2,4,2,2],[3,2,1,2,1,1,2]],["전격계",180,70,1000,[1,2,3,1,3,3,2],[3,2,1,1,1,2,2]]]},"벤야":{"xien":["공통계열","데스사이드","홀리 해머"],"types":[["영령계",280,70,1200,[2,4,1,3,3,2,2],[2,1,2,2,1,2,2]]]},"이솔렛":{"xien":["공통계열","티엘라","신성찬트"],"types":[["티엘라",220,55,900,[3,5,1,2,1,2,2],[2,1,3,1,2,1,2]],["신성찬트",170,100,900,[1,2,1,2,5,2,1],[3,3,2,2,1,2,1]]]},"로아미니":{"xien":["공통계열","독","주술"],"types":[["주술계",180,100,800,[1,2,5,1,3,2,2],[3,2,1,1,2,1,2]]]},"녹턴":{"xien":["공통계열","공학"],"types":[["공학계",210,60,800,[5,2,1,2,1,3,2],[1,2,3,1,3,2,2]]]},"리체":{"xien":["공통계열","몽플레이네","악의 무구","아나로즈","폭주"],"types":[["마력활성",210,60,1000,[3,4,1,2,1,3,2],[2,1,2,2,3,2,1]]]},"예프넨":{"xien":["공통계열","동글","소드 셰이프","파이크 셰이프","액스 셰이프","우르미 셰이프","치즐 셰이프"],"types":[["동글",260,50,1200,[3,5,1,4,1,3,2],[2,1,2,2,3,2,1]]]}};
+  const SIM_REDIST_CHAR_NAMES = Object.keys(SIM_REDIST_CHARS);
+  const SIM_REDIST_PRIOS = ["HP", "MP", "SP", "STAB", "HACK", "INT", "DEF", "MR", "DEX", "AGI"];
+  const SIM_REDIST_PCTS = [{ v: "50", t: "50% (기본)" }, { v: "55", t: "55% 시엔 크리스탈" }, { v: "60", t: "60% 해방된 시엔 크리스탈" }];
+  const SIM_REDIST_SWITCH_SAMPLE = [2, 5, 10, 20, 35, 50, 75, 100, 130, 160, 190, 220, 250, 280, 300, 305, 310];
+
   function simRedistBand(lv) {
     for (let i = 0; i < SIM_REDIST_BANDS.length; i++) {
       const b = SIM_REDIST_BANDS[i];
@@ -12688,221 +12733,781 @@
     }
     return 0;
   }
-  function simRedistPointsUpTo(lv) {
-    let t = 0;
-    for (let i = 2; i <= lv; i++) t += simRedistBand(i);
-    return t;
+  function simRedistChar(cid) {
+    return SIM_REDIST_CHARS[cid] || SIM_REDIST_CHARS[SIM_REDIST_CHAR_NAMES[0]];
   }
-  function simRedistType(id) {
-    return SIM_REDIST_TYPES.filter(function (t) { return t.id === id; })[0] || SIM_REDIST_TYPES[0];
+  function simRedistTypeOf(st) {
+    const ch = simRedistChar(st.cid);
+    const i = Math.min(Math.max(0, st.tid | 0), ch.types.length - 1);
+    return ch.types[i];
   }
-  function simRedistCrystal(id) {
-    return SIM_REDIST_CRYSTALS.filter(function (c) { return c.id === id; })[0] || SIM_REDIST_CRYSTALS[0];
+  function simRedistPctInt(p) { const n = parseInt(p, 10); return isFinite(n) ? n : 50; }
+  function simRedistCost(start, statVal, lv) { return start + Math.floor((statVal * 5 + lv) / 125); }
+  function simRedistNext(start, statVal, lv) {
+    const k = Math.floor((statVal * 5 + lv) / 125);
+    return Math.ceil((125 * (k + 1) - lv) / 5);
   }
-  /* Lv 2~L 까지 주 스탯 보정이 몇 번씩 들어가는지 (단일 주 스탯은 매 레벨 +1, 복합은 1:1로 번갈아 +1) */
-  function simRedistMainCounts(type, L) {
-    const out = {};
-    SIM_REDIST_STATS.forEach(function (s) { out[s] = 0; });
-    if (!type || !type.main || !type.main.length) return out;
-    if (type.main.length === 1) { out[type.main[0]] = Math.max(0, L - 1); return out; }
-    for (let lv = 2; lv <= L; lv++) out[type.main[(lv - 2) % type.main.length]] += 1;
-    return out;
-  }
-  function simRedistMap(raw) {
-    const out = {};
-    SIM_REDIST_STATS.forEach(function (s) { out[s] = Math.max(0, simInt(raw ? raw[s] : 0)); });
-    return out;
-  }
-  function simRedistTrial(type, crystal, L, base, init, target) {
-    const st = {};
-    SIM_REDIST_STATS.forEach(function (s) { st[s] = base[s]; });
-    const totals = simRedistMainCounts(type, L);
-    const mainSoFar = {};
-    SIM_REDIST_STATS.forEach(function (s) { mainSoFar[s] = 0; });
-    let points = 0, subHits = 0, alloc = 0;
-    const p = crystal.p;
-    for (let lv = 2; lv <= L; lv++) {
-      points += simRedistBand(lv);
-      if (type.main.length === 1) { st[type.main[0]]++; mainSoFar[type.main[0]]++; }
-      else if (type.main.length > 1) {
-        const m = type.main[(lv - 2) % type.main.length];
-        st[m]++; mainSoFar[m]++;
-      }
-      if (type.sub && Math.random() < p) { st[type.sub]++; subHits++; }
-      /* 가진 레벨업 포인트로 목표에 모자란 스탯을 싼 것부터 하나씩 올린다.
-         앞으로 들어올 주 스탯 보정은 미리 빼 두어 목표를 넘겨 버리지 않게 한다. */
-      for (let guard = 0; guard < 400; guard++) {
-        let bestS = null, bestCost = Infinity;
-        for (let i = 0; i < SIM_REDIST_STATS.length; i++) {
-          const s = SIM_REDIST_STATS[i];
-          const tg = target[s];
-          if (!(tg > 0)) continue;
-          const futureMain = totals[s] - mainSoFar[s];
-          const nextVal = st[s] + 1;
-          if (nextVal + futureMain > tg) continue;
-          const c = init[s] + Math.floor((nextVal * 5 + lv) / 125);
-          if (c < bestCost) { bestCost = c; bestS = s; }
-        }
-        if (bestS === null || points < bestCost) break;
-        points -= bestCost;
-        st[bestS] += 1;
-        alloc += 1;
-      }
-    }
-    let ok = true;
-    SIM_REDIST_STATS.forEach(function (s) {
-      const tg = target[s];
-      if (tg > 0 && st[s] < tg) ok = false;
-    });
-    return { st: st, ok: ok, leftover: points, subHits: subHits, alloc: alloc };
-  }
-  function simRedistEvaluate(type, crystal, L, base, init, target) {
-    const N = 1000;
-    const avgFinal = {};
-    SIM_REDIST_STATS.forEach(function (s) { avgFinal[s] = 0; });
-    let success = 0, sumLeft = 0, sumSub = 0, sumAlloc = 0;
-    for (let i = 0; i < N; i++) {
-      const r = simRedistTrial(type, crystal, L, base, init, target);
-      if (r.ok) success++;
-      sumLeft += r.leftover;
-      sumSub += r.subHits;
-      sumAlloc += r.alloc;
-      SIM_REDIST_STATS.forEach(function (s) { avgFinal[s] += r.st[s]; });
-    }
-    SIM_REDIST_STATS.forEach(function (s) { avgFinal[s] = avgFinal[s] / N; });
+  function simRedistHit(n, pct) { return Math.floor(n * pct / 100) > Math.floor((n - 1) * pct / 100); }
+  function simRedistRandInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  /* ---------- 상태 ---------- */
+  function simRedistDefaults() {
     return {
-      N: N, success: success, avgLeft: sumLeft / N, avgSub: sumSub / N, avgAlloc: sumAlloc / N,
-      avgFinal: avgFinal, mainCounts: simRedistMainCounts(type, L), totalPoints: simRedistPointsUpTo(L)
+      v: 2,
+      cid: SIM_REDIST_CHAR_NAMES[0], tid: 0, xien: "공통계열", mode: "fixed", pct: "50",
+      lv: 1, stats: [0, 0, 0, 0, 0, 0, 0], rem: 0,
+      lines: {}, bonus: 0, lvLines: [], lvRolls: [], alloc: [0, 0, 0, 0, 0, 0, 0],
+      log: [], hist: [],
+      target: ["0", "0", "0", "0", "0", "310", "310"], prio: "HP",
+      auto: null, official: false
+    };
+  }
+  function simRedistResetManual(st, keepXien) {
+    const ch = simRedistChar(st.cid);
+    st.tid = Math.min(Math.max(0, st.tid | 0), ch.types.length - 1);
+    if (!keepXien || ch.xien.indexOf(st.xien) < 0) st.xien = ch.xien[0];
+    const ty = ch.types[st.tid];
+    st.lv = 1; st.stats = ty[4].slice(); st.rem = 0;
+    st.lines = {}; st.bonus = 0; st.lvLines = []; st.lvRolls = [];
+    st.alloc = [0, 0, 0, 0, 0, 0, 0]; st.hist = []; st.auto = null;
+    st.log = ["[ Level 1 ] 스킬 계열 선택 - " + st.xien];
+  }
+  function simRedistSums(st) {
+    const ty = simRedistTypeOf(st);
+    let hpMin = ty[1], hpMax = ty[1], mpMin = ty[2], mpMax = ty[2], spMin = ty[3], spMax = ty[3];
+    for (let i = 0; i < st.lvLines.length; i++) {
+      const sk = SIM_REDIST_SKILLS[st.lvLines[i]];
+      if (!sk) continue;
+      hpMin += sk[2]; hpMax += sk[3]; mpMin += sk[4]; mpMax += sk[5]; spMin += sk[6]; spMax += sk[7];
+    }
+    let rollHp = 0, rollMp = 0, rollSp = 0, hasRoll = false;
+    for (let i = 0; i < st.lvRolls.length; i++) {
+      const r = st.lvRolls[i];
+      if (r) { rollHp += r[0]; rollMp += r[1]; rollSp += r[2]; hasRoll = true; }
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = st.alloc[i] | 0;
+      if (!a) continue;
+      hpMin += a * SIM_REDIST_GAIN.HP[i]; hpMax += a * SIM_REDIST_GAIN.HP[i];
+      mpMin += a * SIM_REDIST_GAIN.MP[i]; mpMax += a * SIM_REDIST_GAIN.MP[i];
+      spMin += a * SIM_REDIST_GAIN.SP[i]; spMax += a * SIM_REDIST_GAIN.SP[i];
+      rollHp += a * SIM_REDIST_GAIN.HP[i]; rollMp += a * SIM_REDIST_GAIN.MP[i]; rollSp += a * SIM_REDIST_GAIN.SP[i];
+    }
+    return {
+      hpMin: hpMin, hpMax: hpMax, mpMin: mpMin, mpMax: mpMax, spMin: spMin, spMax: spMax,
+      rollHp: ty[1] + rollHp, rollMp: ty[2] + rollMp, rollSp: ty[3] + rollSp, hasRoll: hasRoll
+    };
+  }
+  function simRedistSnapshot(st) {
+    return {
+      lv: st.lv, stats: st.stats.slice(), rem: st.rem, lines: Object.assign({}, st.lines),
+      bonus: st.bonus, nL: st.lvLines.length, nR: st.lvRolls.length,
+      alloc: st.alloc.slice(), nLog: st.log.length
+    };
+  }
+  function simRedistLevelUp(st) {
+    if (st.lv >= 310) return;
+    st.hist.push(simRedistSnapshot(st));
+    if (st.hist.length > 320) st.hist.shift();
+    const lv = st.lv + 1;
+    const pts = simRedistBand(lv);
+    st.rem += pts;
+    const sk = SIM_REDIST_SKILLS[st.xien];
+    const mi = SIM_REDIST_STATS.indexOf(sk[0]), si = SIM_REDIST_STATS.indexOf(sk[1]);
+    st.stats[mi] += 1;
+    const n = (st.lines[st.xien] | 0) + 1;
+    st.lines[st.xien] = n;
+    let hit;
+    if (st.mode === "fixed") hit = simRedistHit(n, simRedistPctInt(st.pct));
+    else hit = Math.random() < simRedistPctInt(st.pct) / 100;
+    if (hit) { st.stats[si] += 1; st.bonus += 1; }
+    st.lvLines.push(st.xien);
+    st.lvRolls.push(st.mode === "var" ? [simRedistRandInt(sk[2], sk[3]), simRedistRandInt(sk[4], sk[5]), simRedistRandInt(sk[6], sk[7])] : null);
+    st.lv = lv;
+    st.log.push("[ Level " + lv + " ] 레벨 업 · +" + pts + " 포인트 · " + sk[0] + " +1" + (hit ? " · " + sk[1] + " +1" : ""));
+    st.auto = null;
+  }
+  function simRedistLevelDown(st) {
+    if (!st.hist.length) return;
+    const s = st.hist.pop();
+    st.lv = s.lv; st.stats = s.stats; st.rem = s.rem; st.lines = s.lines; st.bonus = s.bonus;
+    st.lvLines.length = s.nL; st.lvRolls.length = s.nR; st.alloc = s.alloc; st.log.length = s.nLog;
+    st.auto = null;
+  }
+  function simRedistRaiseOnce(st, i) {
+    const ty = simRedistTypeOf(st);
+    const c = simRedistCost(ty[5][i], st.stats[i], st.lv);
+    if (st.rem < c) return false;
+    st.rem -= c; st.stats[i] += 1; st.alloc[i] += 1;
+    st.log.push("[ Level " + st.lv + " ] " + SIM_REDIST_STATS[i] + " +1 (필요 " + c + " · 남은 포인트 " + st.rem + ")");
+    st.auto = null;
+    return true;
+  }
+  function simRedistRaiseAuto(st, i) {
+    const ty = simRedistTypeOf(st);
+    let k = 0;
+    for (let guard = 0; guard < 400; guard++) {
+      const c = simRedistCost(ty[5][i], st.stats[i], st.lv);
+      if (st.rem < c) break;
+      st.rem -= c; st.stats[i] += 1; st.alloc[i] += 1; k++;
+    }
+    if (k > 0) {
+      st.log.push("[ Level " + st.lv + " ] " + SIM_REDIST_STATS[i] + " 자동 +" + k + " → " + st.stats[i] + " (남은 포인트 " + st.rem + ")");
+      st.auto = null;
+    }
+    return k;
+  }
+
+  /* ---------- 310레벨 자동화 계산 ---------- */
+  function simRedistSimulate(ch, tid, l1, l2, sw, target, prio, pct, wantLog) {
+    const ty = ch.types[tid];
+    const cur = ty[4], start = ty[5];
+    const N = 310;
+    const mainOf = new Int8Array(N + 1);
+    const subOf = new Int8Array(N + 1);
+    const cnt = {};
+    for (let lv = 2; lv <= N; lv++) {
+      const line = (l2 && lv >= sw) ? l2 : l1;
+      const sk = SIM_REDIST_SKILLS[line];
+      const k = (cnt[line] | 0) + 1; cnt[line] = k;
+      mainOf[lv] = SIM_REDIST_STATS.indexOf(sk[0]);
+      subOf[lv] = simRedistHit(k, pct) ? SIM_REDIST_STATS.indexOf(sk[1]) : -1;
+    }
+    const fut = [];
+    for (let i = 0; i < 7; i++) fut.push(new Int16Array(N + 1));
+    for (let lv = N - 1; lv >= 1; lv--) {
+      for (let i = 0; i < 7; i++) fut[i][lv] = fut[i][lv + 1];
+      fut[mainOf[lv + 1]][lv] += 1;
+      if (subOf[lv + 1] >= 0) fut[subOf[lv + 1]][lv] += 1;
+    }
+    const stats = cur.slice();
+    const allocTot = [0, 0, 0, 0, 0, 0, 0];
+    const usedPBy = [0, 0, 0, 0, 0, 0, 0];
+    let rem = 0, bonus = 0, usedT = 0, usedP = 0;
+    let hpMin = ty[1], hpMax = ty[1], mpMin = ty[2], mpMax = ty[2], spMin = ty[3], spMax = ty[3];
+    const events = wantLog ? [] : null;
+    for (let lv = 2; lv <= N; lv++) {
+      rem += simRedistBand(lv);
+      stats[mainOf[lv]] += 1;
+      if (subOf[lv] >= 0) { stats[subOf[lv]] += 1; bonus += 1; }
+      const line = (l2 && lv >= sw) ? l2 : l1;
+      const sk = SIM_REDIST_SKILLS[line];
+      hpMin += sk[2]; hpMax += sk[3]; mpMin += sk[4]; mpMax += sk[5]; spMin += sk[6]; spMax += sk[7];
+      for (;;) {
+        let bi = -1, bc = Infinity;
+        for (let i = 0; i < 7; i++) {
+          if (!(target[i] > 0)) continue;
+          const cap = target[i] - fut[i][lv];
+          if (stats[i] < cap) {
+            const c = simRedistCost(start[i], stats[i], lv);
+            if (c < bc) { bc = c; bi = i; }
+          }
+        }
+        if (bi >= 0) {
+          if (rem >= bc) {
+            rem -= bc; stats[bi] += 1; allocTot[bi] += 1; usedT += bc;
+            if (wantLog) events.push({ lv: lv, i: bi, kind: 1, rem: rem, cost: bc, val: stats[bi] });
+            continue;
+          }
+          break;
+        }
+        let pj = -1, pr = -1, pc = Infinity;
+        for (let j = 0; j < 7; j++) {
+          let gain;
+          if (prio === "HP" || prio === "MP" || prio === "SP") gain = SIM_REDIST_GAIN[prio][j];
+          else gain = (SIM_REDIST_STATS[j] === prio) ? 1 : 0;
+          if (gain <= 0) continue;
+          const c = simRedistCost(start[j], stats[j], lv);
+          const rt = gain / c;
+          if (rt > pr + 1e-12 || (Math.abs(rt - pr) <= 1e-12 && c < pc)) { pr = rt; pj = j; pc = c; }
+        }
+        if (pj < 0) break;
+        if (rem < pc) {
+          /* 가장 이득인 다음 한 칸을 살 때까지 모은다 (싼 칸을 먼저 사서 포인트를 흘리지 않게).
+             마지막 레벨에서만, 남은 포인트로 살 수 있는 것 중 가장 이득인 곳에 쓴다. */
+          if (lv < N) break;
+          let fj = -1, fr = -1, fc = Infinity;
+          for (let j = 0; j < 7; j++) {
+            let gain2;
+            if (prio === "HP" || prio === "MP" || prio === "SP") gain2 = SIM_REDIST_GAIN[prio][j];
+            else gain2 = (SIM_REDIST_STATS[j] === prio) ? 1 : 0;
+            if (gain2 <= 0) continue;
+            const c2 = simRedistCost(start[j], stats[j], lv);
+            if (c2 > rem) continue;
+            const r2 = gain2 / c2;
+            if (r2 > fr + 1e-12 || (Math.abs(r2 - fr) <= 1e-12 && c2 < fc)) { fr = r2; fj = j; fc = c2; }
+          }
+          if (fj < 0) break;
+          pj = fj; pc = fc;
+        }
+        rem -= pc; stats[pj] += 1; allocTot[pj] += 1; usedP += pc; usedPBy[pj] += 1;
+        if (wantLog) events.push({ lv: lv, i: pj, kind: 2, rem: rem, cost: pc, val: stats[pj] });
+      }
+    }
+    let ok = true, excess = 0;
+    for (let i = 0; i < 7; i++) {
+      if (target[i] > 0 && stats[i] < target[i]) ok = false;
+      if (target[i] > 0 && stats[i] > target[i]) excess += stats[i] - target[i];
+    }
+    let aHp = 0, aMp = 0, aSp = 0;
+    for (let i = 0; i < 7; i++) {
+      aHp += allocTot[i] * SIM_REDIST_GAIN.HP[i];
+      aMp += allocTot[i] * SIM_REDIST_GAIN.MP[i];
+      aSp += allocTot[i] * SIM_REDIST_GAIN.SP[i];
+    }
+    hpMin += aHp; hpMax += aHp; mpMin += aMp; mpMax += aMp; spMin += aSp; spMax += aSp;
+    let metric;
+    if (prio === "HP") metric = (hpMin + hpMax) / 2;
+    else if (prio === "MP") metric = (mpMin + mpMax) / 2;
+    else if (prio === "SP") metric = (spMin + spMax) / 2;
+    else metric = stats[SIM_REDIST_STATS.indexOf(prio)];
+    return {
+      tid: tid, l1: l1, l2: l2, sw: sw, switches: l2 ? 1 : 0, ok: ok,
+      stats: stats, rem: rem, bonus: bonus, usedT: usedT, usedP: usedP, usedPBy: usedPBy, allocTot: allocTot,
+      hpMin: hpMin, hpMax: hpMax, mpMin: mpMin, mpMax: mpMax, spMin: spMin, spMax: spMax,
+      metric: metric, excess: excess, events: events, cnt: cnt
+    };
+  }
+  function simRedistBetter(a, b) {
+    if (!b) return true;
+    if (!!a.ok !== !!b.ok) return !!a.ok;
+    if (a.excess !== b.excess) return a.excess < b.excess;
+    if (a.metric !== b.metric) return a.metric > b.metric;
+    if (a.switches !== b.switches) return a.switches < b.switches;
+    return a.rem > b.rem;
+  }
+  function simRedistBuildAutoLog(res) {
+    const lines = ["[ Level 1 ] 스킬 계열 선택 - " + res.l1];
+    const runs = [];
+    let switchDone = !res.l2;
+    const evs = res.events || [];
+    for (let e = 0; e < evs.length; e++) {
+      const ev = evs[e];
+      const last = runs[runs.length - 1];
+      const crossing = res.l2 && last && last.end < res.sw && ev.lv >= res.sw;
+      if (last && last.i === ev.i && !crossing) {
+        last.end = ev.lv; last.count += 1; last.val = ev.val; last.rem = ev.rem;
+      } else {
+        runs.push({ i: ev.i, start: ev.lv, end: ev.lv, count: 1, val: ev.val, rem: ev.rem });
+      }
+    }
+    for (let r = 0; r < runs.length; r++) {
+      const run = runs[r];
+      if (!switchDone && run.start >= res.sw) {
+        lines.push("[ Level " + res.sw + " ] 스킬 계열 선택 - " + res.l2);
+        switchDone = true;
+      }
+      const lvTxt = run.start === run.end ? String(run.start) : run.start + " ~ " + run.end;
+      lines.push("[ Level " + lvTxt + " ] " + SIM_REDIST_STATS[run.i] + " +" + run.count + " → " + run.val + " (남은 포인트 " + run.rem + ")");
+    }
+    if (!switchDone) lines.push("[ Level " + res.sw + " ] 스킬 계열 선택 - " + res.l2);
+    return lines;
+  }
+  function simRedistApplyPlan(st, ch, res, evals) {
+    st.tid = res.tid;
+    st.xien = res.l2 || res.l1;
+    st.lv = 310;
+    st.stats = res.stats.slice();
+    st.rem = res.rem;
+    st.bonus = res.bonus;
+    st.alloc = res.allocTot.slice();
+    st.lines = {};
+    st.lvLines = []; st.lvRolls = [];
+    for (let lv = 2; lv <= 310; lv++) {
+      const line = (res.l2 && lv >= res.sw) ? res.l2 : res.l1;
+      st.lines[line] = (st.lines[line] | 0) + 1;
+      st.lvLines.push(line);
+      if (st.mode === "var") {
+        const sk = SIM_REDIST_SKILLS[line];
+        st.lvRolls.push([Math.floor((sk[2] + sk[3]) / 2), Math.floor((sk[4] + sk[5]) / 2), Math.floor((sk[6] + sk[7]) / 2)]);
+      } else st.lvRolls.push(null);
+    }
+    st.hist = [];
+    st.log = simRedistBuildAutoLog(res);
+    st.auto = {
+      tid: res.tid, typeName: ch.types[res.tid][0], l1: res.l1, l2: res.l2, sw: res.sw, rem: res.rem,
+      ok: res.ok, final: res.stats.slice(), usedT: res.usedT, usedP: res.usedP, usedPBy: res.usedPBy.slice(),
+      metric: res.metric, hpMin: res.hpMin, hpMax: res.hpMax, prio: st.prio, evals: evals || 0
     };
   }
 
   function renderSimRedist(body) {
-    const st = simState.redist;
-    if (st.char !== "custom" && !SIM_REDIST_CHARS[st.char]) st.char = "abrill";
-    if (!st.base || typeof st.base !== "object") st.base = {};
-    if (!st.init || typeof st.init !== "object") st.init = {};
-    if (!st.target || typeof st.target !== "object") st.target = {};
-    SIM_REDIST_STATS.forEach(function (s) {
-      if (st.base[s] === undefined) st.base[s] = "0";
-      if (st.init[s] === undefined) st.init[s] = "0";
-      if (st.target[s] === undefined) st.target[s] = "0";
-    });
-    const type = simRedistType(st.type);
-    const crystal = simRedistCrystal(st.crystal);
-    let runTimer = null;
-    function scheduleRun() {
-      if (runTimer) clearTimeout(runTimer);
-      runTimer = setTimeout(run, 150);
+    if (!simState.redist || simState.redist.v !== 2) {
+      simState.redist = simRedistDefaults();
+      simRedistResetManual(simState.redist, false);
+      saveSimState();
     }
+    const st = simState.redist;
+    if (!SIM_REDIST_CHARS[st.cid]) { st.cid = SIM_REDIST_CHAR_NAMES[0]; simRedistResetManual(st, false); }
+    const ch0 = simRedistChar(st.cid);
+    if (ch0.xien.indexOf(st.xien) < 0) st.xien = ch0.xien[0];
+    if (st.mode !== "fixed" && st.mode !== "var") st.mode = "fixed";
+    if (!SIM_REDIST_PCTS.some(function (p) { return p.v === st.pct; })) st.pct = "50";
+    if (SIM_REDIST_PRIOS.indexOf(st.prio) < 0) st.prio = "HP";
+    if (!Array.isArray(st.target) || st.target.length !== 7) st.target = ["0", "0", "0", "0", "0", "310", "310"];
+    if (!st.stats || st.stats.length !== 7) simRedistResetManual(st, true);
+    if (!Array.isArray(st.log)) st.log = ["[ Level 1 ] 스킬 계열 선택 - " + st.xien];
+    if (!st.lines || typeof st.lines !== "object" || Array.isArray(st.lines)) st.lines = {};
+    if (!Array.isArray(st.lvLines)) st.lvLines = [];
+    if (!Array.isArray(st.lvRolls)) st.lvRolls = [];
+    if (!Array.isArray(st.alloc) || st.alloc.length !== 7) st.alloc = [0, 0, 0, 0, 0, 0, 0];
+    if (!Array.isArray(st.hist)) st.hist = [];
+    if (!st.auto || typeof st.auto !== "object") st.auto = null;
 
+    let autoBusy = false;
+    let autoTimer = 0;
+
+    /* ---------- ① 설정 ---------- */
     const cfg = el("section", "calc-card");
     cfg.appendChild(simHead(1, "설정"));
-    cfg.appendChild(el("p", "sim-note", "레벨업 포인트와 시엔 보정으로 목표 스탯까지 갈 수 있는지 계산해요."));
+    cfg.appendChild(el("p", "sim-note", "캐릭터 · 타입 · 스킬 계열과 확률 방식을 고르면 Lv.1 기본 스탯과 비용이 그대로 바뀌어요. 실제 게임 규칙과 공개된 수치로 계산합니다."));
 
-    const charOpts = Object.keys(SIM_REDIST_CHARS).map(function (k) { return { v: k, t: SIM_REDIST_CHARS[k].name }; });
-    charOpts.push({ v: "custom", t: "직접 입력" });
     const row1 = el("div", "sim-row");
-    row1.appendChild(simSelectField("캐릭터", charOpts, st.char, function (v) {
-      st.char = v;
-      if (v !== "custom" && SIM_REDIST_CHARS[v]) {
-        SIM_REDIST_STATS.forEach(function (s) {
-          st.base[s] = String(SIM_REDIST_CHARS[v].base[s]);
-          st.init[s] = String(SIM_REDIST_CHARS[v].init[s]);
-        });
-      }
+    const charSel = cselect(SIM_REDIST_CHAR_NAMES.map(function (n) { return { v: n, t: n }; }), st.cid, { "aria-label": "캐릭터" });
+    charSel.id = "redist-char";
+    charSel.addEventListener("change", function () {
+      st.cid = charSel.value; st.tid = 0;
+      const ch = simRedistChar(st.cid);
+      if (ch.xien.indexOf(st.xien) < 0) st.xien = ch.xien[0];
+      simRedistResetManual(st, true);
       saveSimState(); drawSimTool();
-    }, { aria: "캐릭터" }));
-    row1.appendChild(simNumField("레벨 (1~310)", st.level, function (v) { st.level = v; saveSimState(); scheduleRun(); }, { min: 1, max: 310, id: "sim-redist-level" }));
+    });
+    row1.appendChild(cfield("캐릭터", charSel, "redist-char"));
+    const chNow = simRedistChar(st.cid);
+    const typeSel = cselect(chNow.types.map(function (t, i) { return { v: String(i), t: t[0] }; }), String(st.tid), { "aria-label": "타입" });
+    typeSel.id = "redist-type";
+    typeSel.addEventListener("change", function () {
+      st.tid = parseInt(typeSel.value, 10) | 0;
+      simRedistResetManual(st, true);
+      saveSimState(); drawSimTool();
+    });
+    row1.appendChild(cfield("타입", typeSel, "redist-type"));
+    const xienSel = cselect(chNow.xien.map(function (x) { return { v: x, t: x + "  " + SIM_REDIST_SKILLS[x][0] + " / " + SIM_REDIST_SKILLS[x][1] }; }), st.xien, { "aria-label": "스킬 계열" });
+    xienSel.id = "redist-xien";
+    xienSel.addEventListener("change", function () {
+      st.xien = xienSel.value;
+      st.log.push("[ Level " + st.lv + " ] 스킬 계열 선택 - " + st.xien);
+      st.auto = null;
+      saveSimState(); sync();
+    });
+    row1.appendChild(cfield("스킬 계열", xienSel, "redist-xien"));
     cfg.appendChild(row1);
 
     const row2 = el("div", "sim-row");
-    row2.appendChild(simSelectField("스킬 계열", SIM_REDIST_TYPES.map(function (t) { return { v: t.id, t: t.name }; }), type.id, function (v) {
-      st.type = v; saveSimState(); drawSimTool();
-    }, { aria: "스킬 계열" }));
-    row2.appendChild(simSelectField("시엔 크리스탈", SIM_REDIST_CRYSTALS.map(function (c) { return { v: c.id, t: c.name }; }), crystal.id, function (v) {
-      st.crystal = v; saveSimState(); run();
-    }, { aria: "시엔 크리스탈" }));
+    const modeSel = cselect([{ v: "fixed", t: "고정 확률" }, { v: "var", t: "변동 확률" }], st.mode, { "aria-label": "확률 방식" });
+    modeSel.id = "redist-mode";
+    modeSel.addEventListener("change", function () { st.mode = modeSel.value; saveSimState(); sync(); });
+    row2.appendChild(cfield("확률 방식", modeSel, "redist-mode"));
+    const pctSel = cselect(SIM_REDIST_PCTS.map(function (p) { return { v: p.v, t: p.t }; }), st.pct, { "aria-label": "보정 확률" });
+    pctSel.id = "redist-pct";
+    pctSel.addEventListener("change", function () { st.pct = pctSel.value; saveSimState(); sync(); });
+    row2.appendChild(cfield("보정 확률", pctSel, "redist-pct"));
     cfg.appendChild(row2);
-    cfg.appendChild(el("p", "sim-note",
-      type.name + " — 주 스탯 " + type.main.join("·") + (type.sub ? " · 보조 스탯 " + type.sub : " · 보조 스탯 없음") +
-      " (레벨업마다 주 스탯 +1 확정" + (type.sub ? " · 보조 스탯은 " + Math.round(crystal.p * 100) + "% 확률로 +1" : "") + ")"));
+    cfg.appendChild(el("p", "sim-note", "고정 확률: 비율대로 정해진 차례에 보조 스탯이 올라요 (50%면 그 계열의 2·4·6번째 레벨업). 변동 확률: 레벨마다 확률을 굴려요."));
 
-    function statGrid(title, map, idPrefix, onInput) {
-      cfg.appendChild(el("p", "sim-stat-head", title));
-      const grid = el("div", "sim-stat-grid");
-      SIM_REDIST_STATS.forEach(function (s) {
-        const inp = cnumInput(map[s], { min: "0", step: "1", aria: title + " " + s });
-        inp.id = idPrefix + s;
-        inp.addEventListener("input", function () { map[s] = inp.value; saveSimState(); scheduleRun(); });
-        grid.appendChild(cfield(s, inp, inp.id));
-      });
-      cfg.appendChild(grid);
-    }
-    statGrid("기본 스탯", st.base, "sim-redist-base-", null);
-    statGrid("초기 필요 포인트", st.init, "sim-redist-init-", null);
-    statGrid("목표 스탯", st.target, "sim-redist-target-", null);
-    cfg.appendChild(el("p", "sim-note", "기본 스탯·초기 필요 포인트는 2023년 공개 정리 자료 기준이에요. 게임이 바뀌었으면 숫자를 직접 고쳐 주세요."));
-    cfg.appendChild(el("p", "sim-note", "실제 재분배는 중간에 스킬 계열을 바꾸기도 해요. 여기서는 고른 계열 하나를 레벨 끝까지 유지한다고 보고 계산해요."));
-
-    const out = el("section", "calc-card");
-    out.appendChild(simHead(2, "결과"));
-    const outBody = el("div");
-    out.appendChild(outBody);
+    const officialBtn = el("button", "sim-btn soft redist-official-btn", "? 재분배 공식");
+    officialBtn.type = "button";
+    officialBtn.id = "redist-official-btn";
+    officialBtn.setAttribute("aria-expanded", st.official ? "true" : "false");
+    const officialBox = el("div", "redist-official");
+    officialBox.id = "redist-official";
+    officialBox.hidden = !st.official;
+    officialBtn.addEventListener("click", function () {
+      st.official = !st.official;
+      officialBox.hidden = !st.official;
+      officialBtn.setAttribute("aria-expanded", st.official ? "true" : "false");
+      saveSimState();
+    });
+    const offAct = el("div", "sim-row");
+    offAct.appendChild(officialBtn);
+    cfg.appendChild(offAct);
+    cfg.appendChild(officialBox);
     body.appendChild(cfg);
-    body.appendChild(out);
-    body.appendChild(csource("레벨업 포인트·시엔 보정·필요 포인트 공식으로 계산했어요. 실제 게임 결과와 조금 다를 수 있어요."));
 
-    function run() {
-      if (!outBody) return;
-      const lvNow = Math.max(1, Math.min(310, simInt(st.level) || 1));
-      const baseMap = simRedistMap(st.base);
-      const initMap = simRedistMap(st.init);
-      const targetMap = simRedistMap(st.target);
-      const r = simRedistEvaluate(type, crystal, lvNow, baseMap, initMap, targetMap);
-      outBody.innerHTML = "";
+    /* ---------- ② 요약 바 ---------- */
+    const statCard = el("section", "calc-card");
+    const status = el("div", "redist-status");
+    status.id = "redist-status";
+    statCard.appendChild(status);
 
-      const head = el("div", "calc-result-title");
-      head.appendChild(el("span", "sim-badge", type.name));
-      head.appendChild(document.createTextNode("Lv " + lvNow + " · " + crystal.name));
-      outBody.appendChild(head);
+    /* ---------- ③ 수동 배분 테이블 ---------- */
+    const tblWrap = el("div", "calc-table-wrap");
+    tblWrap.style.marginTop = "8px";
+    const tbl = document.createElement("table");
+    tbl.className = "calc-table sim-table redist-table";
+    tbl.id = "redist-table";
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["스탯", "현재 포인트", "필요 포인트", "다음 임계점", ""].forEach(function (h) {
+      const th = document.createElement("th"); th.textContent = h; hr.appendChild(th);
+    });
+    thead.appendChild(hr); tbl.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    const rowEls = [];
+    SIM_REDIST_STATS.forEach(function (name, i) {
+      const tr = document.createElement("tr");
+      const tdName = document.createElement("td");
+      const nm = el("span", null, name);
+      const tag = el("span", "redist-tag");
+      tdName.appendChild(nm); tdName.appendChild(tag);
+      const tdCur = el("td");
+      const tdCost = el("td");
+      const tdNext = el("td");
+      const tdBtn = el("td");
+      const btnWrap = el("span", "redist-cell-btn");
+      const b1 = el("button", "redist-mini-btn", "+1"); b1.type = "button";
+      b1.id = "redist-plus-" + name;
+      const bA = el("button", "redist-mini-btn", "자동"); bA.type = "button";
+      bA.id = "redist-auto-" + name;
+      btnWrap.appendChild(b1); btnWrap.appendChild(bA);
+      tdBtn.appendChild(btnWrap);
+      tr.appendChild(tdName); tr.appendChild(tdCur); tr.appendChild(tdCost); tr.appendChild(tdNext); tr.appendChild(tdBtn);
+      tbody.appendChild(tr);
+      rowEls.push({ name: name, idx: i, tag: tag, cur: tdCur, cost: tdCost, next: tdNext, b1: b1, bA: bA });
+      b1.addEventListener("click", function () { if (simRedistRaiseOnce(st, i)) { saveSimState(); sync(); } });
+      bA.addEventListener("click", function () { if (simRedistRaiseAuto(st, i) > 0) { saveSimState(); sync(); } });
+    });
+    tbl.appendChild(tbody);
+    tblWrap.appendChild(tbl);
+    statCard.appendChild(tblWrap);
 
-      const rate = r.success / r.N * 100;
-      const rateText = (r.success === 0 || r.success === r.N ? rate.toFixed(0) : rate.toFixed(1)) + "%";
-      const mainTotal = SIM_REDIST_STATS.reduce(function (a, s) { return a + r.mainCounts[s]; }, 0);
-      outBody.appendChild(simTiles([
-        { label: "목표 달성 확률 (" + r.N + "번 시뮬)", value: rateText, total: rate >= 90 },
-        { label: "레벨업 포인트 합계", value: simFmt(r.totalPoints, 0) + "개" },
-        { label: "주 스탯 보정 (확정)", value: "+" + simFmt(mainTotal, 0) },
-        { label: "보조 스탯 보정 (평균)", value: type.sub ? "+" + simFmt(r.avgSub, 1) : "없음" },
-        { label: "시엔 크리스탈", value: crystal.id === "50" ? "사용 안 함" : simFmt(lvNow - 1, 0) + "개" },
-        { label: "평균 남는 포인트", value: simFmt(Math.round(r.avgLeft), 0) + "개", wide: true }
-      ]));
+    const actRow = el("div", "redist-actions");
+    const btnDown = el("button", "sim-btn", "레벨 다운"); btnDown.type = "button"; btnDown.id = "redist-lvdown";
+    const btnUp = el("button", "sim-btn primary", "레벨 업"); btnUp.type = "button"; btnUp.id = "redist-lvup";
+    const btnReset = el("button", "sim-btn", "초기화"); btnReset.type = "button"; btnReset.id = "redist-reset";
+    const btnCopy = el("button", "sim-btn", "로그 복사"); btnCopy.type = "button"; btnCopy.id = "redist-copy";
+    btnDown.addEventListener("click", function () { simRedistLevelDown(st); saveSimState(); sync(); });
+    btnUp.addEventListener("click", function () { simRedistLevelUp(st); saveSimState(); sync(); });
+    btnReset.addEventListener("click", function () { simRedistResetManual(st, true); saveSimState(); sync(); });
+    btnCopy.addEventListener("click", function () {
+      const text = st.log.join("\n");
+      if (copyToClipboard) {
+        copyToClipboard(text).then(function (ok) {
+          if (ok) showToast("📋 재분배 로그를 복사했어요");
+          else showToast("로그를 길게 눌러 복사해 주세요");
+        }).catch(function () { showToast("로그를 길게 눌러 복사해 주세요"); });
+      } else showToast("로그를 길게 눌러 복사해 주세요");
+    });
+    actRow.appendChild(btnDown); actRow.appendChild(btnUp); actRow.appendChild(btnReset); actRow.appendChild(btnCopy);
+    statCard.appendChild(actRow);
 
-      if (r.success === 0) {
-        outBody.appendChild(el("p", "sim-note", "이 조건으로는 목표가 조금 세요. 목표 스탯을 낮추거나 레벨을 올려 보세요."));
-      }
+    statCard.appendChild(el("p", "redist-log-title", "재분배 로그"));
+    const logBox = el("div", "redist-log");
+    logBox.id = "redist-log";
+    logBox.setAttribute("aria-live", "polite");
+    statCard.appendChild(logBox);
+    body.appendChild(statCard);
 
-      const rows = SIM_REDIST_STATS.map(function (s) {
-        const main = r.mainCounts[s];
-        const subAvg = type.sub === s ? r.avgSub : 0;
-        const finalAvg = r.avgFinal[s];
-        const allocAvg = Math.max(0, finalAvg - baseMap[s] - main - subAvg);
-        const tg = targetMap[s];
-        let verdict;
-        if (!(tg > 0)) verdict = "–";
-        else if (finalAvg >= tg) verdict = "충족";
-        else verdict = "부족 -" + simFmt(Math.ceil(tg - finalAvg), 0);
-        return [s, simFmt(baseMap[s], 0), "+" + simFmt(main, 0), "+" + simFmt(subAvg, 1),
-          simFmt(allocAvg, 1), simFmt(finalAvg, 1), tg > 0 ? simFmt(tg, 0) : "–", verdict];
+    /* ---------- ④ 자동화 ---------- */
+    const autoCard = el("section", "calc-card");
+    autoCard.appendChild(simHead(2, "재분배 자동화", "310레벨 목표"));
+    autoCard.appendChild(el("p", "sim-note", "310레벨에 맞출 목표 스탯을 적으세요. 0이나 빈 칸은 조건 없음입니다 (처음엔 DEX · AGI 310). 목표를 채우고 남는 포인트는 우선으로 고른 곳에, 그래도 남으면 DEF에 넣습니다. 타입과 계열은 가장 좋은 쪽으로 자동으로 고릅니다."));
+
+    const goalGrid = el("div", "sim-stat-grid");
+    SIM_REDIST_STATS.forEach(function (name, i) {
+      const inp = cnumInput(st.target[i], { min: "0", step: "1", aria: "목표 " + name });
+      inp.id = "redist-goal-" + name;
+      inp.addEventListener("input", function () { st.target[i] = inp.value; saveSimState(); });
+      goalGrid.appendChild(cfield(name, inp, inp.id));
+    });
+    autoCard.appendChild(goalGrid);
+
+    autoCard.appendChild(el("p", "sim-stat-head", "남는 포인트 우선"));
+    const prioBox = el("div", "redist-prios");
+    const prioEls = {};
+    SIM_REDIST_PRIOS.forEach(function (p) {
+      const lb = el("label", "redist-prio" + (st.prio === p ? " on" : ""));
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = st.prio === p;
+      cb.id = "redist-prio-" + p;
+      cb.addEventListener("change", function () {
+        if (cb.checked) {
+          st.prio = p;
+          SIM_REDIST_PRIOS.forEach(function (q) { if (q !== p) { prioEls[q].cb.checked = false; prioEls[q].lb.classList.remove("on"); } });
+          lb.classList.add("on");
+        } else if (st.prio === p) {
+          cb.checked = true;  /* 하나는 항상 켜 둔다 */
+        }
+        saveSimState();
       });
-      outBody.appendChild(simTable(["스탯", "기본", "주 보정", "보조 보정", "분배(평균)", "최종(평균)", "목표", "판정"], rows));
-      outBody.appendChild(el("p", "sim-note", "확률은 1,000번 굴려 본 비율이라 계산할 때마다 조금씩 달라져요. 목표 스탯은 '이상'이면 달성으로 봐요."));
-      outBody.appendChild(el("p", "sim-note", "보조 스탯 보정은 확률이라, 목표를 채운 뒤에도 더 붙으면 최종 스탯이 목표보다 조금 더 올라갈 수 있어요."));
+      lb.appendChild(cb);
+      lb.appendChild(document.createTextNode(p));
+      prioBox.appendChild(lb);
+      prioEls[p] = { lb: lb, cb: cb };
+    });
+    autoCard.appendChild(prioBox);
+
+    const autoBar = el("div", "redist-auto-bar");
+    const btnStart = el("button", "sim-btn primary", "시작"); btnStart.type = "button"; btnStart.id = "redist-auto-start";
+    btnStart.setAttribute("aria-label", "재분배 자동화 시작");
+    const progress = el("span", "redist-progress-text");
+    progress.id = "redist-auto-progress";
+    autoBar.appendChild(btnStart); autoBar.appendChild(progress);
+    autoCard.appendChild(autoBar);
+
+    const autoWrap = el("div", "calc-table-wrap");
+    const autoTbl = document.createElement("table");
+    autoTbl.className = "calc-table sim-table redist-table";
+    autoTbl.id = "redist-auto-table";
+    autoWrap.appendChild(autoTbl);
+    autoCard.appendChild(autoWrap);
+    const autoSummary = el("p", "redist-auto-rec");
+    autoSummary.id = "redist-auto-summary";
+    const autoRec = el("p", "redist-auto-rec");
+    autoRec.id = "redist-auto-rec";
+    autoCard.appendChild(autoSummary);
+    autoCard.appendChild(autoRec);
+    body.appendChild(autoCard);
+
+    body.appendChild(csource("레벨업 포인트 2,288 · 스탯 1당 비용 공식 · 계열별 HP/MP/SP 범위로 계산했어요. 모든 계산은 이 브라우저 안에서만 돕니다."));
+
+    /* ---------- 공식 패널 ---------- */
+    function buildOfficial() {
+      officialBox.innerHTML = "";
+      const s = el("p", "sim-note", "레벨업: 레벨이 오를 때마다 스킬 계열의 메인 스탯 +1. 보조 스탯은 보정 확률만큼 +1. 고정 확률은 비율대로 정해진 차례에 오릅니다 — 차례는 그 계열에서 보낸 레벨 수로 세므로(50%면 그 계열의 2·4·6번째 레벨업) 계열을 바꿔도 보정을 더 받지는 못합니다. 변동 확률은 레벨마다 확률을 적용합니다.");
+      officialBox.appendChild(s);
+      officialBox.appendChild(el("p", "sim-note", "레벨업 HP / MP / SP: 계열별 범위 안에서 같은 확률로 오릅니다. 최소 ~ 최대로 보여 주고, 변동 확률에서는 확률로 선택된 값도 함께 표기합니다."));
+
+      officialBox.appendChild(el("h4", null, "[" + st.cid + "] 스킬 계열"));
+      const ch = simRedistChar(st.cid);
+      const skRows = ch.xien.map(function (x) {
+        const k = SIM_REDIST_SKILLS[x];
+        return [x, k[0] + " / " + k[1], k[2] + " ~ " + k[3], k[4] + " ~ " + k[5], k[6] + " ~ " + k[7]];
+      });
+      const skT = simRedistMiniTable(["스킬 계열", "메인 / 보조", "HP", "MP", "SP"], skRows);
+      officialBox.appendChild(skT);
+
+      officialBox.appendChild(el("h4", null, "레벨업 포인트"));
+      officialBox.appendChild(el("p", "sim-note", "레벨 구간마다 레벨업 한 번에 받는 포인트입니다. 2~310레벨 합계 2,288."));
+      const bandRows = SIM_REDIST_BANDS.map(function (b) {
+        return [b[0] === 1 ? "2 ~ " + b[1] : b[0] + " ~ " + b[1], String(b[2])];
+      });
+      officialBox.appendChild(simRedistMiniTable(["레벨 구간", "포인트"], bandRows));
+
+      officialBox.appendChild(el("h4", null, "스탯 1 올리는 데 드는 포인트"));
+      officialBox.appendChild(el("p", "sim-note", "시작 비용 + floor((스탯 × 5 + 레벨) ÷ 125). 스탯 25마다 1씩 오르고, 그 임계점은 5레벨마다 1 당겨집니다. 표의 '다음 임계점'은 지금 레벨에서 비용이 한 번 더 오르는 스탯 값입니다."));
+      const ty = simRedistTypeOf(st);
+      officialBox.appendChild(el("h4", null, "[" + st.cid + " / " + ty[0] + "] 시작 비용"));
+      officialBox.appendChild(simRedistMiniTable(["시작 비용"].concat(SIM_REDIST_STATS), [["포인트"].concat(ty[5].map(String))]));
+      officialBox.appendChild(el("h4", null, "스탯 1당 HP / MP / SP"));
+      officialBox.appendChild(simRedistMiniTable(["스탯 1당"].concat(SIM_REDIST_STATS), [
+        ["HP"].concat(SIM_REDIST_GAIN.HP.map(String)),
+        ["MP"].concat(SIM_REDIST_GAIN.MP.map(String)),
+        ["SP"].concat(SIM_REDIST_GAIN.SP.map(String))
+      ]));
+    }
+    function simRedistMiniTable(head, rows) {
+      const w = el("div", "calc-table-wrap");
+      const t = document.createElement("table");
+      t.className = "calc-table sim-table redist-table redist-mini-table";
+      const th = document.createElement("thead");
+      const htr = document.createElement("tr");
+      head.forEach(function (h) { const c = document.createElement("th"); c.textContent = h; htr.appendChild(c); });
+      th.appendChild(htr); t.appendChild(th);
+      const tb = document.createElement("tbody");
+      rows.forEach(function (r) {
+        const tr = document.createElement("tr");
+        r.forEach(function (v) { const c = document.createElement("td"); c.textContent = v; tr.appendChild(c); });
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); w.appendChild(t); return w;
     }
 
-    run();
-  }
+    /* ---------- 화면 갱신 ---------- */
+    function fmt(n) { return Number(n).toLocaleString("ko-KR"); }
 
+    function sync() {
+      const ty = simRedistTypeOf(st);
+      const sk = SIM_REDIST_SKILLS[st.xien];
+      const mainIdx = SIM_REDIST_STATS.indexOf(sk[0]), subIdx = SIM_REDIST_STATS.indexOf(sk[1]);
+      const sums = simRedistSums(st);
+      const pctI = simRedistPctInt(st.pct);
+
+      // 요약 바
+      status.innerHTML = "";
+      const who = el("div", "redist-who");
+      who.appendChild(el("strong", null, st.cid));
+      who.appendChild(document.createTextNode(" · " + ty[0] + " · " + st.xien));
+      status.appendChild(who);
+      const lvLn = el("div", "redist-lv");
+      const lvB = el("b", null, "Lv." + st.lv); lvB.id = "redist-lv";
+      const remSpan = el("span", "redist-rem");
+      remSpan.appendChild(document.createTextNode("남은 포인트 "));
+      const remB = el("b", null, fmt(st.rem)); remB.id = "redist-rem";
+      remSpan.appendChild(remB);
+      lvLn.appendChild(lvB); lvLn.appendChild(remSpan);
+      status.appendChild(lvLn);
+      const vit = el("div", "redist-vitals");
+      function vital(label, min, max, roll) {
+        const sp = el("span", null, label + " " + fmt(min) + " ~ " + fmt(max));
+        if (st.mode === "var" && sums.hasRoll) sp.appendChild(el("span", "is-roll", " (현재 " + fmt(roll) + ")"));
+        vit.appendChild(sp);
+      }
+      vital("HP", sums.hpMin, sums.hpMax, sums.rollHp);
+      vital("MP", sums.mpMin, sums.mpMax, sums.rollMp);
+      vital("SP", sums.spMin, sums.spMax, sums.rollSp);
+      status.appendChild(vit);
+      const totalLvUps = st.lv - 1;
+      const pctTxt = totalLvUps > 0 ? " (" + Math.round(st.bonus / totalLvUps * 100) + "%)" : "";
+      const bonusTxt = "보정받은 스탯 " + st.bonus + " / " + totalLvUps + pctTxt + " · 설정 " + pctI + "% " + (st.mode === "fixed" ? "고정" : "변동");
+      const bonusEl = el("div", "redist-bonus", bonusTxt);
+      bonusEl.id = "redist-bonus";
+      status.appendChild(bonusEl);
+
+      // 수동 테이블
+      rowEls.forEach(function (r, i) {
+        const isMain = i === mainIdx, isSub = i === subIdx;
+        r.tag.textContent = isMain ? "메인" : (isSub ? "보조" : "");
+        r.tag.className = "redist-tag" + (isMain ? " is-main" : (isSub ? " is-sub" : ""));
+        r.tag.hidden = !(isMain || isSub);
+        r.cur.textContent = fmt(st.stats[i]);
+        const cost = simRedistCost(ty[5][i], st.stats[i], st.lv);
+        r.cost.textContent = fmt(cost);
+        r.next.textContent = fmt(simRedistNext(ty[5][i], st.stats[i], st.lv));
+        const can = st.rem >= cost && st.lv <= 310;
+        r.b1.disabled = !can;
+        r.bA.disabled = !can;
+      });
+      btnDown.disabled = st.hist.length === 0;
+      btnUp.disabled = st.lv >= 310;
+
+      // 로그
+      logBox.textContent = st.log.join("\n");
+      logBox.scrollTop = logBox.scrollHeight;
+
+      // 자동화 결과
+      renderAutoTable();
+    }
+
+    function renderAutoTable() {
+      const a = st.auto;
+      autoTbl.innerHTML = "";
+      const thead2 = document.createElement("thead");
+      const hr2 = document.createElement("tr");
+      [""].concat(SIM_REDIST_STATS).forEach(function (h) { const th = document.createElement("th"); th.textContent = h; hr2.appendChild(th); });
+      thead2.appendChild(hr2); autoTbl.appendChild(thead2);
+      const tb2 = document.createElement("tbody");
+      const tgRow = document.createElement("tr");
+      const th1 = document.createElement("th"); th1.textContent = "목표"; th1.scope = "row"; tgRow.appendChild(th1);
+      const rsRow = document.createElement("tr");
+      const th2 = document.createElement("th"); th2.textContent = "결과"; th2.scope = "row"; rsRow.appendChild(th2);
+      SIM_REDIST_STATS.forEach(function (name, i) {
+        const tv = simInt(st.target[i]);
+        const c1 = document.createElement("td"); c1.textContent = tv > 0 ? fmt(tv) : "-"; tgRow.appendChild(c1);
+        const c2 = document.createElement("td"); c2.textContent = a ? fmt(a.final[i]) : ""; rsRow.appendChild(c2);
+      });
+      tb2.appendChild(tgRow); tb2.appendChild(rsRow);
+      autoTbl.appendChild(tb2);
+
+      if (!a) {
+        autoSummary.textContent = "";
+        autoRec.textContent = "";
+        if (!autoBusy) progress.textContent = "대기 중";
+        return;
+      }
+      const prioName = (a.prio === "HP" || a.prio === "MP" || a.prio === "SP") ? a.prio + " 우선" : a.prio + " 우선";
+      const parts = [];
+      for (let i = 0; i < 7; i++) if (a.usedPBy[i] > 0) parts.push(SIM_REDIST_STATS[i] + " +" + fmt(a.usedPBy[i]));
+      parts.sort(function (x, y) {
+        const nx = parseInt(x.split("+")[1].replace(/,/g, ""), 10), ny = parseInt(y.split("+")[1].replace(/,/g, ""), 10);
+        return ny - nx;
+      });
+      const brk = parts.length ? " (" + parts.join(", ") + ")" : "";
+      autoSummary.textContent = (a.ok ? "" : "목표를 다 채우지 못했어요. ") +
+        "목표에 " + fmt(a.usedT) + " 포인트 · " + prioName + "에 " + fmt(a.usedP) + " 포인트" + brk +
+        " · 남은 포인트 " + fmt(a.rem) + " · 계열 바꾸기 " + (a.l2 ? 1 : 0) + "회";
+      autoRec.innerHTML = "";
+      autoRec.appendChild(document.createTextNode("추천: "));
+      autoRec.appendChild(el("b", null, a.typeName));
+      autoRec.appendChild(document.createTextNode(" · " + a.l1 + (a.l2 ? " → " + a.l2 + " (Lv." + a.sw + " 전환)" : "") + " · 남은 포인트 " + fmt(a.rem)));
+      if (!autoBusy) {
+        const metricLabel = (a.prio === "HP" || a.prio === "MP" || a.prio === "SP") ? ("최선 " + a.prio + " " + fmt(Math.round(a.metric))) : ("최선 " + a.prio + " " + fmt(a.metric));
+        progress.textContent = "완료 · 탐색 " + fmt(a.evals) + "회 · " + metricLabel;
+      }
+    }
+
+    /* ---------- 자동화 시작 ---------- */
+    function startAuto() {
+      if (autoBusy) return;
+      if (autoTimer) clearTimeout(autoTimer);
+      autoBusy = true;
+      btnStart.disabled = true;
+      progress.textContent = "계산 준비 중…";
+      const ch = simRedistChar(st.cid);
+      const target = SIM_REDIST_STATS.map(function (s, i) { return Math.max(0, Math.min(310, simInt(st.target[i]))); });
+      const prio = st.prio;
+      const pct = simRedistPctInt(st.pct);
+      const SW = SIM_REDIST_SWITCH_SAMPLE;
+      const tasks = [];
+      for (let t = 0; t < ch.types.length; t++) {
+        for (let a = 0; a < ch.xien.length; a++) {
+          tasks.push([t, ch.xien[a], "", 311]);
+          for (let b = 0; b < ch.xien.length; b++) {
+            if (b === a) continue;
+            for (let i = 0; i < SW.length; i++) tasks.push([t, ch.xien[a], ch.xien[b], SW[i]]);
+          }
+        }
+      }
+      let idx = 0, evals = 0, best = null;
+      const refine = [];
+      let refining = false;
+
+      function tick() {
+        const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+        const list = refining ? refine : tasks;
+        while (idx < list.length) {
+          const task = list[idx++];
+          const r = simRedistSimulate(ch, task[0], task[1], task[2], task[3], target, prio, pct, false);
+          evals++;
+          if (simRedistBetter(r, best)) best = r;
+          if ((idx & 3) === 0) {
+            const now = (window.performance && performance.now) ? performance.now() : Date.now();
+            if (now - t0 > 14) break;
+          }
+        }
+        const total = (refining ? tasks.length + refine.length : tasks.length);
+        const done = (refining ? tasks.length + idx : idx);
+        progress.textContent = "스탯 창을 뚫어지게 바라보는 중 · " + Math.min(99, Math.round(done / total * 100)) + "%";
+        if (idx < list.length) { autoTimer = setTimeout(tick, 0); return; }
+        if (!refining) {
+          refining = true; idx = 0;
+          const seen = {};
+          function add(t, l1, l2, sw) {
+            if (sw < 2 || sw > 310) return;
+            const key = t + "|" + l1 + "|" + l2 + "|" + sw;
+            if (seen[key]) return; seen[key] = 1;
+            refine.push([t, l1, l2, sw]);
+          }
+          const top = [best];
+          // 상위 후보 주변의 전환 레벨을 촘촘히 다시 본다
+          for (let d = -2; d <= 2; d++) add(best.tid, best.l1, best.l2, best.sw + d);
+          for (let sw = 306; sw <= 310; sw++) add(best.tid, best.l1, best.l2, sw);
+          for (let a = 0; a < ch.xien.length; a++) {
+            if (ch.xien[a] === best.l1) continue;
+            add(best.tid, best.l1, ch.xien[a], best.sw);
+          }
+          if (refine.length === 0) refine.push([best.tid, best.l1, best.l2, best.sw]);
+          autoTimer = setTimeout(tick, 0);
+          return;
+        }
+        /* 완료 */
+        const res = simRedistSimulate(ch, best.tid, best.l1, best.l2, best.sw, target, prio, pct, true);
+        res.evals = evals;
+        simRedistApplyPlan(st, ch, res, evals);
+        autoBusy = false;
+        saveSimState();
+        drawSimTool();
+      }
+      autoTimer = setTimeout(tick, 0);
+    }
+    btnStart.addEventListener("click", startAuto);
+
+    buildOfficial();
+    sync();
+    if (st.auto && !autoBusy) {
+      progress.textContent = "완료 · 탐색 " + fmt(st.auto.evals) + "회 · " + ((st.auto.prio === "HP" || st.auto.prio === "MP" || st.auto.prio === "SP") ? ("최선 " + st.auto.prio + " " + fmt(Math.round(st.auto.metric))) : ("최선 " + st.auto.prio + " " + fmt(st.auto.metric)));
+    }
+  }
   /* ---------- 초기화 ---------- */
   bindOpenChatPw();
 
