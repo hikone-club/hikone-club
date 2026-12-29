@@ -613,12 +613,13 @@
 
   .nav-tab.active::before { opacity: 1; }
 
-  .tab-ico {
+  .nav-tab-ico {
     flex: 0 0 auto;
-    font-size: 15px;
-    line-height: 1;
-    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
-    filter: saturate(.9);
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex-shrink: 0;
+    vertical-align: middle;
   }
 
   .crown-mark {
@@ -3110,6 +3111,10 @@
     line-height: 1;
     font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
   }
+  img.newbie-link-ico {
+    width: 20px; height: 20px;
+    object-fit: contain; flex-shrink: 0; vertical-align: middle;
+  }
 
   .newbie-link-txt {
     display: flex;
@@ -3804,12 +3809,12 @@
       min-width: 0;
       justify-content: center;
       gap: 2px;
-      padding: 8px 1px 7px;
+      padding: 6px 1px 6px;
       font-size: 10px;
       letter-spacing: -.02em;
     }
 
-    .tab-ico { font-size: 12px; }
+    .nav-tab-ico { width: 15px; height: 15px; }
 
     .tab-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
@@ -3940,9 +3945,9 @@
   }
 
   @media (max-width: 380px) {
-    .nav-tab { font-size: 10.2px; gap: 2px; padding: 8px 1px 7px; }
+    .nav-tab { font-size: 10.2px; gap: 2px; padding: 6px 1px 6px; }
     .cafe-jump { font-size: 13.5px; }
-    .tab-ico { font-size: 11px; }
+    .nav-tab-ico { width: 15px; height: 15px; }
     .club-name { font-size: 24px; }
     .card-title { font-size: 17.5px; }
     .event-panel-title { font-size: 19px; }
@@ -3964,9 +3969,12 @@
   .calc-wrap { display: block; }
   .calc-intro { display: flex; flex-direction: column; gap: 1px; margin: 2px 2px 10px; }
   .calc-intro-title {
+    display: flex; align-items: center; gap: 6px;
     font-family: var(--font-hand); font-weight: 400; font-size: 22px;
     color: var(--ink-strong); letter-spacing: .01em;
   }
+  .calc-intro-ico { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
+  .calc-pill-ico { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; vertical-align: middle; }
   .calc-intro-sub { font-size: 12.5px; color: var(--muted); }
 
   .calc-pills {
@@ -4160,6 +4168,11 @@
   .calc-details li { margin: 2px 0; }
 
   .calc-src { margin: 10px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  /* 경험치·레어 버프: 요약 결과 카드가 스크롤을 따라 목록 위에 붙어 있는다 */
+  .calc-sticky-result {
+    position: sticky; top: 8px; z-index: 7;
+    box-shadow: 0 12px 22px -18px rgba(96, 76, 52, .7);
+  }
   .calc-msg { margin: 0; font-size: 13px; color: var(--ink-soft); }
 
   .calc-enc-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; cursor: default; }
@@ -4272,6 +4285,11 @@
     .sim-res-tile b { font-size: 14px; }
     .sim-goal-row .lbl { min-width: 40px; }
   }
+  .sim-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  @media (max-width: 640px) { .sim-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sim-stat-grid .calc-field > label { font-size: 11.5px; }
+  .sim-stat-head { margin: 12px 0 0; font-size: 12px; font-weight: 700; color: #7a6a51; }
+  .sim-stat-head:first-of-type { margin-top: 4px; }
 
 </style>
 </head>
@@ -4398,35 +4416,35 @@
 
         <nav class="nav-tabs" role="tablist" aria-label="게시판">
           <button class="nav-tab" data-tab="notice" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">📢</span>
+            <img class="nav-tab-ico" src="assets/tab-notice.png" alt="" width="18" height="18">
             <span class="tab-label">공지</span>
             <span class="tab-count" id="count-notice">0</span>
           </button>
           <button class="nav-tab active" data-tab="party" role="tab" aria-selected="true">
-            <span class="tab-ico" aria-hidden="true">⚔️</span>
+            <img class="nav-tab-ico" src="assets/tab-party.png" alt="" width="18" height="18">
             <span class="tab-label">파티모집</span>
             <span class="tab-count" id="count-party">0</span>
           </button>
           <button class="nav-tab" data-tab="free" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">💬</span>
+            <img class="nav-tab-ico" src="assets/tab-free.png" alt="" width="18" height="18">
             <span class="tab-label">자유</span>
             <span class="tab-count" id="count-free">0</span>
           </button>
           <button class="nav-tab" data-tab="event" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">🎁</span>
+            <img class="nav-tab-ico" src="assets/tab-event.png" alt="" width="18" height="18">
             <span class="tab-label">이벤트</span>
             <span class="tab-count" id="count-event">0</span>
           </button>
           <button class="nav-tab" data-tab="calc" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">🧮</span>
+            <img class="nav-tab-ico" src="assets/tab-calc.png" alt="" width="18" height="18">
             <span class="tab-label">계산기</span>
           </button>
           <button class="nav-tab" data-tab="sim" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">🧪</span>
+            <img class="nav-tab-ico" src="assets/tab-sim.png" alt="" width="18" height="18">
             <span class="tab-label">시뮬</span>
           </button>
           <button class="nav-tab" data-tab="newbie" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">🌱</span>
+            <img class="nav-tab-ico" src="assets/tab-newbie.png" alt="" width="18" height="18">
             <span class="tab-label">안내</span>
           </button>
         </nav>
@@ -7042,7 +7060,16 @@
     a.rel = "noopener noreferrer";
     a.title = spec.label + " 바로가기 (새 창)";
 
-    const ico = el("span", "newbie-link-ico", spec.ico);
+    let ico;
+    if (spec.img) {
+      ico = document.createElement("img");
+      ico.className = "newbie-link-ico";
+      ico.src = spec.img;
+      ico.alt = "";
+      ico.width = 20; ico.height = 20;
+    } else {
+      ico = el("span", "newbie-link-ico", spec.ico);
+    }
     ico.setAttribute("aria-hidden", "true");
     const txt = el("span", "newbie-link-txt");
     txt.appendChild(el("b", null, spec.label));
@@ -7078,7 +7105,7 @@
     if (cafeHref) {
       links.appendChild(newbieLink({
         href: cafeHref,
-        ico: "☕",
+        img: "assets/ui-cafe.png",
         label: "클럽카페",
         sub: "공지·스샷·자료가 모여 있어요"
       }));
@@ -7087,7 +7114,7 @@
       links.appendChild(newbieLink({
         href: chatHref,
         cls: "is-chat",
-        ico: "💬",
+        img: "assets/tab-free.png",
         label: "오픈채팅",
         sub: "실시간 질문 · 비밀번호 1111"
       }));
@@ -8939,21 +8966,40 @@
 
   /* =========================================================
      🧮 계산기 탭 — 장비 재료 · 상속서 · 인크립트 최적화 · 사냥터 1킬 · 경험치/레어 버프
-     · 모든 계산은 이 브라우저 안에서만 돈다 (서버 · DB · 외부 API 호출 없음)
+     · 모든 계산은 이 브라우저 안에서만 돈다 (외부 요청 없음)
      · 입력값은 이 기기 localStorage(hikone_calc_v1)에만 저장된다
      · 게임 수치만 정리해서 쓴다
      ========================================================= */
   const CALC_STORE_KEY = "hikone_calc_v1";
   const CALC_TOOLS = [
-    { id: "mat", icon: "⚒️", label: "장비 재료" },
-    { id: "inherit", icon: "📜", label: "상속서" },
-    { id: "enc", icon: "✨", label: "인크립트 최적화" },
-    { id: "one", icon: "⚔️", label: "사냥터 1킬" },
-    { id: "hit", icon: "🎯", label: "명중" },
-    { id: "eta", icon: "🌟", label: "에타" },
-    { id: "exp", icon: "📈", label: "경험치 버프" },
-    { id: "rare", icon: "🍀", label: "레어 버프" }
+    { id: "mat", icon: "assets/calc-mat.png", label: "장비 재료" },
+    { id: "inherit", icon: "assets/calc-inherit.png", label: "상속서" },
+    { id: "enc", icon: "assets/calc-enc.png", label: "인크립트 최적화" },
+    { id: "one", icon: "assets/calc-one.png", label: "사냥터 1킬" },
+    { id: "hit", icon: "assets/calc-hit.png", label: "명중" },
+    { id: "eta", icon: "assets/calc-eta.png", label: "에타" },
+    { id: "exp", icon: "assets/calc-exp.png", label: "경험치 버프" },
+    { id: "rare", icon: "assets/calc-rare.png", label: "레어 버프" }
   ];
+  function calcPillIcon(src) {
+    const im = document.createElement("img");
+    im.className = "calc-pill-ico";
+    im.src = src;
+    im.alt = "";
+    im.width = 16; im.height = 16;
+    return im;
+  }
+  function calcIntroTitle(text, src) {
+    const t = el("div", "calc-intro-title");
+    const im = document.createElement("img");
+    im.className = "calc-intro-ico";
+    im.src = src;
+    im.alt = "";
+    im.width = 22; im.height = 22;
+    t.appendChild(im);
+    t.appendChild(document.createTextNode(text));
+    return t;
+  }
 
   function calcDefaults() {
     return {
@@ -8968,7 +9014,7 @@
         ]
       },
       one: { ground: "sio", mode: "eta", lvl: "1", dmg: "", hits: "4", weapon: "0", stone: "45", fever: "0", undead: "0", title: "0", snipe: "25", etc: "0" },
-      hit: { dex: "", gear: "", buff: "", title: "none", avatar: "", etc: "", pick: "", group: "전체", search: "" },
+      hit: { value: "", group: "전체", search: "" },
       eta: { cur: "1", target: "100", src: { will: true, box: true, golgoda: false, quest: false, questTp: false } },
       exp: { base: "sio", baseCustom: "", on: {}, custom: {} },
       rare: { on: {}, custom: {} }
@@ -9130,12 +9176,21 @@
         [cmat("가짜 달여왕 군단의 무기 파편", 2), cmat("달의 약초", 50), cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(10)", 1, 30, true, 26), cmat("가짜 달여왕 군단의 인장(3)", 1)]
       ]
     },
-    wrist: { normal: [
-      [cmat("엔키라 칼라그 손목", 1), cmat("환상초", 1)],
-      cmatMid2("인도"),
-      cmatMid3("고대 기사의 방패 조각", "요새 문양이 새겨진 금속 파편", 50),
-      cmatTail("방패 조각")
-    ] },
+    wrist: {
+      normal: [
+        [cmat("엔키라 칼라그 손목", 1), cmat("환상초", 1)],
+        cmatMid2("인도"),
+        cmatMid3("고대 기사의 방패 조각", "요새 문양이 새겨진 금속 파편", 50),
+        cmatTail("방패 조각")
+      ],
+      isolletNames: ["아카드 손목", "인퍼널 손목", "아퀼루스 손목", "어비스 손목", "이클립스 손목"],
+      isollet: [
+        [cmat("아카드 손목", 1), cmat("수르트의 무기 파편", 1), cmat("환상초", 5)],
+        [cmat("프시키의 파편 - 파괴", 2), cmat("시트린", 5), cmat("태청금액신단", 3)],
+        [cmat("고대 기사의 무기 파편", 3), cmat("요새 수호자의 보석 파편", 2), cmat("심연의 핵", 1), cmat("아크론 혈투의 증표(50)", 1)],
+        [cmat("가짜 달여왕 군단의 무기 파편", 2), cmat("달의 약초", 50), cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(10)", 1, 30, true, 26), cmat("가짜 달여왕 군단의 인장(3)", 1)]
+      ]
+    },
     armor: { normal: [
       [cmat("엔키라 칼라그 갑옷", 1), cmat("집행인의 해골 장식", 2), cmat("환상초", 10)],
       cmatMid2("단절"),
@@ -9199,7 +9254,7 @@
   function renderCalcTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(el("div", "calc-intro-title", "🧮 히코네가족 계산기"));
+    intro.appendChild(calcIntroTitle("히코네가족 계산기", "assets/tab-calc.png"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -9212,7 +9267,7 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.id === calcState.tool ? "true" : "false");
       b.dataset.calcTool = t.id;
-      b.appendChild(el("span", null, t.icon));
+      b.appendChild(calcPillIcon(t.icon));
       b.appendChild(document.createTextNode(t.label));
       b.addEventListener("click", function () {
         calcState.tool = t.id;
@@ -9237,17 +9292,18 @@
     const st = calcState.mat;
     let part = CALC_PARTS.filter(function (p) { return p.id === st.part; })[0] || CALC_PARTS[0];
     st.part = part.id;
-    if (st.part !== "weapon") st.isollet = false;
+    if (st.part !== "weapon" && st.part !== "wrist") st.isollet = false;
     st.start = Math.min(3, Math.max(0, cint(st.start)));
     st.target = Math.min(4, Math.max(st.start + 1, cint(st.target)));
     if (!st.prices || typeof st.prices !== "object") st.prices = {};
     if (!st.haggle || typeof st.haggle !== "object") st.haggle = {};
-    const names = part.names;
+    const isoSet = (st.part === "weapon" || st.part === "wrist") && st.isollet && CALC_MAT[st.part] && CALC_MAT[st.part].isollet;
+    const names = isoSet && CALC_MAT[st.part].isolletNames ? CALC_MAT[st.part].isolletNames : part.names;
     const palette = ["#8f84b6", "#cf9f53", "#6f8f78", "#c98595"];
 
     function matSet() {
       const set = CALC_MAT[st.part];
-      return (st.part === "weapon" && st.isollet && set.isollet) ? set.isollet : set.normal;
+      return ((st.part === "weapon" || st.part === "wrist") && st.isollet && set.isollet) ? set.isollet : set.normal;
     }
     function unitOf(m) {
       if (m.fixed) {
@@ -9281,12 +9337,12 @@
     c1.appendChild(h1);
     c1.appendChild(cseg(CALC_PARTS.map(function (p) { return { id: p.id, label: p.label }; }), st.part, function (id) {
       calcState.mat.part = id;
-      if (id !== "weapon") calcState.mat.isollet = false;
+      if (id !== "weapon" && id !== "wrist") calcState.mat.isollet = false;
       saveCalcState();
       drawCalcTool();
     }, "부위"));
 
-    if (st.part === "weapon") {
+    if (st.part === "weapon" || st.part === "wrist") {
       const isoWrap = el("div");
       isoWrap.style.marginTop = "8px";
       const isoBox = ccheck("이솔렛 전용", st.isollet, function (on) {
@@ -9449,7 +9505,7 @@
         seen[m.name] = true;
         if (cnum(st.prices[m.name]) <= 0) un++;
       }); });
-      unpricedNote.textContent = un > 0 ? ("가격을 넣지 않은 재료 " + un + "개는 0으로 계산") : "모든 재료 가격이 입력됐어요";
+      unpricedNote.textContent = un > 0 ? ("비워 둔 재료 " + un + "개는 0으로 계산해요") : "재료 가격이 모두 들어갔어요";
     }
     refresh();
   }
@@ -9775,7 +9831,7 @@
     const infoChips = el("div", "calc-chips");
     c2.appendChild(infoChips);
 
-    const hint = el("p", "calc-result-sub", st.kind === "eta" ? "에타는 단계와 상관없이 성공 확률 1.000%" : "인크립트 1단계마다 0.005%p 하락 · 최저 0.010%");
+    const hint = el("p", "calc-result-sub", st.kind === "eta" ? "에타는 어느 단계든 성공 확률 1.000%" : "한 단계마다 0.005%p씩 내려가고 최저 0.010%");
     c2.appendChild(hint);
     body.appendChild(c2);
 
@@ -9827,7 +9883,7 @@
     const out = el("div");
     c4.appendChild(out);
     body.appendChild(c4);
-    body.appendChild(csource("비아누는 0단계 0.070%에서 1단계마다 0.005%p 내려가고 최저 0.010%, 에타는 1.000%예요. 20% 할인은 1회 비용에 0.8배로 들어가요."));
+    body.appendChild(csource("비아누는 0단계 0.070%에서 한 단계마다 0.005%p씩 내려가고 최저 0.010%, 에타는 1.000%예요. 20% 할인은 1회 비용에 0.8배로 들어가요."));
 
     function refresh() {
       const r = calcEncCompute();
@@ -10152,7 +10208,7 @@
       { id: "hw2", name: "해피아워 2배", mult: 2, excl: ["해피아워"] },
       { id: "pet", name: "펫 스킬 (경험의 성소)", mult: 1.01 }
     ] },
-    { sec: "접속 종료 시에도, 버프 시간 소진되는 버프", items: [
+    { sec: "로그아웃해도 시간 가는 버프", items: [
       { id: "heart", name: "경험의 심장", add: 400, excl: ["경험음식"] },
       { id: "sweet", name: "경험의 군고구마", add: 900, excl: ["경험음식"] },
       { id: "master", name: "스승의 증표", add: 80, excl: ["스승-클럽"] },
@@ -10160,7 +10216,7 @@
       { id: "good100", name: "참 잘했어요", sub: "100%", add: 100, excl: ["도장"] },
       { id: "good150", name: "참 잘했어요", sub: "150%", add: 150, excl: ["도장"] }
     ] },
-    { sec: "접속 종료 시, 버프 시간 소진 안 되는 버프", items: [
+    { sec: "로그아웃하면 멈추는 버프", items: [
       { id: "illumi", name: "일루미네이션 음료", add: 15, excl: ["음료"] },
       { id: "snow", name: "눈사람족 특제 포션", add: 100, excl: ["에오스계열", "음료"] },
       { id: "clubE1", name: "클럽 스크롤 E1", add: 150, excl: ["에오스계열", "스승-클럽"] },
@@ -10191,14 +10247,14 @@
       { id: "hw15", name: "해피아워 1.5배", mult: 1.5, excl: ["해피아워"] },
       { id: "hw2", name: "해피아워 2배", mult: 2, excl: ["해피아워"] }
     ] },
-    { sec: "접속 종료 시에도, 버프 시간 소진되는 버프", items: [
+    { sec: "로그아웃해도 시간 가는 버프", items: [
       { id: "rareHeart", name: "레어의 심장", add: 250 },
       { id: "master", name: "스승의 증표", add: 80, excl: ["스승-클럽"] },
       { id: "stamp", name: "도전 과제 완료 도장", add: 400 },
       { id: "good100", name: "참 잘했어요", sub: "100%", add: 100, excl: ["참잘"] },
       { id: "good150", name: "참 잘했어요", sub: "150%", add: 150, excl: ["참잘"] }
     ] },
-    { sec: "접속 종료 시, 버프 시간 소진 안 되는 버프", items: [
+    { sec: "로그아웃하면 멈추는 버프", items: [
       { id: "clubR1", name: "클럽 스크롤 R1", add: 150, excl: ["클럽스크롤", "스승-클럽"] },
       { id: "clubR2", name: "클럽 스크롤 R2", add: 200, excl: ["클럽스크롤", "스승-클럽"] },
       { id: "isabel", name: "이자벨의 비법(행운)", add: 50 },
@@ -10274,12 +10330,23 @@
       body.appendChild(c0);
     }
 
+    /* 요약 결과 — 체크리스트 위에 두고, 스크롤해도 위에 따라붙는다 */
+    const cSum = el("section", "calc-card calc-sticky-result");
+    const hS = el("div", "calc-card-head");
+    hS.appendChild(el("span", "calc-step-no", kind === "exp" ? "2" : "1"));
+    hS.appendChild(el("span", "calc-step-title", "결과"));
+    hS.appendChild(el("span", "calc-step-note", "체크할 때마다 바로 바뀌어요"));
+    cSum.appendChild(hS);
+    const out = el("div");
+    cSum.appendChild(out);
+    body.appendChild(cSum);
+
     /* 버프 목록 */
     const c1 = el("section", "calc-card");
     const h1 = el("div", "calc-card-head");
-    h1.appendChild(el("span", "calc-step-no", kind === "exp" ? "2" : "1"));
+    h1.appendChild(el("span", "calc-step-no", kind === "exp" ? "3" : "2"));
     h1.appendChild(el("span", "calc-step-title", "버프"));
-    h1.appendChild(el("span", "calc-step-note", "같이 쓸 수 없는 버프는 잠겨요"));
+    h1.appendChild(el("span", "calc-step-note", "겹쳐 못 쓰는 버프는 자동으로 잠겨요"));
     c1.appendChild(h1);
 
     const itemNodes = {};
@@ -10326,14 +10393,14 @@
     });
     body.appendChild(c1);
 
-    /* 결과 */
+    /* 상세 계산 과정 — 체크리스트 아래 */
     const c2 = el("section", "calc-card");
     const h2 = el("div", "calc-card-head");
-    h2.appendChild(el("span", "calc-step-no", kind === "exp" ? "3" : "2"));
-    h2.appendChild(el("span", "calc-step-title", "결과"));
+    h2.appendChild(el("span", "calc-step-no", kind === "exp" ? "4" : "3"));
+    h2.appendChild(el("span", "calc-step-title", "상세 계산"));
     c2.appendChild(h2);
-    const out = el("div");
-    c2.appendChild(out);
+    const detailOut = el("div");
+    c2.appendChild(detailOut);
     body.appendChild(c2);
     body.appendChild(csource(kind === "rare"
       ? "윙 크리스탈은 함께 켤 수 있어요."
@@ -10409,7 +10476,7 @@
       box.style.marginTop = "8px";
       if (kind === "exp") {
         box.appendChild(el("div", "calc-result-title", "예상 획득 경험치 · " + baseLabel));
-        box.appendChild(el("div", "calc-result-big", ccomma(Math.round(resultExp))));
+        box.appendChild(el("div", "calc-result-big", ccomma(Math.floor(resultExp))));
         box.appendChild(el("div", "calc-result-sub", "기본 " + ccomma(baseExp) + " × " + (Math.round(totalMul * 10000) / 10000) + "배"));
       } else {
         box.appendChild(el("div", "calc-result-title", "전체 레어 획득 배율 (기본 1 기준)"));
@@ -10418,6 +10485,7 @@
       }
       out.appendChild(box);
 
+      detailOut.innerHTML = "";
       const tw = el("div", "calc-table-wrap");
       const table = document.createElement("table");
       table.className = "calc-table";
@@ -10439,7 +10507,7 @@
         const trF = document.createElement("tr"); trF.className = "is-best";
         const a = document.createElement("td"); a.textContent = "예상 획득 경험치";
         const b = document.createElement("td"); b.textContent = "×" + (Math.round(totalMul * 10000) / 10000);
-        const c = document.createElement("td"); c.textContent = ccomma(Math.round(resultExp));
+        const c = document.createElement("td"); c.textContent = ccomma(Math.floor(resultExp));
         trF.appendChild(a); trF.appendChild(b); trF.appendChild(c); tbody.appendChild(trF);
       } else {
         addRow("기본 레어 획득 확률", "1", "1");
@@ -10453,7 +10521,7 @@
       }
       table.appendChild(tbody);
       tw.appendChild(table);
-      out.appendChild(tw);
+      detailOut.appendChild(tw);
     }
 
     refresh();
@@ -10461,7 +10529,7 @@
 
 
   /* =========================================================
-     ⑦ 명중 — 내 명중 = 최종 DEX + 명중 보정 합계
+     ⑦ 명중 — 풀도핑 기준 내 명중 한 칸 + 사냥터 35곳 비교
      사냥터별 필요 명중 컷을 게임 수치로 정리
      ========================================================= */
   const CALC_HIT_GROUNDS = [
@@ -10502,102 +10570,44 @@
     { group: "고대 렐릭의 성소", name: "17~20단계", min: 2450, max: 2500 }
   ];
   const CALC_HIT_GROUPS = ["어밴던 로드", "어비스 계열", "팔색조", "기타 사냥터", "고대 렐릭의 성소"];
-  const CALC_HIT_TITLES = [
-    { id: "none", name: "없음", hit: 0 },
-    { id: "dawn", name: "새벽의 군주", hit: 60 },
-    { id: "eclipse", name: "이클립스", hit: 40 },
-    { id: "rune5", name: "룬의 아이들 V", hit: 11 }
-  ];
   function calcHitRangeText(g) {
     return g.min === g.max ? ccomma(g.min) : (ccomma(g.min) + "~" + ccomma(g.max));
-  }
-  function calcHitCompute() {
-    const st = calcState.hit;
-    const dex = Math.max(0, cnum(st.dex));
-    const gear = Math.max(0, cnum(st.gear));
-    const buff = Math.max(0, cnum(st.buff));
-    const avatar = Math.max(0, cnum(st.avatar));
-    const etc = Math.max(0, cnum(st.etc));
-    const title = CALC_HIT_TITLES.filter(function (t) { return t.id === st.title; })[0] || CALC_HIT_TITLES[0];
-    const bonus = gear + buff + avatar + etc + title.hit;
-    return { dex: dex, gear: gear, buff: buff, avatar: avatar, etc: etc, title: title, bonus: bonus, hit: dex + bonus };
   }
 
   function renderCalcHit(body) {
     const st = calcState.hit;
-    if (st.title === undefined) st.title = "none";
-    if (st.group === undefined) st.group = "전체";
+    if (st.value === undefined || st.value === null) st.value = "";
+    if (typeof st.value !== "string" && typeof st.value !== "number") st.value = "";
+    if (st.group === undefined || st.group === null || st.group === "") st.group = "전체";
+    if (st.group !== "전체" && CALC_HIT_GROUPS.indexOf(st.group) < 0) st.group = "전체";
     if (st.search === undefined) st.search = "";
-    if (st.pick === undefined) st.pick = "";
+    /* 예전 버전이 dex·gear·buff 같은 여러 칸 값을 저장해 두었어도 그냥 지나간다 */
 
     /* ① 내 명중 */
     const c1 = el("section", "calc-card");
     const h1 = el("div", "calc-card-head");
     h1.appendChild(el("span", "calc-step-no", "1"));
     h1.appendChild(el("span", "calc-step-title", "내 명중"));
-    h1.appendChild(el("span", "calc-step-note", "최종 DEX + 명중 보정 합계"));
+    h1.appendChild(el("span", "calc-step-note", "풀도핑 기준으로 적어 주세요"));
     c1.appendChild(h1);
 
     const net = el("div", "calc-net");
-    const inDex = cnumInput(st.dex, { min: "0", step: "1", id: "calc-hit-dex", placeholder: "예: 310", aria: "내 최종 DEX" });
-    const selTitle = cselect(CALC_HIT_TITLES.map(function (t) { return { v: t.id, t: t.name + (t.hit ? " (명중 " + t.hit + ")" : "") }; }), st.title, { id: "calc-hit-title", "aria-label": "칭호 명중" });
-    net.appendChild(cfield("내 최종 DEX", inDex, "calc-hit-dex"));
-    net.appendChild(cfield("칭호 명중", selTitle, "calc-hit-title"));
-    const inGear = cnumInput(st.gear, { min: "0", step: "1", id: "calc-hit-gear", placeholder: "0", aria: "장비·시에나 명중" });
-    const inBuff = cnumInput(st.buff, { min: "0", step: "1", id: "calc-hit-buff", placeholder: "0", aria: "버프 명중" });
-    net.appendChild(cfield("장비·어빌·부가옵션·시에나 명중", inGear, "calc-hit-gear"));
-    net.appendChild(cfield("버프 명중 (이자벨·특선 묘약·룬)", inBuff, "calc-hit-buff"));
-    const inAvatar = cnumInput(st.avatar, { min: "0", step: "1", id: "calc-hit-avatar", placeholder: "0", aria: "아바타 명중" });
-    const inEtc = cnumInput(st.etc, { min: "0", step: "1", id: "calc-hit-etc", placeholder: "0", aria: "기타 명중" });
-    net.appendChild(cfield("아바타 명중", inAvatar, "calc-hit-avatar"));
-    net.appendChild(cfield("기타 명중 (집중 등)", inEtc, "calc-hit-etc"));
+    net.style.gridTemplateColumns = "1fr";
+    const inHit = cnumInput(st.value, { min: "0", step: "1", id: "calc-hit-value", placeholder: "예: 2400", aria: "내 명중 (풀도핑 기준)" });
+    net.appendChild(cfield("내 명중 (풀도핑 기준)", inHit, "calc-hit-value"));
     c1.appendChild(net);
-
-    const hitOut = el("div");
-    c1.appendChild(hitOut);
+    const hitLine = el("p", "calc-result-sub", "");
+    hitLine.style.marginTop = "8px";
+    c1.appendChild(hitLine);
     body.appendChild(c1);
 
-    /* ② 사냥터 비교 */
+    /* ② 사냥터 비교표 */
     const c2 = el("section", "calc-card");
     const h2 = el("div", "calc-card-head");
     h2.appendChild(el("span", "calc-step-no", "2"));
     h2.appendChild(el("span", "calc-step-title", "사냥터 필요 명중 비교"));
+    h2.appendChild(el("span", "calc-step-note", CALC_HIT_GROUNDS.length + "곳"));
     c2.appendChild(h2);
-
-    const gSel = document.createElement("select");
-    gSel.className = "calc-in";
-    gSel.id = "calc-hit-ground";
-    gSel.setAttribute("aria-label", "사냥터 (필요 명중)");
-    const opNone = document.createElement("option");
-    opNone.value = ""; opNone.textContent = "선택";
-    gSel.appendChild(opNone);
-    CALC_HIT_GROUPS.forEach(function (grp) {
-      const og = document.createElement("optgroup");
-      og.label = grp;
-      CALC_HIT_GROUNDS.forEach(function (g) {
-        if (g.group !== grp) return;
-        const op = document.createElement("option");
-        op.value = grp + "/" + g.name;
-        op.textContent = g.name + " (" + calcHitRangeText(g) + ")";
-        if (st.pick === op.value) op.selected = true;
-        og.appendChild(op);
-      });
-      gSel.appendChild(og);
-    });
-    gSel.addEventListener("change", function () { calcState.hit.pick = gSel.value; saveCalcState(); refreshHit(); });
-    c2.appendChild(gSel);
-    c2.appendChild(el("p", "calc-result-sub", "대략적인 명중 조건이라 캐릭터에 따라 실제와 다를 수 있습니다."));
-    const cmpOut = el("div");
-    c2.appendChild(cmpOut);
-    body.appendChild(c2);
-
-    /* ③ 요약표 */
-    const c3 = el("section", "calc-card");
-    const h3 = el("div", "calc-card-head");
-    h3.appendChild(el("span", "calc-step-no", "3"));
-    h3.appendChild(el("span", "calc-step-title", "사냥터별 필요 명중 컷 요약표"));
-    h3.appendChild(el("span", "calc-step-note", "내 명중과 바로 비교돼요"));
-    c3.appendChild(h3);
 
     const tools = el("div", "calc-net calc-hit-tools");
     const inSearch = document.createElement("input");
@@ -10609,10 +10619,11 @@
     const selGroup = cselect([{ v: "전체", t: "전체 구분" }].concat(CALC_HIT_GROUPS.map(function (g) { return { v: g, t: g }; })), st.group, { id: "calc-hit-group", "aria-label": "사냥터 구분" });
     tools.appendChild(cfield("검색", inSearch, "calc-hit-search"));
     tools.appendChild(cfield("구분", selGroup, "calc-hit-group"));
-    c3.appendChild(tools);
+    c2.appendChild(tools);
+    c2.appendChild(el("p", "calc-result-sub", "대략적인 명중 조건이라 캐릭터마다 실제 값은 조금 다를 수 있어요."));
 
     const tableWrap = el("div", "calc-table-wrap");
-    c3.appendChild(tableWrap);
+    c2.appendChild(tableWrap);
     const table = document.createElement("table");
     table.className = "calc-table";
     table.style.minWidth = "0";
@@ -10624,67 +10635,30 @@
     const tbody = document.createElement("tbody");
     table.appendChild(tbody);
     tableWrap.appendChild(table);
-    body.appendChild(c3);
-
-    const src = csource("칭호 명중(새벽의 군주 60 · 이클립스 40 · 룬의 아이들 V 11)은 자동으로 더해져요. 장비·버프 수치는 직접 입력해 보세요.");
-    body.appendChild(src);
+    body.appendChild(c2);
+    body.appendChild(csource("입력값은 이 기기에만 저장돼요."));
 
     function statusOf(hit, g) {
       if (hit >= g.max) return { cls: "ok", label: "충족", diff: "+" + ccomma(hit - g.max) };
-      if (hit >= g.min) return { cls: "soft", label: "최소 컷", diff: "-" + ccomma(g.max - hit) };
+      if (hit >= g.min) return { cls: "soft", label: "최소 컷 충족", diff: "-" + ccomma(g.max - hit) };
       return { cls: "warn", label: "부족", diff: "-" + ccomma(g.min - hit) };
     }
 
     function refreshHit() {
-      const r = calcHitCompute();
-      hitOut.innerHTML = "";
-      const box = el("div", "calc-result");
-      box.style.marginTop = "10px";
-      box.appendChild(el("div", "calc-result-title", "내 명중 = 최종 DEX + 명중 보정 합계"));
-      box.appendChild(el("div", "calc-result-big", ccomma(r.hit)));
-      box.appendChild(el("div", "calc-result-sub", "최종 DEX " + ccomma(r.dex) + " + 명중 보정 " + ccomma(r.bonus)));
-      hitOut.appendChild(box);
-
-      const kv = el("div");
-      kv.style.marginTop = "8px";
-      kv.appendChild(ckv("최종 DEX", ccomma(r.dex)));
-      kv.appendChild(ckv("장비·어빌·부가옵션·시에나 명중", "+" + ccomma(r.gear)));
-      kv.appendChild(ckv("버프 명중 (이자벨·특선 묘약·룬)", "+" + ccomma(r.buff)));
-      kv.appendChild(ckv("칭호 명중" + (r.title.hit ? " (" + r.title.name + ")" : ""), "+" + ccomma(r.title.hit)));
-      kv.appendChild(ckv("아바타 명중", "+" + ccomma(r.avatar)));
-      kv.appendChild(ckv("기타 명중 (집중 등)", "+" + ccomma(r.etc)));
-      kv.appendChild(ckv("명중 보정 합계", ccomma(r.bonus)));
-      kv.appendChild(ckv("내 명중", ccomma(r.hit)));
-      hitOut.appendChild(kv);
-
-      /* ② 비교 */
-      cmpOut.innerHTML = "";
-      const picked = CALC_HIT_GROUNDS.filter(function (g) { return (g.group + "/" + g.name) === st.pick; })[0];
-      if (!picked) {
-        cmpOut.appendChild(el("p", "calc-msg", "사냥터를 고르면 내 명중과 필요 명중을 비교해 드려요."));
+      const hitVal = Math.max(0, cnum(st.value));
+      const hasVal = String(st.value === undefined || st.value === null ? "" : st.value).trim() !== "";
+      hitLine.innerHTML = "";
+      if (hasVal) {
+        hitLine.appendChild(document.createTextNode("지금 내 명중 "));
+        const b = document.createElement("b");
+        b.style.color = "var(--ink-strong)";
+        b.textContent = ccomma(hitVal);
+        hitLine.appendChild(b);
+        hitLine.appendChild(document.createTextNode(" — 아래 표에서 바로 비교해요."));
       } else {
-        const box2 = el("div", "calc-result");
-        box2.style.marginTop = "8px";
-        box2.appendChild(el("div", "calc-result-title", picked.group + " · " + picked.name));
-        const s = statusOf(r.hit, picked);
-        box2.appendChild(el("span", "calc-badge big " + s.cls, s.label === "충족" ? "충족" : s.label === "최소 컷" ? "최소 컷 충족" : "부족"));
-        box2.appendChild(el("div", "calc-result-big", ccomma(r.hit)));
-        let subTxt;
-        if (s.label === "충족") subTxt = "필요 " + calcHitRangeText(picked) + " · 여유 +" + ccomma(r.hit - picked.min);
-        else if (s.label === "최소 컷") subTxt = "필요 " + calcHitRangeText(picked) + " · 권장까지 " + ccomma(picked.max - r.hit) + " 부족";
-        else subTxt = "필요 " + calcHitRangeText(picked) + " · " + (picked.min === picked.max ? ccomma(picked.min - r.hit) : (ccomma(picked.min - r.hit) + "~" + ccomma(picked.max - r.hit))) + " 부족";
-        box2.appendChild(el("div", "calc-result-sub", subTxt));
-        const bar = el("div", "calc-bar");
-        bar.style.marginTop = "8px";
-        const fill = document.createElement("i");
-        fill.style.width = Math.min(100, Math.max(0, picked.max > 0 ? r.hit / picked.max * 100 : 0)).toFixed(1) + "%";
-        fill.style.background = s.cls === "ok" ? "#6f8f7a" : s.cls === "soft" ? "#cf9f53" : "#c98595";
-        bar.appendChild(fill);
-        box2.appendChild(bar);
-        cmpOut.appendChild(box2);
+        hitLine.textContent = "내 명중을 넣으면 아래 " + CALC_HIT_GROUNDS.length + "곳과 바로 비교해 드려요.";
       }
 
-      /* ③ 요약표 */
       const q = String(st.search || "").trim().toLowerCase();
       const rows = CALC_HIT_GROUNDS.filter(function (g) {
         if (st.group && st.group !== "전체" && g.group !== st.group) return false;
@@ -10701,7 +10675,6 @@
         return;
       }
       rows.forEach(function (g) {
-        const s = statusOf(r.hit, g);
         const tr = document.createElement("tr");
         const td0 = document.createElement("td");
         const nm = el("span", "calc-hit-name", g.name);
@@ -10710,23 +10683,24 @@
         tr.appendChild(td0);
         const td1 = document.createElement("td"); td1.textContent = calcHitRangeText(g); tr.appendChild(td1);
         const td2 = document.createElement("td");
-        const badge = document.createElement("span");
-        badge.className = "calc-badge " + s.cls;
-        badge.style.padding = "2px 7px";
-        badge.style.fontSize = "11px";
-        badge.textContent = s.label + " " + s.diff;
-        td2.appendChild(badge);
+        if (!hasVal) {
+          td2.textContent = "–";
+          td2.style.color = "var(--muted)";
+        } else {
+          const s = statusOf(hitVal, g);
+          const badge = document.createElement("span");
+          badge.className = "calc-badge " + s.cls;
+          badge.style.padding = "2px 7px";
+          badge.style.fontSize = "11px";
+          badge.textContent = s.label + " " + s.diff;
+          td2.appendChild(badge);
+        }
         tr.appendChild(td2);
         tbody.appendChild(tr);
       });
     }
 
-    inDex.addEventListener("input", function () { calcState.hit.dex = inDex.value; saveCalcState(); refreshHit(); });
-    inGear.addEventListener("input", function () { calcState.hit.gear = inGear.value; saveCalcState(); refreshHit(); });
-    inBuff.addEventListener("input", function () { calcState.hit.buff = inBuff.value; saveCalcState(); refreshHit(); });
-    inAvatar.addEventListener("input", function () { calcState.hit.avatar = inAvatar.value; saveCalcState(); refreshHit(); });
-    inEtc.addEventListener("input", function () { calcState.hit.etc = inEtc.value; saveCalcState(); refreshHit(); });
-    selTitle.addEventListener("change", function () { calcState.hit.title = selTitle.value; saveCalcState(); refreshHit(); });
+    inHit.addEventListener("input", function () { calcState.hit.value = inHit.value; saveCalcState(); refreshHit(); });
     inSearch.addEventListener("input", function () { calcState.hit.search = inSearch.value; saveCalcState(); refreshHit(); });
     selGroup.addEventListener("change", function () { calcState.hit.group = selGroup.value; saveCalcState(); refreshHit(); });
     refreshHit();
@@ -10859,7 +10833,7 @@
     const h2 = el("div", "calc-card-head");
     h2.appendChild(el("span", "calc-step-no", "2"));
     h2.appendChild(el("span", "calc-step-title", "획득처"));
-    h2.appendChild(el("span", "calc-step-note", "고른 곳에서 하루에 받는 재료로 날짜를 셉니다"));
+    h2.appendChild(el("span", "calc-step-note", "매일 도는 곳 고르면 며칠 걸리는지 세어 드려요"));
     c2.appendChild(h2);
     const srcWrap = el("div", "calc-seg");
     CALC_ETA_SOURCES.forEach(function (s) {
@@ -10932,7 +10906,7 @@
       out.appendChild(list);
 
       if (r.unknown.length) {
-        const note = el("p", "calc-result-sub", "일수 계산에서 빠지는 재료(하루 획득량 정보 없음): " + r.unknown.map(function (u) { return u.name + " " + ccomma(u.need) + "개"; }).join(" · "));
+        const note = el("p", "calc-result-sub", "하루 획득량을 몰라서 일수에서 뺀 재료: " + r.unknown.map(function (u) { return u.name + " " + ccomma(u.need) + "개"; }).join(" · "));
         note.style.marginTop = "8px";
         out.appendChild(note);
       }
@@ -10973,22 +10947,29 @@
 
   /* =========================================================
      🧪 시뮬 탭 — 인크립트 · 코어 강화 · 신조 렐릭 · 시에나 증폭 · 시에나 기운 · 에이라의 망치
-     · 모든 계산·시뮬은 이 브라우저 안에서만 돈다 (서버 · DB · 외부 요청 없음)
+     · 모든 계산·시뮬은 이 브라우저 안에서만 돈다 (외부 요청 없음)
      · 입력값은 이 기기 localStorage(hikone_sim_v1)에만 저장된다
      ========================================================= */
   const SIM_STORE_KEY = "hikone_sim_v1";
   const SIM_TOOLS = [
-    { id: "enc", icon: "✨", label: "인크립트" },
-    { id: "core", icon: "🔮", label: "코어 강화" },
-    { id: "relic", icon: "📿", label: "신조 렐릭" },
-    { id: "siena", icon: "⚡", label: "시에나 증폭" },
-    { id: "aura", icon: "🍃", label: "시에나 기운" },
-    { id: "hammer", icon: "🔨", label: "에이라의 망치" }
+    { id: "redist", icon: "assets/sim-redist.png", label: "재분배" },
+    { id: "enc", icon: "assets/sim-enc.png", label: "인크립트" },
+    { id: "core", icon: "assets/sim-core.png", label: "코어 강화" },
+    { id: "relic", icon: "assets/sim-relic.png", label: "신조 렐릭" },
+    { id: "siena", icon: "assets/sim-siena.png", label: "시에나 증폭" },
+    { id: "aura", icon: "assets/sim-aura.png", label: "시에나 기운" },
+    { id: "hammer", icon: "assets/sim-hammer.png", label: "에이라의 망치" }
   ];
 
   function simDefaults() {
     return {
       tool: "enc",
+      redist: {
+        char: "abrill", type: "mong", level: "310", crystal: "60",
+        base: { STAB: "3", HACK: "4", INT: "1", DEF: "2", MR: "1", DEX: "3", AGI: "2" },
+        init: { STAB: "2", HACK: "1", INT: "2", DEF: "2", MR: "3", DEX: "2", AGI: "1" },
+        target: { STAB: "3", HACK: "310", INT: "1", DEF: "2", MR: "1", DEX: "310", AGI: "80" }
+      },
       enc: { ink: "vianu", pay: "seed", discount: false, cost: "666", scroll: "20000", cur: "0", target: "10" },
       core: { type: "abyss", pay: "seed", stat: "main", hasDust: false, discount: false, start: "0", target: "24", box: "0" },
       relic: { part: "pendant", pay: "seed", cur: "0", target: "20", diff: "20", rateOpt: "0", bonusOpt: "0" },
@@ -11004,7 +10985,7 @@
       if (!raw) return d;
       const s = JSON.parse(raw);
       if (!s || typeof s !== "object") return d;
-      ["enc", "core", "relic", "siena", "aura", "hammer"].forEach(function (k) {
+      ["redist", "enc", "core", "relic", "siena", "aura", "hammer"].forEach(function (k) {
         if (s[k] && typeof s[k] === "object") d[k] = Object.assign(d[k], s[k]);
       });
       if (typeof s.tool === "string" && SIM_TOOLS.some(function (t) { return t.id === s.tool; })) d.tool = s.tool;
@@ -11152,7 +11133,8 @@
     if (!simBodyNode) return;
     simBodyNode.innerHTML = "";
     const tool = simState.tool;
-    if (tool === "core") renderSimCore(simBodyNode);
+    if (tool === "redist") renderSimRedist(simBodyNode);
+    else if (tool === "core") renderSimCore(simBodyNode);
     else if (tool === "relic") renderSimRelic(simBodyNode);
     else if (tool === "siena") renderSimSiena(simBodyNode);
     else if (tool === "aura") renderSimAura(simBodyNode);
@@ -11169,7 +11151,7 @@
   function renderSimTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(el("div", "calc-intro-title", "🧪 히코네가족 시뮬레이터"));
+    intro.appendChild(calcIntroTitle("히코네가족 시뮬레이터", "assets/tab-sim.png"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -11182,7 +11164,7 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", t.id === simState.tool ? "true" : "false");
       b.dataset.simTool = t.id;
-      b.appendChild(el("span", null, t.icon));
+      b.appendChild(calcPillIcon(t.icon));
       b.appendChild(document.createTextNode(t.label));
       b.addEventListener("click", function () {
         simState.tool = t.id;
@@ -11222,6 +11204,8 @@
 
   function renderSimEnc(body) {
     const st = simState.enc;
+    if (st.ink !== "eta") st.ink = "vianu";
+    if (st.pay !== "elso") st.pay = "seed";
     const isEta = st.ink === "eta";
     const isElso = st.pay === "elso";
     const unitName = isElso ? "엘소" : "만원";
@@ -12110,7 +12094,7 @@
 
     const cfg = el("section", "calc-card");
     cfg.appendChild(simHead(1, "설정"));
-    cfg.appendChild(el("p", "sim-note", "여기에서 떴다고 게임에서도 뜨진 않아요."));
+    cfg.appendChild(el("p", "sim-note", "재미로만 봐 주세요! 인게임 확률은 달라요 🎲"));
 
     cfg.appendChild(simSegRow([{ id: "3", label: "시에나 3단계" }, { id: "7", label: "시에나 7단계" }, { id: "10", label: "시에나 10단계" }], st.stage, function (id) {
       st.stage = id; saveSimState(); drawSimTool();
@@ -12518,7 +12502,7 @@
     const incNote = stat === "hybrid" ? "찌르기 · 베기 · 물리 복합 공격력이 함께 더해져요."
       : stat === "mhack" ? "베기 · 마법 공격력 · 마법 베기 공격력이 함께 더해져요." : "";
     if (incNote) cfg.appendChild(el("p", "sim-note", incNote));
-    cfg.appendChild(el("p", "sim-note", "잠근 줄은 그대로 남고, 잠그지 않은 줄은 한 번에 다시 굴러가요. 잠금 k개면 시드 100만×(k+1) + 망치 (k÷2 내림+1)개가 들어요."));
+    cfg.appendChild(el("p", "sim-note", "잠근 줄은 그대로 남고, 안 잠근 줄은 한 번에 다시 굴러가요. k개를 잠그면 시드 100만×(k+1) + 망치 (k÷2 내림+1)개가 들어요."));
 
     const out = el("section", "calc-card");
     out.appendChild(simHead(2, "결과"));
@@ -12682,6 +12666,269 @@
     draw();
   }
 
+
+  /* =========================================================
+     ⑦ 재분배 — 레벨업 포인트·시엔 보정으로 목표 스탯까지
+     · 레벨업 포인트: Lv 2~6 2개 · 7~22 3개 · 23~48 4개 · 49~80 5개 · 81~129 6개
+       130~175 7개 · 176~235 8개 · 236~265 9개 · 266~290 12개 · 291~310 15개
+     · 주 스탯은 레벨업마다 +1(확정), 보조 스탯은 시엔 확률만큼 +1
+     · 한 칸 올리는 데 드는 레벨업 포인트 = 초기 필요 포인트 + floor((스탯×5 + 레벨) ÷ 125)
+     · 100% 브라우저 안에서만 계산 (외부 요청 없음)
+     ========================================================= */
+  const SIM_REDIST_STATS = ["STAB", "HACK", "INT", "DEF", "MR", "DEX", "AGI"];
+  const SIM_REDIST_BANDS = [
+    [1, 6, 2], [7, 22, 3], [23, 48, 4], [49, 80, 5], [81, 129, 6],
+    [130, 175, 7], [176, 235, 8], [236, 265, 9], [266, 290, 12], [291, 310, 15]
+  ];
+  const SIM_REDIST_CHARS = {
+    abrill: { name: "클라리체 아브릴 · 마력활성", base: { STAB: 3, HACK: 4, INT: 1, DEF: 2, MR: 1, DEX: 3, AGI: 2 }, init: { STAB: 2, HACK: 1, INT: 2, DEF: 2, MR: 3, DEX: 2, AGI: 1 } },
+    lucian: { name: "루시안 · 물리복합", base: { STAB: 4, HACK: 3, INT: 1, DEF: 2, MR: 1, DEX: 2, AGI: 2 }, init: { STAB: 1, HACK: 1, INT: 3, DEF: 2, MR: 3, DEX: 2, AGI: 2 } },
+    calts: { name: "칼츠 · 베기", base: { STAB: 3, HACK: 4, INT: 1, DEF: 3, MR: 1, DEX: 2, AGI: 1 }, init: { STAB: 2, HACK: 1, INT: 3, DEF: 1, MR: 3, DEX: 2, AGI: 2 } },
+    sivellin: { name: "시벨린 · 찌르기", base: { STAB: 5, HACK: 2, INT: 1, DEF: 3, MR: 1, DEX: 2, AGI: 1 }, init: { STAB: 1, HACK: 2, INT: 3, DEF: 1, MR: 3, DEX: 2, AGI: 2 } },
+    mila: { name: "밀라 · 베기", base: { STAB: 2, HACK: 4, INT: 1, DEF: 1, MR: 2, DEX: 3, AGI: 2 }, init: { STAB: 2, HACK: 1, INT: 3, DEF: 2, MR: 3, DEX: 1, AGI: 2 } },
+    isolet: { name: "이솔렛 · 티엘라", base: { STAB: 3, HACK: 5, INT: 1, DEF: 2, MR: 1, DEX: 2, AGI: 2 }, init: { STAB: 3, HACK: 1, INT: 3, DEF: 1, MR: 2, DEX: 1, AGI: 2 } },
+    ticiel: { name: "티치엘 · 공격형", base: { STAB: 1, HACK: 2, INT: 4, DEF: 1, MR: 3, DEX: 2, AGI: 2 }, init: { STAB: 3, HACK: 2, INT: 2, DEF: 3, MR: 1, DEX: 1, AGI: 2 } },
+    benya: { name: "벤야 · 영령계", base: { STAB: 2, HACK: 4, INT: 1, DEF: 3, MR: 3, DEX: 2, AGI: 2 }, init: { STAB: 3, HACK: 1, INT: 3, DEF: 1, MR: 2, DEX: 2, AGI: 2 } }
+  };
+  const SIM_REDIST_TYPES = [
+    { id: "mong", name: "몽플레이네 검술", main: ["HACK"], sub: "DEX" },
+    { id: "common", name: "공통계열", main: ["DEX"], sub: "AGI" },
+    { id: "sword", name: "검계열", main: ["STAB"], sub: "DEX" },
+    { id: "blade", name: "도계열", main: ["HACK"], sub: "DEF" },
+    { id: "anaroz", name: "아나로즈 마력 활용", main: ["HACK"], sub: "DEF" },
+    { id: "magic", name: "마법계열", main: ["INT"], sub: "DEX" },
+    { id: "holy", name: "성직계", main: ["MR"], sub: "INT" },
+    { id: "phys", name: "물리복합 (STAB·HACK 1:1)", main: ["STAB", "HACK"], sub: "" },
+    { id: "mhack", name: "마법베기 (INT·HACK 1:1)", main: ["INT", "HACK"], sub: "" }
+  ];
+  const SIM_REDIST_CRYSTALS = [
+    { id: "50", name: "사용 안 함 (50%)", p: 0.5 },
+    { id: "55", name: "시엔 크리스탈 (55%)", p: 0.55 },
+    { id: "60", name: "해방된 시엔 크리스탈 (60%)", p: 0.6 },
+    { id: "70", name: "웅축된 시엔 크리스탈 (70%)", p: 0.7 },
+    { id: "100", name: "완전한 시엔 크리스탈 (100%)", p: 1 }
+  ];
+  function simRedistBand(lv) {
+    for (let i = 0; i < SIM_REDIST_BANDS.length; i++) {
+      const b = SIM_REDIST_BANDS[i];
+      if (lv >= b[0] && lv <= b[1]) return b[2];
+    }
+    return 0;
+  }
+  function simRedistPointsUpTo(lv) {
+    let t = 0;
+    for (let i = 2; i <= lv; i++) t += simRedistBand(i);
+    return t;
+  }
+  function simRedistType(id) {
+    return SIM_REDIST_TYPES.filter(function (t) { return t.id === id; })[0] || SIM_REDIST_TYPES[0];
+  }
+  function simRedistCrystal(id) {
+    return SIM_REDIST_CRYSTALS.filter(function (c) { return c.id === id; })[0] || SIM_REDIST_CRYSTALS[0];
+  }
+  /* Lv 2~L 까지 주 스탯 보정이 몇 번씩 들어가는지 (단일 주 스탯은 매 레벨 +1, 복합은 1:1로 번갈아 +1) */
+  function simRedistMainCounts(type, L) {
+    const out = {};
+    SIM_REDIST_STATS.forEach(function (s) { out[s] = 0; });
+    if (!type || !type.main || !type.main.length) return out;
+    if (type.main.length === 1) { out[type.main[0]] = Math.max(0, L - 1); return out; }
+    for (let lv = 2; lv <= L; lv++) out[type.main[(lv - 2) % type.main.length]] += 1;
+    return out;
+  }
+  function simRedistMap(raw) {
+    const out = {};
+    SIM_REDIST_STATS.forEach(function (s) { out[s] = Math.max(0, simInt(raw ? raw[s] : 0)); });
+    return out;
+  }
+  function simRedistTrial(type, crystal, L, base, init, target) {
+    const st = {};
+    SIM_REDIST_STATS.forEach(function (s) { st[s] = base[s]; });
+    const totals = simRedistMainCounts(type, L);
+    const mainSoFar = {};
+    SIM_REDIST_STATS.forEach(function (s) { mainSoFar[s] = 0; });
+    let points = 0, subHits = 0, alloc = 0;
+    const p = crystal.p;
+    for (let lv = 2; lv <= L; lv++) {
+      points += simRedistBand(lv);
+      if (type.main.length === 1) { st[type.main[0]]++; mainSoFar[type.main[0]]++; }
+      else if (type.main.length > 1) {
+        const m = type.main[(lv - 2) % type.main.length];
+        st[m]++; mainSoFar[m]++;
+      }
+      if (type.sub && Math.random() < p) { st[type.sub]++; subHits++; }
+      /* 가진 레벨업 포인트로 목표에 모자란 스탯을 싼 것부터 하나씩 올린다.
+         앞으로 들어올 주 스탯 보정은 미리 빼 두어 목표를 넘겨 버리지 않게 한다. */
+      for (let guard = 0; guard < 400; guard++) {
+        let bestS = null, bestCost = Infinity;
+        for (let i = 0; i < SIM_REDIST_STATS.length; i++) {
+          const s = SIM_REDIST_STATS[i];
+          const tg = target[s];
+          if (!(tg > 0)) continue;
+          const futureMain = totals[s] - mainSoFar[s];
+          const nextVal = st[s] + 1;
+          if (nextVal + futureMain > tg) continue;
+          const c = init[s] + Math.floor((nextVal * 5 + lv) / 125);
+          if (c < bestCost) { bestCost = c; bestS = s; }
+        }
+        if (bestS === null || points < bestCost) break;
+        points -= bestCost;
+        st[bestS] += 1;
+        alloc += 1;
+      }
+    }
+    let ok = true;
+    SIM_REDIST_STATS.forEach(function (s) {
+      const tg = target[s];
+      if (tg > 0 && st[s] < tg) ok = false;
+    });
+    return { st: st, ok: ok, leftover: points, subHits: subHits, alloc: alloc };
+  }
+  function simRedistEvaluate(type, crystal, L, base, init, target) {
+    const N = 1000;
+    const avgFinal = {};
+    SIM_REDIST_STATS.forEach(function (s) { avgFinal[s] = 0; });
+    let success = 0, sumLeft = 0, sumSub = 0, sumAlloc = 0;
+    for (let i = 0; i < N; i++) {
+      const r = simRedistTrial(type, crystal, L, base, init, target);
+      if (r.ok) success++;
+      sumLeft += r.leftover;
+      sumSub += r.subHits;
+      sumAlloc += r.alloc;
+      SIM_REDIST_STATS.forEach(function (s) { avgFinal[s] += r.st[s]; });
+    }
+    SIM_REDIST_STATS.forEach(function (s) { avgFinal[s] = avgFinal[s] / N; });
+    return {
+      N: N, success: success, avgLeft: sumLeft / N, avgSub: sumSub / N, avgAlloc: sumAlloc / N,
+      avgFinal: avgFinal, mainCounts: simRedistMainCounts(type, L), totalPoints: simRedistPointsUpTo(L)
+    };
+  }
+
+  function renderSimRedist(body) {
+    const st = simState.redist;
+    if (st.char !== "custom" && !SIM_REDIST_CHARS[st.char]) st.char = "abrill";
+    if (!st.base || typeof st.base !== "object") st.base = {};
+    if (!st.init || typeof st.init !== "object") st.init = {};
+    if (!st.target || typeof st.target !== "object") st.target = {};
+    SIM_REDIST_STATS.forEach(function (s) {
+      if (st.base[s] === undefined) st.base[s] = "0";
+      if (st.init[s] === undefined) st.init[s] = "0";
+      if (st.target[s] === undefined) st.target[s] = "0";
+    });
+    const type = simRedistType(st.type);
+    const crystal = simRedistCrystal(st.crystal);
+    let runTimer = null;
+    function scheduleRun() {
+      if (runTimer) clearTimeout(runTimer);
+      runTimer = setTimeout(run, 150);
+    }
+
+    const cfg = el("section", "calc-card");
+    cfg.appendChild(simHead(1, "설정"));
+    cfg.appendChild(el("p", "sim-note", "레벨업 포인트와 시엔 보정으로 목표 스탯까지 갈 수 있는지 계산해요."));
+
+    const charOpts = Object.keys(SIM_REDIST_CHARS).map(function (k) { return { v: k, t: SIM_REDIST_CHARS[k].name }; });
+    charOpts.push({ v: "custom", t: "직접 입력" });
+    const row1 = el("div", "sim-row");
+    row1.appendChild(simSelectField("캐릭터", charOpts, st.char, function (v) {
+      st.char = v;
+      if (v !== "custom" && SIM_REDIST_CHARS[v]) {
+        SIM_REDIST_STATS.forEach(function (s) {
+          st.base[s] = String(SIM_REDIST_CHARS[v].base[s]);
+          st.init[s] = String(SIM_REDIST_CHARS[v].init[s]);
+        });
+      }
+      saveSimState(); drawSimTool();
+    }, { aria: "캐릭터" }));
+    row1.appendChild(simNumField("레벨 (1~310)", st.level, function (v) { st.level = v; saveSimState(); scheduleRun(); }, { min: 1, max: 310, id: "sim-redist-level" }));
+    cfg.appendChild(row1);
+
+    const row2 = el("div", "sim-row");
+    row2.appendChild(simSelectField("스킬 계열", SIM_REDIST_TYPES.map(function (t) { return { v: t.id, t: t.name }; }), type.id, function (v) {
+      st.type = v; saveSimState(); drawSimTool();
+    }, { aria: "스킬 계열" }));
+    row2.appendChild(simSelectField("시엔 크리스탈", SIM_REDIST_CRYSTALS.map(function (c) { return { v: c.id, t: c.name }; }), crystal.id, function (v) {
+      st.crystal = v; saveSimState(); run();
+    }, { aria: "시엔 크리스탈" }));
+    cfg.appendChild(row2);
+    cfg.appendChild(el("p", "sim-note",
+      type.name + " — 주 스탯 " + type.main.join("·") + (type.sub ? " · 보조 스탯 " + type.sub : " · 보조 스탯 없음") +
+      " (레벨업마다 주 스탯 +1 확정" + (type.sub ? " · 보조 스탯은 " + Math.round(crystal.p * 100) + "% 확률로 +1" : "") + ")"));
+
+    function statGrid(title, map, idPrefix, onInput) {
+      cfg.appendChild(el("p", "sim-stat-head", title));
+      const grid = el("div", "sim-stat-grid");
+      SIM_REDIST_STATS.forEach(function (s) {
+        const inp = cnumInput(map[s], { min: "0", step: "1", aria: title + " " + s });
+        inp.id = idPrefix + s;
+        inp.addEventListener("input", function () { map[s] = inp.value; saveSimState(); scheduleRun(); });
+        grid.appendChild(cfield(s, inp, inp.id));
+      });
+      cfg.appendChild(grid);
+    }
+    statGrid("기본 스탯", st.base, "sim-redist-base-", null);
+    statGrid("초기 필요 포인트", st.init, "sim-redist-init-", null);
+    statGrid("목표 스탯", st.target, "sim-redist-target-", null);
+    cfg.appendChild(el("p", "sim-note", "기본 스탯·초기 필요 포인트는 2023년 공개 정리 자료 기준이에요. 게임이 바뀌었으면 숫자를 직접 고쳐 주세요."));
+    cfg.appendChild(el("p", "sim-note", "실제 재분배는 중간에 스킬 계열을 바꾸기도 해요. 여기서는 고른 계열 하나를 레벨 끝까지 유지한다고 보고 계산해요."));
+
+    const out = el("section", "calc-card");
+    out.appendChild(simHead(2, "결과"));
+    const outBody = el("div");
+    out.appendChild(outBody);
+    body.appendChild(cfg);
+    body.appendChild(out);
+    body.appendChild(csource("레벨업 포인트·시엔 보정·필요 포인트 공식으로 계산했어요. 실제 게임 결과와 조금 다를 수 있어요."));
+
+    function run() {
+      if (!outBody) return;
+      const lvNow = Math.max(1, Math.min(310, simInt(st.level) || 1));
+      const baseMap = simRedistMap(st.base);
+      const initMap = simRedistMap(st.init);
+      const targetMap = simRedistMap(st.target);
+      const r = simRedistEvaluate(type, crystal, lvNow, baseMap, initMap, targetMap);
+      outBody.innerHTML = "";
+
+      const head = el("div", "calc-result-title");
+      head.appendChild(el("span", "sim-badge", type.name));
+      head.appendChild(document.createTextNode("Lv " + lvNow + " · " + crystal.name));
+      outBody.appendChild(head);
+
+      const rate = r.success / r.N * 100;
+      const rateText = (r.success === 0 || r.success === r.N ? rate.toFixed(0) : rate.toFixed(1)) + "%";
+      const mainTotal = SIM_REDIST_STATS.reduce(function (a, s) { return a + r.mainCounts[s]; }, 0);
+      outBody.appendChild(simTiles([
+        { label: "목표 달성 확률 (" + r.N + "번 시뮬)", value: rateText, total: rate >= 90 },
+        { label: "레벨업 포인트 합계", value: simFmt(r.totalPoints, 0) + "개" },
+        { label: "주 스탯 보정 (확정)", value: "+" + simFmt(mainTotal, 0) },
+        { label: "보조 스탯 보정 (평균)", value: type.sub ? "+" + simFmt(r.avgSub, 1) : "없음" },
+        { label: "시엔 크리스탈", value: crystal.id === "50" ? "사용 안 함" : simFmt(lvNow - 1, 0) + "개" },
+        { label: "평균 남는 포인트", value: simFmt(Math.round(r.avgLeft), 0) + "개", wide: true }
+      ]));
+
+      if (r.success === 0) {
+        outBody.appendChild(el("p", "sim-note", "이 조건으로는 목표가 조금 세요. 목표 스탯을 낮추거나 레벨을 올려 보세요."));
+      }
+
+      const rows = SIM_REDIST_STATS.map(function (s) {
+        const main = r.mainCounts[s];
+        const subAvg = type.sub === s ? r.avgSub : 0;
+        const finalAvg = r.avgFinal[s];
+        const allocAvg = Math.max(0, finalAvg - baseMap[s] - main - subAvg);
+        const tg = targetMap[s];
+        let verdict;
+        if (!(tg > 0)) verdict = "–";
+        else if (finalAvg >= tg) verdict = "충족";
+        else verdict = "부족 -" + simFmt(Math.ceil(tg - finalAvg), 0);
+        return [s, simFmt(baseMap[s], 0), "+" + simFmt(main, 0), "+" + simFmt(subAvg, 1),
+          simFmt(allocAvg, 1), simFmt(finalAvg, 1), tg > 0 ? simFmt(tg, 0) : "–", verdict];
+      });
+      outBody.appendChild(simTable(["스탯", "기본", "주 보정", "보조 보정", "분배(평균)", "최종(평균)", "목표", "판정"], rows));
+      outBody.appendChild(el("p", "sim-note", "확률은 1,000번 굴려 본 비율이라 계산할 때마다 조금씩 달라져요. 목표 스탯은 '이상'이면 달성으로 봐요."));
+      outBody.appendChild(el("p", "sim-note", "보조 스탯 보정은 확률이라, 목표를 채운 뒤에도 더 붙으면 최종 스탯이 목표보다 조금 더 올라갈 수 있어요."));
+    }
+
+    run();
+  }
 
   /* ---------- 초기화 ---------- */
   bindOpenChatPw();
