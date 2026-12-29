@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>하이아칸 · 히코네가족</title>
-<meta name="description" content="테일즈위버 하이아칸 서버 히코네가족 홈페이지 - 파티모집, 공략, 자유게시판, 이벤트 추첨·투표">
+<meta name="description" content="테일즈위버 하이아칸 서버 히코네가족 홈페이지 - 파티모집, 자유게시판, 이벤트 추첨·투표">
 <meta property="og:type" content="website">
 <meta property="og:title" content="하이아칸 · 히코네가족">
-<meta property="og:description" content="파티모집 · 공략 · 자유게시판 · 이벤트 — 아이디 입력하고 바로 파티 신청하세요!">
+<meta property="og:description" content="파티모집 · 자유게시판 · 이벤트 — 아이디 입력하고 바로 파티 신청하세요!">
 <meta property="og:url" content="https://hikone-club.github.io/hikone-club/">
 <meta property="og:site_name" content="히코네가족">
 <meta property="og:image" content="https://hikone-club.github.io/hikone-club/assets/og-cover.png">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="하이아칸 · 히코네가족">
-<meta name="twitter:description" content="파티모집 · 공략 · 자유게시판 · 이벤트 — 아이디 입력하고 바로 파티 신청하세요!">
+<meta name="twitter:description" content="파티모집 · 자유게시판 · 이벤트 — 아이디 입력하고 바로 파티 신청하세요!">
 <meta name="twitter:image" content="https://hikone-club.github.io/hikone-club/assets/og-cover.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/club-icon-192.png?v=club2">
 <link rel="shortcut icon" type="image/png" href="assets/club-icon-192.png?v=club2">
@@ -576,12 +576,12 @@
     transition: transform .16s ease, background .16s ease, color .16s ease, box-shadow .16s ease;
   }
 
-  .nav-tab:nth-child(1) { --tab-accent: #d9a35f; }
-  .nav-tab:nth-child(2) { --tab-accent: #d69aa8; }
-  .nav-tab:nth-child(3) { --tab-accent: #8fae97; }
-  .nav-tab:nth-child(4) { --tab-accent: #9d92c2; }
-  .nav-tab:nth-child(5) { --tab-accent: #c99578; }
-  .nav-tab:nth-child(6) { --tab-accent: #8aa86a; }
+  /* 탭 강조색은 순서가 아니라 탭 이름에 묶는다 — 탭이 빠져도 남은 탭 색이 그대로다 */
+  .nav-tab[data-tab="notice"] { --tab-accent: #d9a35f; }
+  .nav-tab[data-tab="party"] { --tab-accent: #d69aa8; }
+  .nav-tab[data-tab="free"] { --tab-accent: #9d92c2; }
+  .nav-tab[data-tab="event"] { --tab-accent: #c99578; }
+  .nav-tab[data-tab="newbie"] { --tab-accent: #8aa86a; }
 
   .nav-tab::before {
     content: "";
@@ -1871,7 +1871,7 @@
 
   .notice-banner .more { flex: 0 0 auto; font-size: 11px; color: #b09a70; }
 
-  /* ---------- 공략 · 자유 글 ---------- */
+  /* ---------- 자유 글 ---------- */
   .post-body {
     margin: 10px 0 12px;
     font-size: 14px;
@@ -3788,11 +3788,11 @@
       font-size: 16px;
     }
 
-    /* 6개 탭이 좁은 폰에서도 가로 스크롤 없이 한 줄에 들어가도록 균등 그리드
+    /* 5개 탭이 좁은 폰에서도 가로 스크롤 없이 한 줄에 들어가도록 균등 그리드
        — 한 칸이 좁아 글자와 아이콘을 위아래로 쌓아 겹침·말줄임을 막는다 */
     .nav-tabs {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 4px;
       margin: 20px 0 12px;
     }
@@ -4088,11 +4088,6 @@
             <span class="tab-label">파티모집</span>
             <span class="tab-count" id="count-party">0</span>
           </button>
-          <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false">
-            <span class="tab-ico" aria-hidden="true">📖</span>
-            <span class="tab-label">공략</span>
-            <span class="tab-count" id="count-guide">0</span>
-          </button>
           <button class="nav-tab" data-tab="free" role="tab" aria-selected="false">
             <span class="tab-ico" aria-hidden="true">💬</span>
             <span class="tab-label">자유</span>
@@ -4235,7 +4230,6 @@
     { key: "기타", short: "기타", defaultMax: 8 }
   ];
 
-  const GUIDE_CATS = ["뉴비/복귀", "육성/스펙"];
   const FREE_TAGS = ["수다", "스샷/자랑", "질문", "거래/나눔"];
 
   /* 미리보기 모드에서만 쓰는 예시 데이터입니다.
@@ -4258,25 +4252,13 @@
       }
     },
     {
-      kind: "guide",
-      data: {
-        id: "seed-guide-1",
-        category: "뉴비/복귀",
-        title: "아페티리아 일반 입장 조건 & 준비물 정리",
-        author: "히코네",
-        body: "Lv.310 이상, 상실의 섬 '가짜 피넛 교수' 퀘스트 완료 시 입장 가능(1~8인).\n고체연/고방마 챙기고 클럽원끼리 편하게 돌아요!",
-        createdAt: "2026-12-08T03:00:00Z",
-        comments: []
-      }
-    },
-    {
       kind: "free",
       data: {
         id: "seed-free-1",
         tag: "수다",
         title: "히코네가족 홈페이지 열었어요!",
         author: "히코네",
-        body: "파티모집 탭에서 캐릭터 아이디 적고 신청 누르면 바로 명단에 들어갑니다. 공략이랑 수다도 편하게 남겨 주세요!",
+        body: "파티모집 탭에서 캐릭터 아이디 적고 신청 누르면 바로 명단에 들어갑니다. 수다도 편하게 남겨 주세요!",
         createdAt: "2026-12-08T03:00:00Z",
         likes: 1,
         comments: []
@@ -4286,11 +4268,12 @@
 
   /* ---------- 상태 ---------- */
   /* stats 는 화면 목록에 절대 쓰지 않는 고정 통계 행(방문자 수)만 담는다.
-     파티·공략·자유·공지·이벤트 렌더는 모두 listOf("party") 처럼 종류를 콕 집어 쓰므로 섞이지 않는다. */
-  const cache = { party: new Map(), guide: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map(), links: new Map() };
+     파티·자유·공지·이벤트 렌더는 모두 listOf("party") 처럼 종류를 콕 집어 쓰므로 섞이지 않는다.
+     공략(guide) 탭은 없앴으니 캐시에도 넣지 않는다 — DB에 남아 있는 guide 행은 읽지도 지우지도 않는다. */
+  const cache = { party: new Map(), free: new Map(), raffle: new Map(), poll: new Map(), notice: new Map(), stats: new Map(), links: new Map() };
 
   /* 탭 식별자 — data-tab 값과 같다. '안내' 탭은 예전 이름 그대로 newbie 를 쓴다 */
-  const TAB_IDS = ["notice", "party", "guide", "free", "event", "newbie"];
+  const TAB_IDS = ["notice", "party", "free", "event", "newbie"];
 
   /* 이 기기에서 처음 열었을 때만 '🌱 안내' 탭부터 보여 준다.
      방문 통계 키(hikone_visited_date)와는 다른 키라서 통계에는 영향이 없다. */
@@ -4322,7 +4305,6 @@
   let partyStatus = sessionStorage.getItem("hikone_party_status") || "all";
   let partyDay = sessionStorage.getItem("hikone_party_day") || "";
   let weekOffset = parseInt(sessionStorage.getItem("hikone_week_offset"), 10) || 0;
-  let guideFilter = sessionStorage.getItem("hikone_guide_filter") || "전체";
   let freeFilter = sessionStorage.getItem("hikone_free_filter") || "전체";
   let confirmDeleteId = null;
   let lastSignature = "";
@@ -4404,20 +4386,6 @@
       }
     });
     localStorage.setItem(LS_SEEDED, "1");
-  }
-
-  /* 예전에 넣어 둔 예시 공략의 카테고리 이름만 최신 목록에 맞춰 준다 */
-  function migratePreviewSeed() {
-    const key = LS_PREFIX + "guide:seed-guide-1";
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return;
-      const item = JSON.parse(raw);
-      if (!item || item.id !== "seed-guide-1") return;
-      if (GUIDE_CATS.indexOf(item.category) >= 0) return;
-      item.category = GUIDE_CATS[0];
-      localStorage.setItem(key, JSON.stringify(item));
-    } catch (e) { /* ignore broken seed */ }
   }
 
   async function putItem(kind, data) {
@@ -4912,7 +4880,7 @@
   }
 
   /* ---------- 내가 넣은 것만 지우기 (이 기기 기록) ----------
-     이 기기에서 직접 만든 파티·공략·자유글·투표의 id와,
+     이 기기에서 직접 만든 파티·자유글·투표의 id와,
      이 기기에서 신청한 파티 자리(partyId + 이름)를 남겨 둔다.
      새로고침하거나 다음 날 다시 열어도 그대로 남는다. */
   const MY_ITEMS_KEY = "hikone_my_items";
@@ -5506,7 +5474,6 @@
     document.getElementById("count-party").textContent = String(
       listOf("party").filter(isPartyOpen).length
     );
-    document.getElementById("count-guide").textContent = String(listOf("guide").length);
     document.getElementById("count-free").textContent = String(listOf("free").length);
     document.getElementById("count-event").textContent = String(
       listOf("poll").filter(function (p) { return !p.closed; }).length +
@@ -5574,7 +5541,6 @@
     main.innerHTML = "";
     if      (activeTab === "notice") renderNoticeTab(main);
     else if (activeTab === "party") renderPartyTab(main);
-    else if (activeTab === "guide") renderGuideTab(main);
     else if (activeTab === "free") renderFreeTab(main);
     else if (activeTab === "newbie") renderNewbieTab(main);
     else renderEventTab(main);
@@ -6468,42 +6434,6 @@
     modal.classList.add("open");
   }
 
-  function renderGuideTab(root) {
-    const bar = el("div", "section-bar");
-    const scroll = el("div", "chips-scroll");
-    ["전체"].concat(GUIDE_CATS).forEach(function (cat) {
-      const chip = el("button", "chip" + (guideFilter === cat ? " active" : ""), cat);
-      chip.type = "button";
-      chip.addEventListener("click", function () {
-        guideFilter = cat;
-        sessionStorage.setItem("hikone_guide_filter", cat);
-        render();
-      });
-      scroll.appendChild(chip);
-    });
-
-    const addBtn = el("button", "btn btn-primary", "+ 공략 쓰기");
-    addBtn.type = "button";
-    addBtn.addEventListener("click", openGuideModal);
-
-    bar.appendChild(scroll);
-    bar.appendChild(addBtn);
-    root.appendChild(bar);
-
-    const posts = listOf("guide").filter(function (g) {
-      return guideFilter === "전체" || g.category === guideFilter;
-    });
-
-    if (posts.length === 0) {
-      root.appendChild(el("div", "empty-state", "등록된 공략이 아직 없어요. 첫 공략을 남겨 보세요!"));
-      return;
-    }
-
-    const grid = el("div", "card-grid");
-    posts.forEach(function (post) { grid.appendChild(buildBoardCard("guide", post, post.category)); });
-    root.appendChild(grid);
-  }
-
   function renderFreeTab(root) {
     const bar = el("div", "section-bar");
     const scroll = el("div", "chips-scroll");
@@ -6906,7 +6836,7 @@
       { em: "💌 초대 링크 공유" }, "를 누르면 단톡방에 붙여 넣을 초대 문구가 복사돼요."
     ]));
     list.appendChild(newbieRow("글 · 댓글", [
-      "공략·자유 탭에서 로그인 없이 글을 쓰고 댓글을 남길 수 있어요. ", { em: "내 캐릭터" }, " 아이디를 적어야 글이 올라가요. 내가 쓴 글은 ", { em: "삭제" }, "로 정리할 수 있어요."
+      "자유 탭에서 로그인 없이 글을 쓰고 댓글을 남길 수 있어요. ", { em: "내 캐릭터" }, " 아이디를 적어야 글이 올라가요. 내가 쓴 글은 ", { em: "삭제" }, "로 정리할 수 있어요."
     ]));
     list.appendChild(newbieHomeRow());
 
@@ -6937,8 +6867,8 @@
   }
 
   /* =========================================================
-     댓글 묶음 — 자유·공략 글과 🎁 이벤트 추첨 카드가 같은 모양을 쓴다.
-     kind 는 저장 행 종류(free·guide·raffle), post 는 그 행의 데이터.
+     댓글 묶음 — 자유 글과 🎁 이벤트 추첨 카드가 같은 모양을 쓴다.
+     kind 는 저장 행 종류(free·raffle), post 는 그 행의 데이터.
      comments 필드가 없는 옛 행도 빈 목록 + 입력칸으로 그대로 뜬다.
      ========================================================= */
   function buildCommentBox(kind, post, opts) {
@@ -8488,57 +8418,6 @@
     modal.classList.add("open");
   }
 
-  function openGuideModal() {
-    modalTitle.textContent = "공략 글 쓰기";
-    modalForm.innerHTML = "";
-    const fCat = createSelectField("카테고리", "category", GUIDE_CATS);
-    const fTitle = createInputField("제목", "title", "text", "", "공략 제목을 입력해 주세요");
-    const fAuthor = createInputField("작성자 아이디", "author", "text", getMyId(), "캐릭터 아이디");
-    const fBody = createTextareaField("내용", "body", "기믹, 추천 스펙, 팁 등을 적어 주세요.");
-    const fImg = createImageField();
-
-    const foot = el("div", "modal-foot");
-    const submit = el("button", "btn btn-primary", "올리기");
-    submit.type = "submit";
-    foot.appendChild(submit);
-
-    modalForm.append(fCat.wrap, fTitle.wrap, fAuthor.wrap, fBody.wrap, fImg.wrap, foot);
-    modalForm.onsubmit = async function (e) {
-      e.preventDefault();
-      if (!fTitle.input.value.trim() || !fBody.textarea.value.trim()) {
-        showToast("제목과 내용을 입력해 주세요.");
-        return;
-      }
-      const author = fAuthor.input.value.trim() || getMyId();
-      if (!author) {
-        showToast(NEED_MY_ID_MSG);
-        fAuthor.input.focus();
-        return;
-      }
-      if (!getMyId()) rememberMyId(author);   /* 모달에서 적은 아이디를 상단에도 기억 */
-      const post = {
-        id: newId("g"),
-        category: fCat.select.value,
-        title: fTitle.input.value.trim(),
-        author: author,
-        body: fBody.textarea.value.trim(),
-        createdAt: new Date().toISOString(),
-        comments: []
-      };
-      if (fImg.getValue()) post.image = fImg.getValue();
-      rememberMyItem(post.id);   /* 저장이 실패해도 이 기기에서 쓴 글은 삭제할 수 있게 */
-      try {
-        await putItem("guide", post);
-        modal.classList.remove("open");
-        showToast("공략을 올렸어요!");
-      } catch (err) {
-        showToast("공략을 올리지 못했어요: " + err.message);
-      }
-      render();
-    };
-    modal.classList.add("open");
-  }
-
   function openFreeModal() {
     modalTitle.textContent = "자유게시판 글 쓰기";
     modalForm.innerHTML = "";
@@ -8766,7 +8645,6 @@
       });
     } else {
       seedPreviewOnce();
-      migratePreviewSeed();
       modeBanner.classList.remove("is-hidden");
       modeBanner.textContent = "미리보기 모드 (DB 연결 전이라 현재 기기에서만 저장됨)";
       refresh(true).then(function () { recordVisit(); });
