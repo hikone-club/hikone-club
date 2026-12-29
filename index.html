@@ -354,26 +354,6 @@
     color: #a8957b;
   }
 
-  .club-tagline {
-    margin: 20px 0 2px;
-    font-family: var(--font-hand);
-    font-size: 17.5px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #948876;
-    letter-spacing: 0;
-  }
-
-  .club-tagline::before {
-    content: "✧ ";
-    color: #cfa6b0;
-  }
-
-  .club-tagline::after {
-    content: " ✧";
-    color: #cfa6b0;
-  }
-
   /* ---------- 모드 · 동기화 안내 (미리보기/DB 연결 시에만) ---------- */
   .is-hidden { display: none !important; }
 
@@ -3790,11 +3770,6 @@
       transform: none;
     }
 
-    .club-tagline {
-      margin-top: 16px;
-      font-size: 16px;
-    }
-
     /* 7개 탭이 좁은 폰에서도 가로 스크롤 없이 한 줄에 들어가도록 균등 그리드
        — 한 칸이 좁아 글자와 아이콘을 위아래로 쌓아 겹침·말줄임을 막는다 */
     .nav-tabs {
@@ -4381,8 +4356,6 @@
 
       <!-- 유튜브 IFrame 플레이어 자리 (1px·투명 — display:none 금지) -->
       <div class="bgm-hidden-player" id="bgm-hidden-player" aria-hidden="true"><div id="bgm-player-slot"></div></div>
-
-      <p class="club-tagline">누구나 자유롭게 파티 모집하고 참여해요</p>
 
       <div class="mode-banner is-hidden" id="mode-banner"></div>
       <div class="sync-bar is-hidden" id="sync-bar">
@@ -9254,7 +9227,7 @@
   function renderCalcTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(calcIntroTitle("히코네가족 계산기", "assets/tab-calc.png"));
+    intro.appendChild(calcIntroTitle("계산기", "assets/tab-calc.png"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
@@ -11151,7 +11124,7 @@
   function renderSimTab(root) {
     const wrap = el("div", "calc-wrap");
     const intro = el("div", "calc-intro");
-    intro.appendChild(calcIntroTitle("히코네가족 시뮬레이터", "assets/tab-sim.png"));
+    intro.appendChild(calcIntroTitle("시뮬레이터", "assets/tab-sim.png"));
     intro.appendChild(el("div", "calc-intro-sub", "입력값은 이 기기에만 저장돼요."));
     wrap.appendChild(intro);
 
