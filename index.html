@@ -9089,10 +9089,10 @@
   /* =========================================================
      📦 데이터 — ① 장비 재료
      장비 재료표를 게임 수치로 정리.
-     fixed = NPC 고정 가격(억), haggle = 흥정(20% 할인) 가능
+     fixed = NPC 고정 가격(억), haggle = 흥정 가능, haggleFixed = 흥정 시 가격(억 — 없으면 20% 할인)
      ========================================================= */
-  function cmat(name, qty, fixedEok, haggle) {
-    return { name: name, qty: qty, fixed: fixedEok || 0, haggle: !!haggle };
+  function cmat(name, qty, fixedEok, haggle, haggleFixed) {
+    return { name: name, qty: qty, fixed: fixedEok || 0, haggle: !!haggle, haggleFixed: haggleFixed || 0 };
   }
   const CALC_PARTS = [
     { id: "weapon", label: "무기", names: ["아카드 무기", "인퍼널 무기", "아퀼루스 무기", "어비스 무기", "이클립스 무기"] },
@@ -9111,7 +9111,7 @@
   function cmatTail(partName) {
     return [
       cmat("가짜 달여왕 군단의 " + partName, 3), cmat("달의 약초", 100),
-      cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(20)", 1, 60, true),
+      cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(20)", 1, 60, true, 52),
       cmat("가짜 달여왕 군단의 인장(6)", 1)
     ];
   }
@@ -9127,7 +9127,7 @@
         [cmat("아카드 무기", 1), cmat("수르트의 무기 파편", 1), cmat("환상초", 5)],
         [cmat("프시키의 파편 - 파괴", 2), cmat("시트린", 5), cmat("태청금액신단", 3)],
         [cmat("고대 기사의 무기 파편", 3), cmat("요새 수호자의 보석 파편", 2), cmat("심연의 핵", 1), cmat("아크론 혈투의 증표(50)", 1)],
-        [cmat("가짜 달여왕 군단의 무기 파편", 2), cmat("달의 약초", 50), cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(10)", 1, 30, true), cmat("가짜 달여왕 군단의 인장(3)", 1)]
+        [cmat("가짜 달여왕 군단의 무기 파편", 2), cmat("달의 약초", 50), cmat("가공된 달의 광물(1)", 1, 10, true), cmat("룬의 원석(10)", 1, 30, true, 26), cmat("가짜 달여왕 군단의 인장(3)", 1)]
       ]
     },
     wrist: { normal: [
@@ -9252,7 +9252,8 @@
     function unitOf(m) {
       if (m.fixed) {
         const hag = m.haggle && st.haggle[m.name];
-        return m.fixed * 10000 * (hag ? 0.8 : 1);
+        const eok = hag ? (m.haggleFixed || m.fixed * 0.8) : m.fixed;
+        return eok * 10000;
       }
       return cnum(st.prices[m.name]);
     }
@@ -9403,7 +9404,7 @@
     });
     body.appendChild(c3);
 
-    body.appendChild(csource("NPC 고정 재료는 흥정 시 20% 할인돼요."));
+    body.appendChild(csource("NPC 고정 재료는 흥정으로 더 싸게 살 수 있어요."));
 
     function refresh() {
       const steps = compute();
