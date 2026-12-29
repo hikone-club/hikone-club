@@ -2710,6 +2710,51 @@
     word-break: keep-all;
   }
 
+  /* 운영진 전용: 미수령 자리만 다시 뽑기 — 힌트 한 줄과 버튼을 한 줄에, 좁으면 자연스럽게 줄바꿈 */
+  .raffle-redraw-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 10px;
+    margin: -3px 0 9px;
+  }
+
+  .raffle-redraw-row .raffle-claim-hint {
+    flex: 1 1 150px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .raffle-redraw-btn {
+    flex: 0 0 auto;
+    max-width: 100%;
+    padding: 4px 11px 5px;
+    font-family: var(--font-hand);
+    font-size: 13px;
+    line-height: 1.3;
+    color: #8a6b2b;
+    background: #fff7e2;
+    border: 1px solid #e6cd93;
+    border-radius: 999px;
+    cursor: pointer;
+    appearance: none;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+
+  .raffle-redraw-btn:hover { background: #fbe9bd; border-color: #d4b269; }
+  .raffle-redraw-btn:active { transform: scale(.97); }
+  .raffle-redraw-btn:focus-visible { outline: 2px solid #c9a45a; outline-offset: 2px; }
+  .raffle-redraw-btn:disabled { opacity: .55; cursor: default; }
+
+  /* 재추첨 완료 한 줄 안내 — 클럽원·운영진 모두에게 보인다 */
+  .raffle-redraw-note {
+    margin: -2px 0 9px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: #a99d89;
+    word-break: keep-all;
+  }
+
   /* 응모 명단에서 당첨자 칸 강조 */
   .roster-slot.winner {
     color: #7a5a2e;
@@ -7283,7 +7328,31 @@
       });
       box.appendChild(chips);
       if (admin) {
-        box.appendChild(el("div", "raffle-claim-hint", "운영진: 이름을 누르면 수령완료가 표시돼요"));
+        const unclaimedNames = winners.filter(function (name) { return !isRaffleClaimed(record, name); });
+        if (unclaimedNames.length > 0) {
+          const row = el("div", "raffle-redraw-row");
+          row.appendChild(el("div", "raffle-claim-hint", "운영진: 이름을 누르면 수령완료가 표시돼요"));
+          const redrawBtn = el("button", "raffle-redraw-btn",
+            "🔄 미수령 재추첨 (" + unclaimedNames.length + "명)");
+          redrawBtn.type = "button";
+          redrawBtn.title = "수령하지 않은 " + unclaimedNames.length + "자리만 남은 응모자 중에서 다시 뽑아요";
+          redrawBtn.disabled = drawingId === record.id;
+          redrawBtn.addEventListener("click", function () { redrawUnclaimedRaffle(record); });
+          row.appendChild(redrawBtn);
+          box.appendChild(row);
+        } else {
+          box.appendChild(el("div", "raffle-claim-hint", "운영진: 이름을 누르면 수령완료가 표시돼요"));
+        }
+      }
+      /* 2안 · 한 줄 안내형 — 재추첨으로 자리가 바뀐 적이 있으면 작은 메모 한 줄 (모두에게 보임) */
+      const redrawInfo = record.redrawInfo;
+      if (redrawInfo && Number(redrawInfo.count) > 0) {
+        let note = "※ 미수령 " + Number(redrawInfo.count) + "자리 재추첨 완료";
+        if (redrawInfo.dateLabel) note += " (" + redrawInfo.dateLabel + ")";
+        if (Number(redrawInfo.times) > 1 && Number(redrawInfo.totalCount) > Number(redrawInfo.count)) {
+          note += " · 누적 " + Number(redrawInfo.totalCount) + "자리";
+        }
+        box.appendChild(el("div", "raffle-redraw-note", note));
       }
       card.appendChild(box);
     }
@@ -7466,6 +7535,138 @@
     } catch (err) {
       showToast((wasClaimed ? "수령 표시를 해제하지 못했어요: " : "수령 완료로 표시하지 못했어요: ") + err.message);
     }
+    render();
+  }
+
+  /* 운영진 전용 — 수령하지 않은 당첨자 자리만 남은 응모자 중에서 다시 뽑는다.
+     · 수령 완료한 당첨자는 이름·자리 모두 그대로 둔다.
+     · 이미 당첨자(winners)와 이전 재추첨에서 빠진 인원(redrawDropped)은 후보에서 뺀다.
+     · 후보가 부족하면 뽑을 수 있는 만큼만 교체하고 나머지 미수령자는 그대로 둔다. */
+  async function redrawUnclaimedRaffle(record) {
+    if (!isAdmin()) return;
+    if (drawingId) return;
+    if (!isDrawn(record)) {
+      showToast("추첨이 끝난 이벤트만 재추첨할 수 있어요.");
+      render();
+      return;
+    }
+
+    const entries = raffleEntries(record).map(function (e) {
+      return String(e && e.id != null ? e.id : "").trim();
+    }).filter(Boolean);
+    const winners = (record.winners || []).map(function (n) {
+      return String(n == null ? "" : n).trim();
+    }).filter(Boolean);
+    const unclaimed = winners.filter(function (name) { return !isRaffleClaimed(record, name); });
+    if (unclaimed.length === 0) {
+      showToast("미수령 당첨자가 없어요.");
+      render();
+      return;
+    }
+
+    const droppedBefore = Array.isArray(record.redrawDropped) ? record.redrawDropped.map(function (n) {
+      return String(n == null ? "" : n).trim();
+    }).filter(Boolean) : [];
+
+    /* 후보군: 응모자 중 현재 당첨자(수령 완료 + 미수령)와 이전 제외 인원을 뺀 나머지 (이름 대소문자·공백 무시) */
+    const seen = {};
+    const pool = [];
+    entries.forEach(function (id) {
+      if (winners.some(function (w) { return sameRaffleName(w, id); })) return;
+      if (droppedBefore.some(function (d) { return sameRaffleName(d, id); })) return;
+      const key = id.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      pool.push(id);
+    });
+
+    const pickN = Math.min(unclaimed.length, pool.length);
+    if (pickN <= 0) {
+      showToast("다시 뽑을 수 있는 응모자가 없어요. 응모자 " + entries.length + "명이 모두 이미 당첨된 인원이에요.");
+      render();
+      return;
+    }
+
+    let body = "미수령 " + unclaimed.length + "명(" + unclaimed.join("·") + ")을 빼고, " +
+      "남은 응모자 " + pool.length + "명 중에서 " + pickN + "명을 다시 뽑을까요?";
+    if (pickN < unclaimed.length) {
+      body += "\n\n남은 응모자가 " + pool.length + "명뿐이라 " + pickN + "명만 다시 뽑을 수 있어요. " +
+        "나머지 미수령 " + (unclaimed.length - pickN) + "명은 그대로 둬요.";
+    }
+    body += "\n\n수령 완료한 " + (winners.length - unclaimed.length) + "명은 그대로 유지되고, " +
+      "빼는 인원은 다음 재추첨에서 다시 나오지 않아요.";
+
+    const ok = await askConfirm({
+      title: "🔄 미수령 재추첨",
+      body: body,
+      okLabel: "다시 뽑기",
+      cancelLabel: "그만두기"
+    });
+    if (!ok) { render(); return; }
+
+    drawingId = record.id;
+    const live = document.querySelector('[data-live="' + record.id + '"]');
+    let spin = null;
+    if (live && pool.length) {
+      live.innerHTML = "";
+      const stage = el("div", "raffle-stage");
+      const rolling = el("div", "raffle-rolling", pool[0]);
+      stage.appendChild(rolling);
+      stage.appendChild(el("div", "raffle-stage-hint", "미수령 자리를 다시 뽑는 중…"));
+      live.appendChild(stage);
+      spin = setInterval(function () {
+        rolling.textContent = pool[Math.floor(Math.random() * pool.length)];
+      }, 70);
+    }
+
+    await waitMs(660);
+    if (spin) clearInterval(spin);
+
+    const picked = shuffleNames(pool).slice(0, pickN);
+    const droppedNow = [];
+    let pickIndex = 0;
+    /* 기존 당첨자 배열의 자리 순서를 유지 — 수령 완료자는 그대로, 미수령 자리만 새 이름으로 */
+    const nextWinners = winners.map(function (name) {
+      if (isRaffleClaimed(record, name)) return name;
+      if (pickIndex < picked.length) {
+        droppedNow.push(name);
+        return picked[pickIndex++];
+      }
+      return name;
+    });
+
+    const nextDropped = droppedBefore.slice();
+    droppedNow.forEach(function (name) {
+      if (!nextDropped.some(function (d) { return sameRaffleName(d, name); })) nextDropped.push(name);
+    });
+
+    const now = new Date();
+    const ymd = kstYmd(now).split("-");
+    const dateLabel = ymd.length === 3 ? (parseInt(ymd[1], 10) + "/" + parseInt(ymd[2], 10)) : "";
+    const prevInfo = (record.redrawInfo && typeof record.redrawInfo === "object") ? record.redrawInfo : {};
+    const redrawInfo = {
+      count: droppedNow.length,
+      at: now.toISOString(),
+      dateLabel: dateLabel,
+      times: (Number(prevInfo.times) || 0) + 1,
+      totalCount: (Number(prevInfo.totalCount) || 0) + droppedNow.length
+    };
+
+    const updated = Object.assign({}, record, {
+      winners: nextWinners,
+      redrawDropped: nextDropped,
+      redrawInfo: redrawInfo
+    });
+
+    try {
+      await putItem("raffle", updated);
+      showToast("🔄 미수령 " + droppedNow.length + "자리 재추첨 완료! 새 당첨자를 확인해 보세요.");
+    } catch (err) {
+      try { cache.raffle.set(record.id, record); } catch (e) { /* ignore */ }
+      showToast("재추첨 결과를 저장하지 못했어요: " + err.message);
+    }
+
+    drawingId = null;
     render();
   }
 
